@@ -1,0 +1,91 @@
+{
+  "model": "DistilBERT (Fine-tuned)",
+  "base_model": "distilbert-base-uncased",
+  "modality": "raw_text",
+  "epochs": 2,
+  "max_len": 128,
+  "temperature": 1.257,
+  "threshold": 0.8467,
+  "val": {
+    "n": 854,
+    "tp": 213,
+    "fp": 7,
+    "tn": 628,
+    "fn": 6,
+    "accuracy": 0.9848,
+    "scam_recall": 0.9726,
+    "false_positive_rate": 0.011,
+    "precision": 0.9682,
+    "f1": 0.9704,
+    "recall_by_type": {
+      "bank_alert": {
+        "n": 34,
+        "recall": 1.0
+      },
+      "delivery": {
+        "n": 36,
+        "recall": 1.0
+      },
+      "impostor": {
+        "n": 2,
+        "recall": 1.0
+      },
+      "investment": {
+        "n": 6,
+        "recall": 1.0
+      },
+      "other": {
+        "n": 108,
+        "recall": 0.9444
+      },
+      "prize": {
+        "n": 33,
+        "recall": 1.0
+      }
+    },
+    "ece": 0.0157
+  },
+  "test": {
+    "n": 884,
+    "tp": 228,
+    "fp": 9,
+    "tn": 627,
+    "fn": 20,
+    "accuracy": 0.9672,
+    "scam_recall": 0.9194,
+    "false_positive_rate": 0.0142,
+    "precision": 0.962,
+    "f1": 0.9402,
+    "recall_by_type": {
+      "bank_alert": {
+        "n": 34,
+        "recall": 1.0
+      },
+      "delivery": {
+        "n": 35,
+        "recall": 0.8286
+      },
+      "gift_card": {
+        "n": 2,
+        "recall": 1.0
+      },
+      "impostor": {
+        "n": 32,
+        "recall": 1.0
+      },
+      "investment": {
+        "n": 6,
+        "recall": 1.0
+      },
+      "other": {
+        "n": 105,
+        "recall": 0.9048
+      },
+      "prize": {
+        "n": 34,
+        "recall": 0.8824
+      }
+    },
+    "ece": 0.0173
+  }
+}

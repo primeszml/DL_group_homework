@@ -1,0 +1,15 @@
+{
+  "n_samples": 884,
+  "both_correct": 833,
+  "raw_text_total_errors": 29,
+  "ocr_pipeline_total_errors": 42,
+  "breakdown_of_ocr_pipeline_errors": {
+    "classifier_intrinsic_errors": 20,
+    "ocr_induced_errors": 22,
+    "classifier_error_share": 0.4762,
+    "ocr_error_share": 0.5238
+  },
+  "ocr_lucky_flips": 9,
+  "ocr_induced_false_negatives_scam_missed": 22,
+  "ocr_induced_false_positives_legit_flagged": 0
+}

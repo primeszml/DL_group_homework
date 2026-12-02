@@ -1,0 +1,92 @@
+{
+  "model": "n-gram + Logistic Regression",
+  "modality": "raw_text",
+  "bits": 18,
+  "char_ns": [
+    3,
+    4,
+    5
+  ],
+  "target_val_recall": 0.97,
+  "threshold": 0.649732,
+  "val": {
+    "n": 854,
+    "tp": 213,
+    "fp": 14,
+    "tn": 621,
+    "fn": 6,
+    "accuracy": 0.9766,
+    "scam_recall": 0.9726,
+    "false_positive_rate": 0.022,
+    "precision": 0.9383,
+    "f1": 0.9552,
+    "recall_by_type": {
+      "bank_alert": {
+        "n": 34,
+        "recall": 1.0
+      },
+      "delivery": {
+        "n": 36,
+        "recall": 1.0
+      },
+      "impostor": {
+        "n": 2,
+        "recall": 1.0
+      },
+      "investment": {
+        "n": 6,
+        "recall": 1.0
+      },
+      "other": {
+        "n": 108,
+        "recall": 0.9444
+      },
+      "prize": {
+        "n": 33,
+        "recall": 1.0
+      }
+    }
+  },
+  "test": {
+    "n": 884,
+    "tp": 238,
+    "fp": 15,
+    "tn": 621,
+    "fn": 10,
+    "accuracy": 0.9717,
+    "scam_recall": 0.9597,
+    "false_positive_rate": 0.0236,
+    "precision": 0.9407,
+    "f1": 0.9501,
+    "recall_by_type": {
+      "bank_alert": {
+        "n": 34,
+        "recall": 1.0
+      },
+      "delivery": {
+        "n": 35,
+        "recall": 1.0
+      },
+      "gift_card": {
+        "n": 2,
+        "recall": 1.0
+      },
+      "impostor": {
+        "n": 32,
+        "recall": 0.9688
+      },
+      "investment": {
+        "n": 6,
+        "recall": 1.0
+      },
+      "other": {
+        "n": 105,
+        "recall": 0.9143
+      },
+      "prize": {
+        "n": 34,
+        "recall": 1.0
+      }
+    }
+  }
+}
