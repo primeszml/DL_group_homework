@@ -2,7 +2,8 @@
 
 Key Colab-friendly features:
 - Supports both `--mode zeroshot` and `--mode lora` (attaching adapter from `checkpoints/vlm_lora`).
-- Automatic 4-bit quantization on 16GB T4 GPUs (disable with `--no-4bit` on L4/A100).
+- Supports batched left-padded GPU inference (`--batch-size 8` on L4/G4/A100 for 4-6x speedup).
+- Automatic 4-bit quantization on 16GB T4 GPUs (disable with `--no-4bit` on L4/G4/A100).
 - Line-by-line JSONL resume: if Colab disconnects partway through 884 screenshots, re-running
   automatically skips already-completed `sample_id` rows!
 """
@@ -12,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 import pandas as pd
 import torch
@@ -52,6 +53,8 @@ def load_vlm_model(
     model_cls = _load_vlm_class()
     use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
 
     kwargs = {"device_map": "auto"}
     if load_in_4bit and torch.cuda.is_available():
@@ -65,6 +68,7 @@ def load_vlm_model(
         kwargs["torch_dtype"] = compute_dtype if torch.cuda.is_available() else torch.float32
 
     processor = AutoProcessor.from_pretrained(base_model, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    processor.tokenizer.padding_side = "left"
     model = model_cls.from_pretrained(base_model, **kwargs)
 
     if lora_path is not None:
@@ -78,15 +82,19 @@ def load_vlm_model(
 
 
 @torch.no_grad()
-def infer_single_image(
+def infer_image_batch(
     model,
     processor,
-    image: Image.Image,
+    images: List[Image.Image],
     max_new_tokens: int = 160,
-) -> Tuple[str, str, bool, str]:
-    messages = build_chat_messages(image.convert("RGB"))
-    prompt_text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-    inputs = processor(text=[prompt_text], images=[image.convert("RGB")], return_tensors="pt", padding=True)
+) -> List[Tuple[str, str, bool, str]]:
+    processor.tokenizer.padding_side = "left"
+    rgb_images = [im.convert("RGB") for im in images]
+    prompt_texts = [
+        processor.apply_chat_template(build_chat_messages(rgb), tokenize=False, add_generation_prompt=True)
+        for rgb in rgb_images
+    ]
+    inputs = processor(text=prompt_texts, images=rgb_images, return_tensors="pt", padding=True)
     inputs = {k: v.to(model.device) if hasattr(v, "to") else v for k, v in inputs.items()}
 
     out_ids = model.generate(
@@ -95,9 +103,24 @@ def infer_single_image(
         do_sample=False,
     )
     gen_ids = out_ids[:, inputs["input_ids"].shape[1] :]
-    raw_reply = processor.batch_decode(gen_ids, skip_special_tokens=True)[0].strip()
-    label, evidence, is_valid = parse_vlm_output(raw_reply)
-    return label, evidence, is_valid, raw_reply
+    raw_replies = processor.batch_decode(gen_ids, skip_special_tokens=True)
+
+    results: List[Tuple[str, str, bool, str]] = []
+    for reply in raw_replies:
+        raw_clean = reply.strip()
+        label, evidence, is_valid = parse_vlm_output(raw_clean)
+        results.append((label, evidence, is_valid, raw_clean))
+    return results
+
+
+@torch.no_grad()
+def infer_single_image(
+    model,
+    processor,
+    image: Image.Image,
+    max_new_tokens: int = 160,
+) -> Tuple[str, str, bool, str]:
+    return infer_image_batch(model, processor, [image], max_new_tokens=max_new_tokens)[0]
 
 
 def run_vlm_inference(
@@ -106,6 +129,7 @@ def run_vlm_inference(
     storage_dir: str | None = None,
     lora_path: str | None = None,
     load_in_4bit: bool | None = None,
+    batch_size: int = 1,
     limit: int | None = None,
     overwrite: bool = False,
 ) -> dict:
@@ -150,25 +174,30 @@ def run_vlm_inference(
             max_pixels=max_pixels,
         )
         file_mode = "w" if overwrite else "a"
+        chunks = [todo_rows[i : i + batch_size] for i in range(0, len(todo_rows), batch_size)]
         with jsonl_cache.open(file_mode, encoding="utf-8") as fout:
-            for row in tqdm(todo_rows, desc=f"VLM {mode} ({split})"):
-                img_path = img_root / f"{row.sample_id}.png"
-                with Image.open(img_path) as im:
-                    pred_lbl, evidence, is_valid, raw_reply = infer_single_image(
-                        model, processor, im, max_new_tokens=max_new_tokens
-                    )
-                rec = {
-                    "sample_id": str(row.sample_id),
-                    "y_true": str(row.label),
-                    "scam_type": str(row.scam_type),
-                    "y_pred": pred_lbl,
-                    "evidence": evidence,
-                    "valid_json": is_valid,
-                    "raw_response": raw_reply,
-                }
-                fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            pbar = tqdm(total=len(todo_rows), desc=f"VLM {mode} ({split}, bs={batch_size})")
+            for chunk in chunks:
+                imgs: List[Image.Image] = []
+                for row in chunk:
+                    with Image.open(img_root / f"{row.sample_id}.png") as im:
+                        imgs.append(im.convert("RGB"))
+                outputs = infer_image_batch(model, processor, imgs, max_new_tokens=max_new_tokens)
+                for row, (pred_lbl, evidence, is_valid, raw_reply) in zip(chunk, outputs):
+                    rec = {
+                        "sample_id": str(row.sample_id),
+                        "y_true": str(row.label),
+                        "scam_type": str(row.scam_type),
+                        "y_pred": pred_lbl,
+                        "evidence": evidence,
+                        "valid_json": is_valid,
+                        "raw_response": raw_reply,
+                    }
+                    fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    completed[rec["sample_id"]] = rec
                 fout.flush()
-                completed[rec["sample_id"]] = rec
+                pbar.update(len(chunk))
+            pbar.close()
 
     ordered_records = [completed[str(sid)] for sid in df["sample_id"].tolist()]
     pred_df = pd.DataFrame(ordered_records)
@@ -204,7 +233,8 @@ def main() -> None:
     parser.add_argument("--split", type=str, default="test", choices=["val", "test"])
     parser.add_argument("--storage-dir", type=str, default=None, help="Override DL_STORAGE_DIR")
     parser.add_argument("--lora-path", type=str, default=None, help="Path to LoRA adapter directory")
-    parser.add_argument("--no-4bit", action="store_true", help="Disable 4-bit quantization (for L4/A100)")
+    parser.add_argument("--no-4bit", action="store_true", help="Disable 4-bit quantization (for L4/G4/A100)")
+    parser.add_argument("--batch-size", type=int, default=1, help="Batch size for GPU inference (e.g. 8 on L4/A100)")
     parser.add_argument("--limit", type=int, default=None, help="Infer only first N samples (smoke test)")
     parser.add_argument("--overwrite", action="store_true", help="Ignore resume cache and re-run")
     args = parser.parse_args()
@@ -215,6 +245,7 @@ def main() -> None:
         storage_dir=args.storage_dir,
         lora_path=args.lora_path,
         load_in_4bit=False if args.no_4bit else None,
+        batch_size=args.batch_size,
         limit=args.limit,
         overwrite=args.overwrite,
     )

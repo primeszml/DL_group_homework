@@ -4,9 +4,8 @@ Trained end-to-end on `(screenshot -> {"label": ..., "evidence": ...})` pairs fr
 `STORAGE/data/processed/vlm_train.jsonl`, masking prompt + visual tokens with `-100`
 so cross-entropy loss is computed strictly on the assistant's structured JSON output.
 
-Designed for Google Colab GPUs (T4 16GB with 4-bit QLoRA, or L4/A100 with bf16 LoRA).
-Saves lightweight LoRA adapters to `STORAGE/checkpoints/vlm_lora/` (ignored by Git)
-and training loss curve JSON to `results/metrics/vlm_lora_train_log.json` (synced to GitHub).
+Supports true GPU micro-batching (`--batch-size 4` on L4 24GB, `--batch-size 8` on A100/G4)
+with native bf16 (`--no-4bit`) or 4-bit QLoRA (T4 16GB).
 """
 
 from __future__ import annotations
@@ -54,23 +53,33 @@ class ScreenshotSFTDataset(Dataset):
         return self.records[idx]
 
 
-def prepare_training_sample(processor, rec: Dict[str, Any]) -> Dict[str, torch.Tensor]:
-    """Build tokenized multimodal tensors with exact prompt masking (`-100`)."""
-    with Image.open(rec["image_path"]) as im:
-        rgb = im.convert("RGB")
+def prepare_training_batch(processor, batch_recs: List[Dict[str, Any]]) -> Dict[str, torch.Tensor]:
+    """Build padded multimodal batch tensors with exact per-sample prompt masking (`-100`)."""
+    processor.tokenizer.padding_side = "right"
 
-    full_messages = build_chat_messages(rgb, target_json=rec["target_json"])
-    prompt_messages = full_messages[:-1]
+    rgb_images: List[Image.Image] = []
+    full_texts: List[str] = []
+    prompt_lens: List[int] = []
 
-    prompt_text = processor.apply_chat_template(prompt_messages, tokenize=False, add_generation_prompt=True)
-    full_text = processor.apply_chat_template(full_messages, tokenize=False, add_generation_prompt=False)
+    for rec in batch_recs:
+        with Image.open(rec["image_path"]) as im:
+            rgb = im.convert("RGB")
+        rgb_images.append(rgb)
 
-    prompt_inputs = processor(text=[prompt_text], images=[rgb], return_tensors="pt", padding=False)
-    full_inputs = processor(text=[full_text], images=[rgb], return_tensors="pt", padding=False)
+        full_messages = build_chat_messages(rgb, target_json=rec["target_json"])
+        prompt_messages = full_messages[:-1]
 
-    prompt_len = int(prompt_inputs["input_ids"].shape[1])
+        prompt_text = processor.apply_chat_template(prompt_messages, tokenize=False, add_generation_prompt=True)
+        full_text = processor.apply_chat_template(full_messages, tokenize=False, add_generation_prompt=False)
+        full_texts.append(full_text)
+
+        prompt_inputs = processor(text=[prompt_text], images=[rgb], return_tensors="pt", padding=False)
+        prompt_lens.append(int(prompt_inputs["input_ids"].shape[1]))
+
+    full_inputs = processor(text=full_texts, images=rgb_images, return_tensors="pt", padding=True)
     labels = full_inputs["input_ids"].clone()
-    labels[:, :prompt_len] = -100
+    for i, plen in enumerate(prompt_lens):
+        labels[i, :plen] = -100
 
     pad_id = processor.tokenizer.pad_token_id
     if pad_id is not None:
@@ -86,8 +95,10 @@ def train_vlm_lora(
     max_train_samples: int | None = None,
     lora_r: int | None = None,
     lr_override: float | None = None,
+    batch_size_override: int | None = None,
     grad_accum_override: int | None = None,
     load_in_4bit: bool | None = None,
+    use_grad_ckpt: bool = True,
 ) -> Path:
     cfg = load_config()
     seed = int(cfg["project"]["seed"])
@@ -101,24 +112,36 @@ def train_vlm_lora(
     alpha = int(lcfg["alpha"]) if lora_r is None else r * 2
     dropout = float(lcfg["dropout"])
     lr = float(lr_override or lcfg["lr"])
+    batch_size = int(batch_size_override or lcfg["batch_size"])
     grad_accum = int(grad_accum_override or lcfg["grad_accum_steps"])
     warmup_ratio = float(lcfg["warmup_ratio"])
     max_pixels = int(lcfg["max_pixels"])
     target_modules = list(lcfg["target_modules"])
 
     torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+
     train_jsonl = processed_data_dir(storage_dir) / "vlm_train.jsonl"
     if not train_jsonl.exists():
         raise FileNotFoundError(f"Missing {train_jsonl}. Run `python -m src.data.build_vlm_dataset` first.")
 
     dataset = ScreenshotSFTDataset(train_jsonl, max_samples=max_train_samples)
-    print(f"[VLM LoRA] base={base_model} | samples={len(dataset)} | epochs={epochs} | r={r} | 4bit={use_4bit}")
+    eff_bs = batch_size * grad_accum
+    print(
+        f"[VLM LoRA] base={base_model} | samples={len(dataset)} | epochs={epochs} | "
+        f"micro_bs={batch_size} x accum={grad_accum} (eff_bs={eff_bs}) | "
+        f"r={r} | 4bit={use_4bit} | grad_ckpt={use_grad_ckpt}"
+    )
 
     model_cls = _load_vlm_class()
     use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
 
     processor = AutoProcessor.from_pretrained(base_model, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    processor.tokenizer.padding_side = "right"
+
     kwargs: Dict[str, Any] = {"device_map": "auto"}
     if use_4bit and torch.cuda.is_available():
         kwargs["quantization_config"] = BitsAndBytesConfig(
@@ -134,8 +157,8 @@ def train_vlm_lora(
     model.config.use_cache = False
 
     if use_4bit and torch.cuda.is_available():
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-    else:
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=use_grad_ckpt)
+    elif use_grad_ckpt:
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
 
@@ -155,7 +178,8 @@ def train_vlm_lora(
         lr=lr,
         weight_decay=0.01,
     )
-    total_opt_steps = max(1, math.ceil(len(dataset) / grad_accum) * epochs)
+    micro_batches_per_epoch = math.ceil(len(dataset) / batch_size)
+    total_opt_steps = max(1, math.ceil(micro_batches_per_epoch / grad_accum) * epochs)
     warmup_steps = int(total_opt_steps * warmup_ratio)
     scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_opt_steps)
 
@@ -168,13 +192,15 @@ def train_vlm_lora(
     for epoch in range(epochs):
         model.train()
         indices = torch.randperm(len(dataset), generator=g).tolist()
+        chunks = [indices[i : i + batch_size] for i in range(0, len(indices), batch_size)]
         optimizer.zero_grad()
         accum_loss = 0.0
         accum_count = 0
 
-        pbar = tqdm(enumerate(indices, start=1), total=len(indices), desc=f"LoRA Epoch {epoch + 1}/{epochs}")
-        for step_idx, data_idx in pbar:
-            batch = prepare_training_sample(processor, dataset[data_idx])
+        pbar = tqdm(enumerate(chunks, start=1), total=len(chunks), desc=f"LoRA Epoch {epoch + 1}/{epochs}")
+        for step_idx, idx_chunk in pbar:
+            batch_recs = [dataset[j] for j in idx_chunk]
+            batch = prepare_training_batch(processor, batch_recs)
             batch = {k: v.to(model.device) if hasattr(v, "to") else v for k, v in batch.items()}
 
             outputs = model(**batch)
@@ -184,7 +210,7 @@ def train_vlm_lora(
             accum_loss += float(outputs.loss.detach().item())
             accum_count += 1
 
-            if step_idx % grad_accum == 0 or step_idx == len(indices):
+            if step_idx % grad_accum == 0 or step_idx == len(chunks):
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
                 scheduler.step()
@@ -217,7 +243,9 @@ def train_vlm_lora(
         "epochs": epochs,
         "lora_r": r,
         "lora_alpha": alpha,
+        "micro_batch_size": batch_size,
         "grad_accum_steps": grad_accum,
+        "effective_batch_size": eff_bs,
         "learning_rate": lr,
         "elapsed_seconds": round(time.time() - t_start, 1),
         "history": loss_history,
@@ -234,8 +262,10 @@ def main() -> None:
     parser.add_argument("--max-train-samples", type=int, default=None, help="Subsample training set (e.g. for smoke test)")
     parser.add_argument("--lora-r", type=int, default=None, help="Override LoRA rank")
     parser.add_argument("--lr", type=float, default=None, help="Override learning rate")
+    parser.add_argument("--batch-size", type=int, default=None, help="Micro-batch size per GPU step (e.g. 4 on L4, 8 on A100)")
     parser.add_argument("--grad-accum", type=int, default=None, help="Override gradient accumulation steps")
     parser.add_argument("--no-4bit", action="store_true", help="Use full bf16/fp16 LoRA instead of 4-bit QLoRA")
+    parser.add_argument("--no-grad-ckpt", action="store_true", help="Disable gradient checkpointing for extra speed on >=24GB GPUs")
     args = parser.parse_args()
 
     train_vlm_lora(
@@ -244,8 +274,10 @@ def main() -> None:
         max_train_samples=args.max_train_samples,
         lora_r=args.lora_r,
         lr_override=args.lr,
+        batch_size_override=args.batch_size,
         grad_accum_override=args.grad_accum,
         load_in_4bit=False if args.no_4bit else None,
+        use_grad_ckpt=not args.no_grad_ckpt,
     )
 
 
