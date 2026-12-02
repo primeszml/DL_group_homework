@@ -1,0 +1,225 @@
+"""Aggregate all 5 experiment groups into summary tables and report-ready figures.
+
+Reads lightweight evaluation JSON files from `results/metrics/`:
+  1. ngram_text_eval.json
+  2. distilbert_text_eval.json
+  3. ocr_distilbert_eval.json
+  4. vlm_zeroshot_eval.json
+  5. vlm_lora_eval.json
+  + error_attribution.json (optional)
+
+Writes:
+  - `results/summary_table.md`
+  - `results/summary_table.csv`
+  - `results/figures/metrics_comparison.png`
+  - `results/figures/confusion_matrices.png`
+  - `results/figures/error_attribution.png` (when error_attribution.json exists)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from src.utils.paths import REPO_ROOT, results_figures_dir, results_metrics_dir
+
+ORDERED_FILES = [
+    ("ngram_text_eval.json", "n-gram + LR", "Raw Text", "No"),
+    ("distilbert_text_eval.json", "DistilBERT", "Raw Text", "No"),
+    ("ocr_distilbert_eval.json", "OCR + DistilBERT", "Screenshot", "No"),
+    ("vlm_zeroshot_eval.json", "Zero-shot VLM", "Screenshot", "Yes"),
+    ("vlm_lora_eval.json", "LoRA VLM", "Screenshot", "Yes"),
+]
+
+
+def load_all_results() -> List[Dict[str, Any]]:
+    mdir = results_metrics_dir()
+    rows: List[Dict[str, Any]] = []
+    for fname, short_name, modality, has_evidence in ORDERED_FILES:
+        fpath = mdir / fname
+        if not fpath.exists():
+            continue
+        data = json.loads(fpath.read_text(encoding="utf-8"))
+        tm = data.get("test", {})
+        rows.append(
+            {
+                "Model": short_name,
+                "Modality": modality,
+                "N": tm.get("n", 0),
+                "Scam Recall": tm.get("scam_recall", 0.0),
+                "FPR": tm.get("false_positive_rate", 0.0),
+                "Precision": tm.get("precision", 0.0),
+                "F1": tm.get("f1", 0.0),
+                "Accuracy": tm.get("accuracy", 0.0),
+                "Evidence Output": has_evidence,
+                "tp": tm.get("tp", 0),
+                "fp": tm.get("fp", 0),
+                "tn": tm.get("tn", 0),
+                "fn": tm.get("fn", 0),
+            }
+        )
+    return rows
+
+
+def plot_metrics_comparison(df: pd.DataFrame, out_path: Path) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8), gridspec_kw={"width_ratios": [2.2, 1.0]})
+
+    x = np.arange(len(df))
+    width = 0.34
+    labels = [f"{r.Model}\n({r.Modality})" for r in df.itertuples(index=False)]
+
+    # Left: Scam Recall & F1 (higher is better)
+    ax0 = axes[0]
+    b1 = ax0.bar(x - width / 2, df["Scam Recall"] * 100, width, label="Scam Recall (%)", color="#2563EB")
+    b2 = ax0.bar(x + width / 2, df["F1"] * 100, width, label="F1-Score (%)", color="#10B981")
+    ax0.set_title("Scam Recall & F1-Score Comparison (Higher is Better)", fontsize=12, fontweight="bold")
+    ax0.set_xticks(x)
+    ax0.set_xticklabels(labels, fontsize=9)
+    ax0.set_ylabel("Percentage (%)")
+    ax0.set_ylim(0, 108)
+    ax0.grid(axis="y", linestyle="--", alpha=0.4)
+    ax0.legend(loc="lower right")
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax0.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.1f}%", ha="center", va="bottom", fontsize=8)
+
+    # Right: False Positive Rate (lower is better)
+    ax1 = axes[1]
+    b3 = ax1.bar(x, df["FPR"] * 100, width=0.52, color="#EF4444", alpha=0.88)
+    ax1.set_title("Legit False Alarm Rate (Lower is Better)", fontsize=12, fontweight="bold")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([r.Model for r in df.itertuples(index=False)], rotation=20, ha="right", fontsize=9)
+    ax1.set_ylabel("False Positive Rate (%)")
+    ymax = max(8.0, float((df["FPR"] * 100).max()) * 1.35)
+    ax1.set_ylim(0, ymax)
+    ax1.grid(axis="y", linestyle="--", alpha=0.4)
+    for bar in b3:
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + ymax * 0.02, f"{h:.2f}%", ha="center", va="bottom", fontsize=8)
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=220)
+    plt.close(fig)
+
+
+def plot_confusion_matrices(df: pd.DataFrame, out_path: Path) -> None:
+    n_models = len(df)
+    fig, axes = plt.subplots(1, n_models, figsize=(3.4 * n_models, 3.3))
+    if n_models == 1:
+        axes = [axes]
+
+    for ax, r in zip(axes, df.itertuples(index=False)):
+        cm = np.array([[r.tn, r.fp], [r.fn, r.tp]])
+        ax.imshow(cm, cmap="Blues")
+        ax.set_title(f"{r.Model}\n({r.Modality})", fontsize=10, fontweight="bold")
+        ax.set_xticks([0, 1])
+        ax.set_yticks([0, 1])
+        ax.set_xticklabels(["Pred Legit", "Pred Scam"], fontsize=8)
+        ax.set_yticklabels(["True Legit", "True Scam"], fontsize=8)
+        thresh = cm.max() / 2.0
+        for i in range(2):
+            for j in range(2):
+                ax.text(
+                    j,
+                    i,
+                    str(cm[i, j]),
+                    ha="center",
+                    va="center",
+                    color="white" if cm[i, j] > thresh else "black",
+                    fontsize=11,
+                    fontweight="bold",
+                )
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=220)
+    plt.close(fig)
+
+
+def plot_error_attribution(attr: Dict[str, Any], out_path: Path) -> None:
+    bd = attr["breakdown_of_ocr_pipeline_errors"]
+    cats = ["Classifier Intrinsic\nErrors", "OCR-Induced\nErrors"]
+    vals = [bd["classifier_intrinsic_errors"], bd["ocr_induced_errors"]]
+    colors = ["#6366F1", "#F59E0B"]
+
+    fig, ax = plt.subplots(figsize=(6.2, 4.2))
+    bars = ax.bar(cats, vals, width=0.5, color=colors)
+    ax.set_title("OCR + DistilBERT Error Breakdown (Raw Text vs Screenshot)", fontsize=11, fontweight="bold")
+    ax.set_ylabel("Number of Test Samples")
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    ymax = max(5, max(vals) * 1.25)
+    ax.set_ylim(0, ymax)
+    for bar, val in zip(bars, vals):
+        ax.text(bar.get_x() + bar.get_width() / 2, val + ymax * 0.02, str(val), ha="center", va="bottom", fontsize=11, fontweight="bold")
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=220)
+    plt.close(fig)
+
+
+def summarize() -> None:
+    rows = load_all_results()
+    if not rows:
+        print("No evaluation JSON files found under results/metrics/ yet.")
+        return
+
+    df = pd.DataFrame(rows)
+    display_cols = ["Model", "Modality", "N", "Scam Recall", "FPR", "Precision", "F1", "Accuracy", "Evidence Output"]
+    csv_out = REPO_ROOT / "results" / "summary_table.csv"
+    df[display_cols].to_csv(csv_out, index=False)
+
+    # Render clean Markdown table
+    lines = [
+        "# Check With Us 实验结果汇总表（Test Set）",
+        "",
+        "| 模型方法 | 输入模态 | 样本数 | 诈骗召回率 (Recall ↑) | 正常信息误报率 (FPR ↓) | Precision ↑ | F1 ↑ | Accuracy ↑ | 输出支持文字 |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for _, r in df.iterrows():
+        lines.append(
+            f"| {r['Model']} | {r['Modality']} | {r['N']} | {r['Scam Recall']:.4f} | {r['FPR']:.4f} | "
+            f"{r['Precision']:.4f} | {r['F1']:.4f} | {r['Accuracy']:.4f} | {r['Evidence Output']} |"
+        )
+
+    attr_path = results_metrics_dir() / "error_attribution.json"
+    if attr_path.exists():
+        attr = json.loads(attr_path.read_text(encoding="utf-8"))
+        bd = attr["breakdown_of_ocr_pipeline_errors"]
+        lines += [
+            "",
+            "## 原始文本 vs 截图 OCR 误差拆分",
+            f"- 原始文本 DistilBERT 总错误数：**{attr['raw_text_total_errors']}**",
+            f"- 截图 OCR + DistilBERT 总错误数：**{attr['ocr_pipeline_total_errors']}**",
+            f"  - 其中分类模型本身错误：**{bd['classifier_intrinsic_errors']}**（占比 {bd['classifier_error_share']*100:.1f}%）",
+            f"  - 其中 OCR 引入的错误：**{bd['ocr_induced_errors']}**（占比 {bd['ocr_error_share']*100:.1f}%）",
+        ]
+        if "vlm_rescue_on_ocr_errors" in attr:
+            lines.append(f"- 端到端 VLM 在 OCR 错误样本上的挽回情况：`{attr['vlm_rescue_on_ocr_errors']}`")
+
+    md_out = REPO_ROOT / "results" / "summary_table.md"
+    md_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    fdir = results_figures_dir()
+    plot_metrics_comparison(df, fdir / "metrics_comparison.png")
+    plot_confusion_matrices(df, fdir / "confusion_matrices.png")
+    if attr_path.exists():
+        plot_error_attribution(json.loads(attr_path.read_text(encoding="utf-8")), fdir / "error_attribution.png")
+
+    print(md_out.read_text(encoding="utf-8"))
+    print(f"Saved summary -> {md_out}\nSaved figures -> {fdir}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Summarize all metrics and generate report figures.")
+    parser.parse_args()
+    summarize()
+
+
+if __name__ == "__main__":
+    main()

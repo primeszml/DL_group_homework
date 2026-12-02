@@ -1,0 +1,58 @@
+# ==============================================================================
+# Check With Us (DL_group_homework) .gitignore
+# 原则：只同步代码、Colab Notebook、文档、轻量评测汇总与结果图表；
+#       严格忽略一切原始/合成数据集与模型 Checkpoint 权重文件！
+# ==============================================================================
+
+# 1. 数据目录（保留 data/README.md，忽略所有数据与截图文件）
+data/*
+!data/README.md
+
+# 2. 模型权重与 Checkpoint 目录（保留 checkpoints/README.md）
+checkpoints/*
+!checkpoints/README.md
+
+# 3. 按后缀兜底屏蔽所有大体积模型权重、缓存与压缩包
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+*.mlpackage
+*.mlmodel
+*.h5
+*.tflite
+*.gguf
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.parquet
+*.arrow
+*.npy
+*.npz
+
+# 4. 大体积逐条预测文件/临时日志（汇总 JSON 和图表在 results/ 中保留）
+results/predictions/
+*.log
+wandb/
+runs/
+lightning_logs/
+
+# 5. Python / Jupyter / 系统临时文件
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+Thumbs.db
+.env
+.env.local
+*.token
