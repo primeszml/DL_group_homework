@@ -53,13 +53,29 @@ class ScreenshotSFTDataset(Dataset):
         return self.records[idx]
 
 
-def prepare_training_batch(processor, batch_recs: List[Dict[str, Any]]) -> Dict[str, torch.Tensor]:
+def _find_assistant_start(input_ids: torch.Tensor, assistant_prefix: List[int]) -> int | None:
+    """Locate token index immediately after `<|im_start|>assistant\\n` in a 1-D sequence."""
+    seq = input_ids.tolist()
+    m = len(assistant_prefix)
+    if m == 0 or len(seq) < m:
+        return None
+    for idx in range(len(seq) - m, -1, -1):
+        if seq[idx : idx + m] == assistant_prefix:
+            return idx + m
+    return None
+
+
+def prepare_training_batch(
+    processor,
+    batch_recs: List[Dict[str, Any]],
+    assistant_prefix_ids: List[int] | None = None,
+) -> Dict[str, torch.Tensor]:
     """Build padded multimodal batch tensors with exact per-sample prompt masking (`-100`)."""
     processor.tokenizer.padding_side = "right"
 
     rgb_images: List[Image.Image] = []
     full_texts: List[str] = []
-    prompt_lens: List[int] = []
+    prompt_texts: List[str] = []
 
     for rec in batch_recs:
         with Image.open(rec["image_path"]) as im:
@@ -67,18 +83,20 @@ def prepare_training_batch(processor, batch_recs: List[Dict[str, Any]]) -> Dict[
         rgb_images.append(rgb)
 
         full_messages = build_chat_messages(rgb, target_json=rec["target_json"])
-        prompt_messages = full_messages[:-1]
-
-        prompt_text = processor.apply_chat_template(prompt_messages, tokenize=False, add_generation_prompt=True)
-        full_text = processor.apply_chat_template(full_messages, tokenize=False, add_generation_prompt=False)
-        full_texts.append(full_text)
-
-        prompt_inputs = processor(text=[prompt_text], images=[rgb], return_tensors="pt", padding=False)
-        prompt_lens.append(int(prompt_inputs["input_ids"].shape[1]))
+        full_texts.append(processor.apply_chat_template(full_messages, tokenize=False, add_generation_prompt=False))
+        prompt_texts.append(
+            processor.apply_chat_template(full_messages[:-1], tokenize=False, add_generation_prompt=True)
+        )
 
     full_inputs = processor(text=full_texts, images=rgb_images, return_tensors="pt", padding=True)
     labels = full_inputs["input_ids"].clone()
-    for i, plen in enumerate(prompt_lens):
+
+    for i in range(len(batch_recs)):
+        plen = _find_assistant_start(full_inputs["input_ids"][i], assistant_prefix_ids or [])
+        if plen is None:
+            # Safe fallback: re-tokenize prompt if template marker wasn't matched directly.
+            p_in = processor(text=[prompt_texts[i]], images=[rgb_images[i]], return_tensors="pt", padding=False)
+            plen = int(p_in["input_ids"].shape[1])
         labels[i, :plen] = -100
 
     pad_id = processor.tokenizer.pad_token_id
@@ -139,8 +157,9 @@ def train_vlm_lora(
     use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
 
-    processor = AutoProcessor.from_pretrained(base_model, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    processor = AutoProcessor.from_pretrained(base_model, min_pixels=64 * 28 * 28, max_pixels=min(max_pixels, 200 * 28 * 28))
     processor.tokenizer.padding_side = "right"
+    assistant_prefix_ids = processor.tokenizer.encode("<|im_start|>assistant\n", add_special_tokens=False)
 
     kwargs: Dict[str, Any] = {"device_map": "auto"}
     if use_4bit and torch.cuda.is_available():
@@ -200,7 +219,7 @@ def train_vlm_lora(
         pbar = tqdm(enumerate(chunks, start=1), total=len(chunks), desc=f"LoRA Epoch {epoch + 1}/{epochs}")
         for step_idx, idx_chunk in pbar:
             batch_recs = [dataset[j] for j in idx_chunk]
-            batch = prepare_training_batch(processor, batch_recs)
+            batch = prepare_training_batch(processor, batch_recs, assistant_prefix_ids=assistant_prefix_ids)
             batch = {k: v.to(model.device) if hasattr(v, "to") else v for k, v in batch.items()}
 
             outputs = model(**batch)

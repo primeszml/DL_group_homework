@@ -37,7 +37,7 @@ baselines:
 vlm:
   base_model: "Qwen/Qwen2.5-VL-3B-Instruct"
   load_in_4bit: true
-  max_new_tokens: 160
+  max_new_tokens: 110
   lora:
     r: 16
     alpha: 32
@@ -48,4 +48,4 @@ vlm:
     grad_accum_steps: 16
     lr: 2.0e-4
     warmup_ratio: 0.05
-    max_pixels: 401408  # 512 * 28 * 28, 对短信截图足够清晰且极大节省显存
+    max_pixels: 156800  # 200 * 28 * 28, preserves native 1:1 sharpness for 440px SMS screenshots without 2x upscaling

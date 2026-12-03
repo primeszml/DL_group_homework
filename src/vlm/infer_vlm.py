@@ -67,7 +67,11 @@ def load_vlm_model(
     else:
         kwargs["torch_dtype"] = compute_dtype if torch.cuda.is_available() else torch.float32
 
-    processor = AutoProcessor.from_pretrained(base_model, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    processor = AutoProcessor.from_pretrained(
+        base_model,
+        min_pixels=64 * 28 * 28,
+        max_pixels=min(max_pixels, 200 * 28 * 28),
+    )
     processor.tokenizer.padding_side = "left"
     model = model_cls.from_pretrained(base_model, **kwargs)
 
@@ -222,6 +226,15 @@ def run_vlm_inference(
         fname = f"vlm_{mode}_eval.json" if split == "test" else f"vlm_{mode}_{split}_eval.json"
         metrics_path = save_json(result, results_metrics_dir() / fname)
         print(f"Saved metrics -> {metrics_path}")
+        if split == "test":
+            # Save a lightweight curated sample set (6 scam + 6 legit) for the report & PPT.
+            ex_scam = pred_df[pred_df["y_true"] == "scam"].head(6)
+            ex_legit = pred_df[pred_df["y_true"] == "legit"].head(6)
+            ex_df = pd.concat([ex_scam, ex_legit], ignore_index=True)
+            ex_list = ex_df[["sample_id", "y_true", "scam_type", "y_pred", "valid_json", "evidence"]].to_dict(
+                orient="records"
+            )
+            save_json({"mode": mode, "examples": ex_list}, results_metrics_dir() / f"vlm_{mode}_examples.json")
 
     print(format_metrics_summary(f"{display_name} ({split})", m) + f" | ValidJSON={valid_rate:.4f}")
     return result
