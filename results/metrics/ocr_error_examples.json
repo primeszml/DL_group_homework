@@ -8,8 +8,8 @@
       "ocr_text": "18.25 56 92%0 SMS Today 18.25 Join the First Ever Investing Summit kengleang & hear Insider Secrets of how to Invest for Profit https Iltx vclr/zoXiY Optout https Iltx.vclo/8d122",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9821,
-      "prob_ocr": 0.8064
+      "prob_raw_text": 0.982,
+      "prob_ocr": 0.8057
     },
     {
       "sample_id": "test_00105",
@@ -19,8 +19,8 @@
       "ocr_text": "13.08 56 92%0 SMS Today 13.08 Unusually large volume from Saint-Laurent, Kailomna Safonds_ Four S6000 payouts within the last 24h opezz bizly4dc?",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.8759,
-      "prob_ocr": 0.0618
+      "prob_raw_text": 0.876,
+      "prob_ocr": 0.0625
     },
     {
       "sample_id": "test_00152",
@@ -31,7 +31,7 @@
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
       "prob_raw_text": 0.9844,
-      "prob_ocr": 0.8171
+      "prob_ocr": 0.8182
     },
     {
       "sample_id": "test_00162",
@@ -42,7 +42,7 @@
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
       "prob_raw_text": 0.9913,
-      "prob_ocr": 0.6226
+      "prob_ocr": 0.6298
     },
     {
       "sample_id": "test_00274",
@@ -52,8 +52,8 @@
       "ocr_text": "12.22 5G 92%/0 SMS Today 12.22 Courtsy reminder: payment on your NAB Visa Card is now overdue. Please refer to your statement for payment options or call 1300 2569 28 Thank you",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.8558,
-      "prob_ocr": 0.7908
+      "prob_raw_text": 0.8586,
+      "prob_ocr": 0.7939
     },
     {
       "sample_id": "test_00295",
@@ -63,8 +63,8 @@
       "ocr_text": "10.54 5G 92%/0 SMS Today 10.54 PostNord- Your order: SH459632871 address error: PIs update the address and complete the order haste123.melzxr",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9639,
-      "prob_ocr": 0.086
+      "prob_raw_text": 0.964,
+      "prob_ocr": 0.0863
     },
     {
       "sample_id": "test_00311",
@@ -75,7 +75,7 @@
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
       "prob_raw_text": 0.9564,
-      "prob_ocr": 0.7444
+      "prob_ocr": 0.7462
     },
     {
       "sample_id": "test_00320",
@@ -85,8 +85,8 @@
       "ocr_text": "15.02 SMS Today 15.02 eeta (25/F) is inviting you to be her friend: Reply YES-440 or NO-440 See her: WWW.SMS.aclulnat2708198",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.953,
-      "prob_ocr": 0.821
+      "prob_raw_text": 0.9535,
+      "prob_ocr": 0.8217
     },
     {
       "sample_id": "test_00372",
@@ -97,7 +97,7 @@
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
       "prob_raw_text": 0.9944,
-      "prob_ocr": 0.5656
+      "prob_ocr": 0.5679
     },
     {
       "sample_id": "test_00377",
@@ -107,8 +107,8 @@
       "ocr_text": "13.09 SMS Today 13.09 UPDATELiane, your E1OOO Loan App is PENDINGIClick txt1 uklinVXdnREPAPR 49.7% t.uklbroker-terms Txt STOPT to",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.954,
-      "prob_ocr": 0.4272
+      "prob_raw_text": 0.9543,
+      "prob_ocr": 0.4311
     },
     {
       "sample_id": "test_00386",
@@ -118,8 +118,8 @@
       "ocr_text": "8.26 5G 92%/0 SMS Today 8.26 Reminder: Appt with p pxlme melDHL.FA, Wed 3/1 @4.47AM. Questions? Call +33644666166. To reminders reply \"STOP\" otherwise do not respond: stop",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9527,
-      "prob_ocr": 0.3141
+      "prob_raw_text": 0.9528,
+      "prob_ocr": 0.3149
     },
     {
       "sample_id": "test_00415",
@@ -129,8 +129,8 @@
       "ocr_text": "9.12 SMS Today 9.12 UPDATE Liane, your E1OOO Loan App is PENDING! Click txt1 UklinVXdn REPAPR 49.7% t.uklbroker-terms STOPT to Txt \"",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9581,
-      "prob_ocr": 0.4925
+      "prob_raw_text": 0.9583,
+      "prob_ocr": 0.4986
     },
     {
       "sample_id": "test_00474",
@@ -140,8 +140,8 @@
       "ocr_text": "8.54 5G 92%/0 SMS Today 8.54 Volksbank Die Aktivierung Bankanwendung lauft am 22.06.2022. Bitte melden Sie sich an; um Ihre Aktivierung zuU erneuern, damit Sie Ihre Online-Dienste nutzen konnen: https Ilcntr clickIC12sm33 Ihrer",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9613,
-      "prob_ocr": 0.3542
+      "prob_raw_text": 0.9611,
+      "prob_ocr": 0.3554
     },
     {
       "sample_id": "test_00491",
@@ -152,7 +152,7 @@
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
       "prob_raw_text": 0.9596,
-      "prob_ocr": 0.6468
+      "prob_ocr": 0.6497
     },
     {
       "sample_id": "test_00601",
@@ -162,8 +162,8 @@
       "ocr_text": "17-58 5G 92%/0 SMS Today 17.58 HSBC: We have temporarily restricted access on ur due to suspicious activity; to re-authenticate v-it:go.lylzSo3B 76sm",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9867,
-      "prob_ocr": 0.1512
+      "prob_raw_text": 0.9868,
+      "prob_ocr": 0.1542
     }
   ]
 }

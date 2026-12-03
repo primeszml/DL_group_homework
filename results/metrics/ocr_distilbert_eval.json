@@ -2,19 +2,19 @@
   "model": "OCR (easyocr) + DistilBERT",
   "ocr_engine": "easyocr",
   "modality": "screenshot",
-  "temperature": 1.257,
-  "threshold": 0.8467,
+  "temperature": 1.2581,
+  "threshold": 0.8462,
   "test": {
     "n": 884,
-    "tp": 206,
+    "tp": 207,
     "fp": 0,
     "tn": 636,
-    "fn": 42,
-    "accuracy": 0.9525,
-    "scam_recall": 0.8306,
+    "fn": 41,
+    "accuracy": 0.9536,
+    "scam_recall": 0.8347,
     "false_positive_rate": 0.0,
     "precision": 1.0,
-    "f1": 0.9075,
+    "f1": 0.9099,
     "recall_by_type": {
       "bank_alert": {
         "n": 34,
@@ -38,7 +38,7 @@
       },
       "other": {
         "n": 105,
-        "recall": 0.8
+        "recall": 0.8095
       },
       "prize": {
         "n": 34,

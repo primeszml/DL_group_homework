@@ -1,15 +1,22 @@
 {
   "n_samples": 884,
-  "both_correct": 833,
+  "both_correct": 834,
   "raw_text_total_errors": 29,
-  "ocr_pipeline_total_errors": 42,
+  "ocr_pipeline_total_errors": 41,
   "breakdown_of_ocr_pipeline_errors": {
     "classifier_intrinsic_errors": 20,
-    "ocr_induced_errors": 22,
-    "classifier_error_share": 0.4762,
-    "ocr_error_share": 0.5238
+    "ocr_induced_errors": 21,
+    "classifier_error_share": 0.4878,
+    "ocr_error_share": 0.5122
   },
   "ocr_lucky_flips": 9,
-  "ocr_induced_false_negatives_scam_missed": 22,
-  "ocr_induced_false_positives_legit_flagged": 0
+  "ocr_induced_false_negatives_scam_missed": 21,
+  "ocr_induced_false_positives_legit_flagged": 0,
+  "vlm_rescue_on_ocr_errors": {
+    "lora": {
+      "ocr_induced_evaluated": 21,
+      "rescued_by_vlm": 19,
+      "rescue_rate": 0.9048
+    }
+  }
 }
