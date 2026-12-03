@@ -24,14 +24,14 @@ from torch.utils.data import Dataset
 from tqdm import tqdm
 from transformers import AutoProcessor, BitsAndBytesConfig, get_cosine_schedule_with_warmup
 
-from src.utils.metrics import save_json
+from src.utils.metrics import compute_binary_metrics, save_json
 from src.utils.paths import (
     checkpoint_dir,
     load_config,
     processed_data_dir,
     results_metrics_dir,
 )
-from src.vlm.infer_vlm import _load_vlm_class
+from src.vlm.infer_vlm import _load_vlm_class, infer_image_batch
 from src.vlm.prompts import build_chat_messages
 
 
@@ -107,6 +107,50 @@ def prepare_training_batch(
     return full_inputs
 
 
+@torch.no_grad()
+def evaluate_val_split(
+    model,
+    processor,
+    val_jsonl: Path,
+    epoch: int,
+    batch_size: int = 8,
+    max_val_samples: int | None = None,
+    max_new_tokens: int = 110,
+    use_grad_ckpt: bool = True,
+) -> Dict[str, Any]:
+    val_ds = ScreenshotSFTDataset(val_jsonl, max_samples=max_val_samples)
+    y_true: List[str] = []
+    y_pred: List[str] = []
+    valid_count = 0
+    prev_use_cache = getattr(model.config, "use_cache", False)
+    model.eval()
+    if use_grad_ckpt and hasattr(model, "gradient_checkpointing_disable"):
+        model.gradient_checkpointing_disable()
+    model.config.use_cache = True
+    try:
+        indices = list(range(len(val_ds)))
+        for start in tqdm(range(0, len(indices), batch_size), desc=f"Val Epoch {epoch + 1} (bs={batch_size})", unit="batch"):
+            batch_recs = [val_ds[i] for i in indices[start : start + batch_size]]
+            imgs = [Image.open(r["image_path"]).convert("RGB") for r in batch_recs]
+            preds = infer_image_batch(model, processor, imgs, max_new_tokens=max_new_tokens)
+            for rec, (label, _ev, is_valid, _raw) in zip(batch_recs, preds):
+                y_true.append(rec["label"])
+                y_pred.append(label)
+                if is_valid:
+                    valid_count += 1
+    finally:
+        processor.tokenizer.padding_side = "right"
+        model.config.use_cache = prev_use_cache
+        if use_grad_ckpt and hasattr(model, "gradient_checkpointing_enable"):
+            model.gradient_checkpointing_enable()
+        model.train()
+    metrics = compute_binary_metrics(y_true, y_pred)
+    metrics["valid_json_rate"] = round(valid_count / max(1, len(val_ds)), 4)
+    metrics["epoch"] = epoch + 1
+    print(f"[Val Epoch {epoch + 1}] F1={metrics['f1']:.4f} | Recall={metrics['scam_recall']:.4f} | FPR={metrics['false_positive_rate']:.4f} | Precision={metrics['precision']:.4f} | Acc={metrics['accuracy']:.4f} | ValidJSON={metrics['valid_json_rate']:.4f}")
+    return metrics
+
+
 def train_vlm_lora(
     storage_dir: str | None = None,
     epochs_override: int | None = None,
@@ -117,6 +161,9 @@ def train_vlm_lora(
     grad_accum_override: int | None = None,
     load_in_4bit: bool | None = None,
     use_grad_ckpt: bool = True,
+    eval_val: bool = True,
+    val_batch_size: int = 8,
+    max_val_samples: int | None = None,
 ) -> Path:
     cfg = load_config()
     seed = int(cfg["project"]["seed"])
@@ -204,6 +251,11 @@ def train_vlm_lora(
 
     out_dir = checkpoint_dir("vlm_lora", storage_dir)
     loss_history: List[Dict[str, Any]] = []
+    val_history: List[Dict[str, Any]] = []
+    best_val_f1 = -1.0
+    best_epoch: int | None = None
+    best_val_metrics: Dict[str, Any] | None = None
+    val_jsonl = processed_data_dir(storage_dir) / "vlm_val.jsonl"
     global_opt_step = 0
     g = torch.Generator().manual_seed(seed)
     t_start = time.time()
@@ -250,27 +302,44 @@ def train_vlm_lora(
                 accum_loss = 0.0
                 accum_count = 0
 
-        # Save adapter after each epoch so Colab timeouts never lose an entire run.
-        model.save_pretrained(out_dir)
-        processor.save_pretrained(out_dir)
-        print(f"Saved epoch {epoch + 1} LoRA adapter -> {out_dir}")
-
-    train_log = {
-        "base_model": base_model,
-        "load_in_4bit": use_4bit,
-        "train_samples": len(dataset),
-        "epochs": epochs,
-        "lora_r": r,
-        "lora_alpha": alpha,
-        "micro_batch_size": batch_size,
-        "grad_accum_steps": grad_accum,
-        "effective_batch_size": eff_bs,
-        "learning_rate": lr,
-        "elapsed_seconds": round(time.time() - t_start, 1),
-        "history": loss_history,
-    }
-    log_path = save_json(train_log, results_metrics_dir() / "vlm_lora_train_log.json")
-    print(f"Training complete! Adapter -> {out_dir} | Log -> {log_path}")
+        ep_dir = out_dir.parent / f"{out_dir.name}_epoch_{epoch + 1}"
+        model.save_pretrained(ep_dir)
+        processor.save_pretrained(ep_dir)
+        print(f"Saved epoch {epoch + 1} LoRA adapter -> {ep_dir}")
+        if eval_val and val_jsonl.exists():
+            val_metrics = evaluate_val_split(model, processor, val_jsonl=val_jsonl, epoch=epoch, batch_size=val_batch_size, max_val_samples=max_val_samples, use_grad_ckpt=use_grad_ckpt)
+            val_history.append(val_metrics)
+            if val_metrics["f1"] > best_val_f1:
+                best_val_f1 = val_metrics["f1"]
+                best_epoch = epoch + 1
+                best_val_metrics = val_metrics
+                model.save_pretrained(out_dir)
+                processor.save_pretrained(out_dir)
+                print(f"New best val F1={best_val_f1:.4f} (epoch {best_epoch}) -> {out_dir}")
+        else:
+            model.save_pretrained(out_dir)
+            processor.save_pretrained(out_dir)
+        train_log = {
+            "base_model": base_model,
+            "load_in_4bit": use_4bit,
+            "train_samples": len(dataset),
+            "epochs": epochs,
+            "epochs_completed": epoch + 1,
+            "lora_r": r,
+            "lora_alpha": alpha,
+            "micro_batch_size": batch_size,
+            "grad_accum_steps": grad_accum,
+            "effective_batch_size": eff_bs,
+            "learning_rate": lr,
+            "elapsed_seconds": round(time.time() - t_start, 1),
+            "best_epoch": best_epoch,
+            "best_val_f1": round(best_val_f1, 4) if best_epoch is not None else None,
+            "best_val_metrics": best_val_metrics,
+            "val_history": val_history,
+            "history": loss_history,
+        }
+        log_path = save_json(train_log, results_metrics_dir() / "vlm_lora_train_log.json")
+    print(f"Training complete! Best adapter (epoch {best_epoch}) -> {out_dir} | Log -> {log_path}")
     return out_dir
 
 
@@ -285,8 +354,10 @@ def main() -> None:
     parser.add_argument("--grad-accum", type=int, default=None, help="Override gradient accumulation steps")
     parser.add_argument("--no-4bit", action="store_true", help="Use full bf16/fp16 LoRA instead of 4-bit QLoRA")
     parser.add_argument("--no-grad-ckpt", action="store_true", help="Disable gradient checkpointing for extra speed on >=24GB GPUs")
+    parser.add_argument("--no-val-eval", action="store_true", help="Disable per-epoch validation evaluation")
+    parser.add_argument("--val-batch-size", type=int, default=8, help="Batch size for per-epoch validation inference")
+    parser.add_argument("--max-val-samples", type=int, default=None, help="Subsample validation set (e.g. for smoke test)")
     args = parser.parse_args()
-
     train_vlm_lora(
         storage_dir=args.storage_dir,
         epochs_override=args.epochs,
@@ -297,6 +368,9 @@ def main() -> None:
         grad_accum_override=args.grad_accum,
         load_in_4bit=False if args.no_4bit else None,
         use_grad_ckpt=not args.no_grad_ckpt,
+        eval_val=not args.no_val_eval,
+        val_batch_size=args.val_batch_size,
+        max_val_samples=args.max_val_samples,
     )
 
 
