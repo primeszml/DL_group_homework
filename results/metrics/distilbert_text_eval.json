@@ -4,19 +4,19 @@
   "modality": "raw_text",
   "epochs": 2,
   "max_len": 128,
-  "temperature": 1.2581,
-  "threshold": 0.8462,
+  "temperature": 1.4072,
+  "threshold": 0.8436,
   "val": {
     "n": 854,
     "tp": 213,
-    "fp": 7,
-    "tn": 628,
+    "fp": 11,
+    "tn": 624,
     "fn": 6,
-    "accuracy": 0.9848,
+    "accuracy": 0.9801,
     "scam_recall": 0.9726,
-    "false_positive_rate": 0.011,
-    "precision": 0.9682,
-    "f1": 0.9704,
+    "false_positive_rate": 0.0173,
+    "precision": 0.9509,
+    "f1": 0.9616,
     "recall_by_type": {
       "bank_alert": {
         "n": 34,
@@ -36,26 +36,26 @@
       },
       "other": {
         "n": 108,
-        "recall": 0.9444
+        "recall": 0.9537
       },
       "prize": {
         "n": 33,
-        "recall": 1.0
+        "recall": 0.9697
       }
     },
-    "ece": 0.0158
+    "ece": 0.0212
   },
   "test": {
     "n": 884,
-    "tp": 228,
-    "fp": 9,
-    "tn": 627,
-    "fn": 20,
-    "accuracy": 0.9672,
-    "scam_recall": 0.9194,
-    "false_positive_rate": 0.0142,
-    "precision": 0.962,
-    "f1": 0.9402,
+    "tp": 231,
+    "fp": 8,
+    "tn": 628,
+    "fn": 17,
+    "accuracy": 0.9717,
+    "scam_recall": 0.9315,
+    "false_positive_rate": 0.0126,
+    "precision": 0.9665,
+    "f1": 0.9487,
     "recall_by_type": {
       "bank_alert": {
         "n": 34,
@@ -63,7 +63,7 @@
       },
       "delivery": {
         "n": 35,
-        "recall": 0.8286
+        "recall": 0.8571
       },
       "gift_card": {
         "n": 2,
@@ -79,13 +79,13 @@
       },
       "other": {
         "n": 105,
-        "recall": 0.9048
+        "recall": 0.9143
       },
       "prize": {
         "n": 34,
-        "recall": 0.8824
+        "recall": 0.9118
       }
     },
-    "ece": 0.0185
+    "ece": 0.016
   }
 }

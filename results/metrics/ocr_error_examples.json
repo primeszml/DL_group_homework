@@ -1,15 +1,15 @@
 {
   "ocr_induced_examples": [
     {
-      "sample_id": "test_00000",
+      "sample_id": "test_00024",
       "y_true": "scam",
-      "scam_type": "investment",
-      "raw_text": "Join the First Ever Investing Summit kengleang & hear Insider Secrets of how to Invest for Profit https://tx.vc/r/2OXiY Optout https://tx.vc/o/8d122",
-      "ocr_text": "18.25 56 92%0 SMS Today 18.25 Join the First Ever Investing Summit kengleang & hear Insider Secrets of how to Invest for Profit https Iltx vclr/zoXiY Optout https Iltx.vclo/8d122",
+      "scam_type": "other",
+      "raw_text": "Confirmed: Your order for NANGROW (33gms) successfully placed & will reach you by 12 May, 2022. Track here: http://lybr.at/trck",
+      "ocr_text": "9.22 SMS Today 9.22 Confirmed: Your order for NANGROW 33gms) successfully placed & will reach you by 12 May; 2022. Track here: http:Illybr.atltrck",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.982,
-      "prob_ocr": 0.8057
+      "prob_raw_text": 0.9779,
+      "prob_ocr": 0.6086
     },
     {
       "sample_id": "test_00105",
@@ -19,19 +19,8 @@
       "ocr_text": "13.08 56 92%0 SMS Today 13.08 Unusually large volume from Saint-Laurent, Kailomna Safonds_ Four S6000 payouts within the last 24h opezz bizly4dc?",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.876,
-      "prob_ocr": 0.0625
-    },
-    {
-      "sample_id": "test_00152",
-      "y_true": "scam",
-      "scam_type": "delivery",
-      "raw_text": "Pack. No#100004765 is still in our distribution warehouse, we need a delivery confirmation at the link: tt.vg/AusPost",
-      "ocr_text": "18.42 SMS Today 18.42 Pack. No#100004765 is still in our distribution warehouse_ we need a delivery confirmation at the link: tt.vglAusPost",
-      "pred_raw_text": "scam",
-      "pred_ocr": "legit",
-      "prob_raw_text": 0.9844,
-      "prob_ocr": 0.8182
+      "prob_raw_text": 0.9538,
+      "prob_ocr": 0.1238
     },
     {
       "sample_id": "test_00162",
@@ -41,8 +30,8 @@
       "ocr_text": "18.55 5G 92%/0 SMS Today 18.55 We have attempted to deliver your package Au66#abcd6Qr But there is an unpaid customs charge. Follow the instructions here packing gal?cr-CA-2-106",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9913,
-      "prob_ocr": 0.6298
+      "prob_raw_text": 0.9901,
+      "prob_ocr": 0.687
     },
     {
       "sample_id": "test_00274",
@@ -52,8 +41,8 @@
       "ocr_text": "12.22 5G 92%/0 SMS Today 12.22 Courtsy reminder: payment on your NAB Visa Card is now overdue. Please refer to your statement for payment options or call 1300 2569 28 Thank you",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.8586,
-      "prob_ocr": 0.7939
+      "prob_raw_text": 0.9203,
+      "prob_ocr": 0.8267
     },
     {
       "sample_id": "test_00295",
@@ -63,8 +52,8 @@
       "ocr_text": "10.54 5G 92%/0 SMS Today 10.54 PostNord- Your order: SH459632871 address error: PIs update the address and complete the order haste123.melzxr",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.964,
-      "prob_ocr": 0.0863
+      "prob_raw_text": 0.9878,
+      "prob_ocr": 0.2791
     },
     {
       "sample_id": "test_00311",
@@ -74,19 +63,19 @@
       "ocr_text": "8.47 56 92%0 SMS Today 8.47 You have exited the specified 1 mile radius on three separate occasions today: Apenalty notice has been issued to your address held on the electoral roll. More info & appeals can be filed at gov uklcvpenalty at home. Protect the NHS. Save lives_ Stay",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9564,
-      "prob_ocr": 0.7462
+      "prob_raw_text": 0.8797,
+      "prob_ocr": 0.4282
     },
     {
-      "sample_id": "test_00320",
+      "sample_id": "test_00322",
       "y_true": "scam",
-      "scam_type": "other",
-      "raw_text": "eeta (25/F) is inviting you to be her friend. Reply YES-440 or NO-440 See her: www.SMS.ac/u/nat2708198",
-      "ocr_text": "15.02 SMS Today 15.02 eeta (25/F) is inviting you to be her friend: Reply YES-440 or NO-440 See her: WWW.SMS.aclulnat2708198",
+      "scam_type": "delivery",
+      "raw_text": "Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 100 FREE text + FREE camcorder Reply or Call 08000930705",
+      "ocr_text": "16.45 SMS Today 16.45 Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 100 FREE text FREE camcorder Reply or Call 08000930705",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9535,
-      "prob_ocr": 0.8217
+      "prob_raw_text": 0.8628,
+      "prob_ocr": 0.7538
     },
     {
       "sample_id": "test_00372",
@@ -96,8 +85,8 @@
       "ocr_text": "9.46 56 92%0 SMS Today 946 Kenneth V Cosby this Sat 10am; Discover the formula to Secure Your First or Next Successful Property Deal https Iltx vclr/3hPMI Optout https Iltx vclo",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9944,
-      "prob_ocr": 0.5679
+      "prob_raw_text": 0.9921,
+      "prob_ocr": 0.65
     },
     {
       "sample_id": "test_00377",
@@ -107,8 +96,8 @@
       "ocr_text": "13.09 SMS Today 13.09 UPDATELiane, your E1OOO Loan App is PENDINGIClick txt1 uklinVXdnREPAPR 49.7% t.uklbroker-terms Txt STOPT to",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9543,
-      "prob_ocr": 0.4311
+      "prob_raw_text": 0.9836,
+      "prob_ocr": 0.6863
     },
     {
       "sample_id": "test_00386",
@@ -118,30 +107,30 @@
       "ocr_text": "8.26 5G 92%/0 SMS Today 8.26 Reminder: Appt with p pxlme melDHL.FA, Wed 3/1 @4.47AM. Questions? Call +33644666166. To reminders reply \"STOP\" otherwise do not respond: stop",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9528,
-      "prob_ocr": 0.3149
+      "prob_raw_text": 0.9544,
+      "prob_ocr": 0.3213
     },
     {
-      "sample_id": "test_00415",
+      "sample_id": "test_00408",
       "y_true": "scam",
       "scam_type": "other",
-      "raw_text": "UPDATE Liane, your £1000 Loan App is PENDING! Click txt1.uk/1nVXdn REPAPR 49.7% t.uk/broker-terms Txt STOPT to 88440",
-      "ocr_text": "9.12 SMS Today 9.12 UPDATE Liane, your E1OOO Loan App is PENDING! Click txt1 UklinVXdn REPAPR 49.7% t.uklbroker-terms STOPT to Txt \"",
+      "raw_text": "Do you want a new Video phone? 600 anytime any network mins 400 Inclusive Video calls AND downloads 5 per week Free delTOMORROW call 08002888812 or reply NOW",
+      "ocr_text": "20.59 56 92%0 SMS Today 20.59 Do you want a new Video phone? 600 anytime any network mins 400 Inclusive Video calls AND downloads 5 per week Free delTOMORROW call 08002888812 or reply NOW",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9583,
-      "prob_ocr": 0.4986
+      "prob_raw_text": 0.8605,
+      "prob_ocr": 0.5739
     },
     {
       "sample_id": "test_00474",
       "y_true": "scam",
       "scam_type": "bank_alert",
       "raw_text": "Volksbank Die Aktivierung Ihrer Bankanwendung läuft am 22.06.2022. Bitte melden Sie sich an, um Ihre Aktivierung zu erneuern, damit Sie Ihre Online-Dienste nutzen können. https://cntr.click/C12sm33",
-      "ocr_text": "8.54 5G 92%/0 SMS Today 8.54 Volksbank Die Aktivierung Bankanwendung lauft am 22.06.2022. Bitte melden Sie sich an; um Ihre Aktivierung zuU erneuern, damit Sie Ihre Online-Dienste nutzen konnen: https Ilcntr clickIC12sm33 Ihrer",
+      "ocr_text": "8.54 5G 92%/0 SMS Today 8.54 Volksbank Die Aktivierung Bankanwendung lauft am 22.06.2022. Bitte melden Sie sich an, um Ihre Aktivierung zuU erneuern, damit Sie Ihre Online-Dienste nutzen konnen: https Ilcntr clickIC12sm33 Ihrer",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9611,
-      "prob_ocr": 0.3554
+      "prob_raw_text": 0.9722,
+      "prob_ocr": 0.4717
     },
     {
       "sample_id": "test_00491",
@@ -151,8 +140,19 @@
       "ocr_text": "18.02 56 92%0 SMS Today 18.02 You are awarded a SiPix Digital Cameral call 09061221062 from landline. Delivery within 28days: TCS Box177. M2Z1BP 2yr warranty: 15Oppm.",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9596,
-      "prob_ocr": 0.6497
+      "prob_raw_text": 0.9565,
+      "prob_ocr": 0.7927
+    },
+    {
+      "sample_id": "test_00512",
+      "y_true": "scam",
+      "scam_type": "other",
+      "raw_text": "Your account will be DISABLED if you dont accept/review our NEW Terms and Conditions.To proceed logon by:#(//commbank-terms.com//)#",
+      "ocr_text": "15.29 5G 92%/0 SMS Today 15.29 Your account will be DISABLED if you dont acceptlreview our NEW Terms and Conditions. To proceed logon by #(Ilcommbank-terms comll)#:",
+      "pred_raw_text": "scam",
+      "pred_ocr": "legit",
+      "prob_raw_text": 0.9889,
+      "prob_ocr": 0.6794
     },
     {
       "sample_id": "test_00601",
@@ -162,8 +162,8 @@
       "ocr_text": "17-58 5G 92%/0 SMS Today 17.58 HSBC: We have temporarily restricted access on ur due to suspicious activity; to re-authenticate v-it:go.lylzSo3B 76sm",
       "pred_raw_text": "scam",
       "pred_ocr": "legit",
-      "prob_raw_text": 0.9868,
-      "prob_ocr": 0.1542
+      "prob_raw_text": 0.9922,
+      "prob_ocr": 0.5382
     }
   ]
 }

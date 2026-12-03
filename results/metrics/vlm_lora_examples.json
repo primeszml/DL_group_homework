@@ -23,7 +23,7 @@
       "scam_type": "impostor",
       "y_pred": "scam",
       "valid_json": true,
-      "evidence": "GOV.UK ALERT CORONAVIRUS It has come to our attention that you have been out of the house more than once. ... Payment will be taken automatically out of your account."
+      "evidence": "Due to this irresponsible behaviour, we are issuing you a formal warning and ₹250 fine. ... Call 0800345 9999 for any enquiries or to appeal."
     },
     {
       "sample_id": "test_00008",
@@ -71,7 +71,7 @@
       "scam_type": "none",
       "y_pred": "legit",
       "valid_json": true,
-      "evidence": "I told your number to gautham..."
+      "evidence": "I told your number to gautham.."
     },
     {
       "sample_id": "test_00006",
