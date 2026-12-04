@@ -878,11 +878,11 @@ def build_slides() -> List[SlideBuilder]:
     )
 
     s11.add_card(
-        8.60, 5.04, 4.18, 1.82, "3. 网页交付与部署方案（方案 B）",
+        8.60, 5.04, 4.18, 1.82, "3. 永久在线与多形态交付（方案 B）",
         _bullets([
-            ("课堂现场首选：", "Colab 打开 notebooks/06_web_demo.ipynb 一键生成 72h 公网 *.gradio.live 演示链接。"),
-            ("永久在线包：", "仓库内置 web/hf_space/ 独立目录，上传 Hugging Face Spaces 启动即自动拉取最优权重。"),
-        ], size_pt=10.4, accent_color=NAVY, space_after=4.5),
+            ("HF ZeroGPU 永久公网：", "已部署上线 huggingface.co/spaces/brightml/check-with-us，免费按需 A10G/H200 加速。"),
+            ("课堂备份：", "Colab 一键运行 notebooks/06_web_demo.ipynb 生成 72h 公网演示链接。"),
+        ], size_pt=10.3, accent_color=NAVY, space_after=4.5),
         accent=NAVY, bg=SKY_BG, border=SKY_BORDER, title_size=12.2
     )
     slides.append(s11)

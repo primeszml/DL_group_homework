@@ -5,7 +5,8 @@
 > **小组成员**：成员 1（学号待填）、成员 2（学号待填）、成员 3（学号待填）、成员 4（学号待填）、成员 5（学号待填）  
 > **代码与实验仓库**：https://github.com/primeszml/DL_group_homework  
 > **权重与测试截图发布页（GitHub Releases）**：https://github.com/primeszml/DL_group_homework/releases/tag/v1.0-artifacts  
-> **网页端演示与部署方式**：见第 6 章（含 Colab 一键公网链接、Hugging Face Spaces 永久部署包及本地启动指南）
+> **永久在线网页演示（Hugging Face ZeroGPU Space）**：https://huggingface.co/spaces/brightml/check-with-us  
+> **网页端更多部署方式**：见第 6 章（含 Colab 一键公网链接、Hugging Face Spaces 永久在线服务与本地启动指南）
 
 ---
 
@@ -231,8 +232,9 @@
    - 克隆后运行一行 `python -m src.utils.download_release_artifacts` 即可全自动拉取并还原全部最优权重，再运行 `python web/app.py --port 7860` 即可本地启动。
 2. **Google Colab 一键生成公网演示链接（课堂现场展示首选）**：
    - 直接在 Google Colab 打开仓库内 `notebooks/06_web_demo.ipynb`（选择 T4 GPU），一键运行即可自动拉取最优权重并启动 `python web/app.py --share` 生成 72 小时公网 `*.gradio.live` 体验链接（已于 Colab T4 实机验证通过）。
-3. **Hugging Face Spaces 永久在线部署包（方案 B）**：
-   - 仓库内已提供开箱即用的 `web/hf_space/` 独立部署目录（含 `app.py`、`requirements.txt`、`README.md`），上传至 Hugging Face Gradio Space 后启动即自动拉取 Release `v1.0-artifacts` 最优权重，获得永久在线体验网址。
+3. **Hugging Face Spaces 永久在线服务（方案 B，已上线 ZeroGPU）**：
+   - 永久公网访问地址：[https://huggingface.co/spaces/brightml/check-with-us](https://huggingface.co/spaces/brightml/check-with-us)（运行于 Hugging Face 免费 `zero-a10g` ZeroGPU 环境，配套模型仓：[https://huggingface.co/brightml/checkwithus-checkpoints](https://huggingface.co/brightml/checkwithus-checkpoints)）。
+   - 仓库内同步保留开箱即用的 `web/hf_space/` 独立部署源码（含 `@spaces.GPU` 适配的 `app.py`、`requirements.txt`、`README.md`），支持一键复刻上线。
 
 ### 6.3 成员分工明细
 

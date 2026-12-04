@@ -14,11 +14,10 @@
 - 自动挂载 Google Drive 权重，若未挂载则自动调用 `python -m src.utils.download_release_artifacts` 从 GitHub Release `v1.0-artifacts` 下载最优权重；
 - 启动 `python web/app.py --share` 后控制台会输出 `https://xxxx.gradio.live` 公网体验链接（72 小时有效，手机和电脑均可直接扫码/访问）。
 
-## 方式二：部署长期永久在线链接（Hugging Face Spaces — 方案 B）
-我们已在 [`web/hf_space/`](hf_space/README.md) 准备好完整的 Hugging Face Spaces 部署包：
-- `web/hf_space/app.py`（启动时自动从 GitHub Release `v1.0-artifacts` 拉取最优 `vlm_lora_best_epoch2.zip` 与 `distilbert_checkpoint.zip`）
-- `web/hf_space/requirements.txt`
-- `web/hf_space/README.md`（含完整 3 步上线教程与 Space 配置头）
+## 方式二：长期永久在线链接（Hugging Face Spaces — 方案 B，已上线！）
+- **永久在线体验地址（ZeroGPU 免费 GPU 加速）**：https://huggingface.co/spaces/brightml/check-with-us
+- **配套权重仓库**：https://huggingface.co/brightml/checkwithus-checkpoints
+- 仓库内 [`web/hf_space/`](hf_space/README.md) 保留完整部署源码（含 ZeroGPU `@spaces.GPU` 适配版 `app.py`、`requirements.txt`、`README.md`），支持一键复刻或通过 `hf upload` 同步更新。
 
 ## 方式三：本地启动
 ```bash
