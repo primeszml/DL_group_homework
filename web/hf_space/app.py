@@ -309,11 +309,24 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
         return f'<div style="color:#B91C1C;font-size:16px;padding:14px;">模型加载或推理失败：{html.escape(str(exc))}</div>'
 
 
-@gpu_decorator(duration=90)
+@gpu_decorator(duration=45)
+def _infer_vlm_gpu(image: Image.Image, mode: str) -> Tuple[str, str, bool, str]:
+    return _infer_vlm_inner(image, mode)
+
+
+@gpu_decorator(duration=60)
+def _infer_both_vlms_gpu(image: Image.Image) -> Tuple[Tuple[str, str, bool, str], Tuple[str, str, bool, str]]:
+    """Run Zero-shot and LoRA VLM in a single short ZeroGPU slice sharing one base model."""
+    zs = _infer_vlm_inner(image, "zeroshot")
+    lora = _infer_vlm_inner(image, "lora")
+    return zs, lora
+
+
 def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[str, str]:
     if image is None:
         return '<div style="font-size:18px;padding:16px;">请先上传一张短信或聊天截图。</div>', ""
     try:
+        # OCR + DistilBERT runs on CPU and consumes ZERO ZeroGPU quota!
         if model_choice == "OCR + DistilBERT (两阶段基线)":
             is_scam, prob, thr, ocr_text = _run_ocr_distilbert_cpu(image)
             card = _render_result_card(
@@ -325,7 +338,7 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
             return card, f"[OCR 提取文本]\n{ocr_text}"
 
         mode = "lora" if "LoRA" in model_choice else "zeroshot"
-        label, evidence, is_valid, raw_reply = _infer_vlm_inner(image, mode)
+        label, evidence, is_valid, raw_reply = _infer_vlm_gpu(image, mode)
         card = _render_result_card(
             label == "scam",
             model_choice,
@@ -338,12 +351,12 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
         return err, str(exc)
 
 
-@gpu_decorator(duration=120)
 def compare_three_models_hf(image: Image.Image | None) -> str:
     if image is None:
         return '<div style="font-size:18px;padding:16px;">请先上传或点击下方样例截图开始三模型对比。</div>'
 
     cards = []
+    # 1. Run OCR + DistilBERT on CPU outside ZeroGPU (0s GPU quota!)
     try:
         is_scam, prob, thr, ocr_text = _run_ocr_distilbert_cpu(image)
         cards.append(
@@ -357,31 +370,27 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
     except Exception as exc:
         cards.append(f'<div style="color:#B91C1C;padding:12px;">① OCR+DistilBERT 提示：{html.escape(str(exc))}</div>')
 
+    # 2 & 3. Run both Zero-shot and LoRA VLM in ONE 60s ZeroGPU slice (shared base + disable_adapter)
     try:
-        lbl, ev, ok, _ = _infer_vlm_inner(image, "zeroshot")
+        (zs_lbl, zs_ev, zs_ok, _), (lora_lbl, lora_ev, lora_ok, _) = _infer_both_vlms_gpu(image)
         cards.append(
             _render_result_card(
-                lbl == "scam",
+                zs_lbl == "scam",
                 "② Zero-shot VLM (Qwen2.5-VL-3B 零样本)",
-                f"JSON 合规={'是' if ok else '兜底'}",
-                evidence=ev,
+                f"JSON 合规={'是' if zs_ok else '兜底'}",
+                evidence=zs_ev,
             )
         )
-    except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">② Zero-shot VLM 失败：{html.escape(str(exc))}</div>')
-
-    try:
-        lbl, ev, ok, _ = _infer_vlm_inner(image, "lora")
         cards.append(
             _render_result_card(
-                lbl == "scam",
+                lora_lbl == "scam",
                 "③ LoRA VLM (Qwen2.5-VL-3B 微调最优 Epoch 2)",
-                f"JSON 合规={'是' if ok else '兜底'} ｜ Test F1=95.28%",
-                evidence=ev,
+                f"JSON 合规={'是' if lora_ok else '兜底'} ｜ Test F1=95.28%",
+                evidence=lora_ev,
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">③ LoRA VLM 提示：{html.escape(str(exc))}</div>')
+        cards.append(f'<div style="color:#B91C1C;padding:12px;">②/③ VLM 对比提示：{html.escape(str(exc))}</div>')
 
     return '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
 
