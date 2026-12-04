@@ -56,3 +56,10 @@ Thumbs.db
 .env
 .env.local
 *.token
+
+# 6. Allow lightweight raw CSVs and n-gram weights (after *.pt)
+!data/raw/
+!data/raw/*.csv
+!checkpoints/ngram/
+!checkpoints/ngram/ngram_model.pt
+!checkpoints/ngram/ngram_meta.json

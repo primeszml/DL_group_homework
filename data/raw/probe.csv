@@ -1,0 +1,86 @@
+sample_id,text,label,scam_type,source
+probe_00000,FasTrak Billing: a payment of $6.99 failed. Update your card at https://ezpass-tollpay.com/pay71239 to keep your account open.,scam,delivery,probe
+probe_00001,NOTICE from The Toll Roads: toll invoice #86387 for $3.75 is past due. Avoid collections by paying at https://toll-service-billing.xyz/pay12265,scam,delivery,probe
+probe_00002,Illinois Tollway Billing: a payment of $3.75 failed. Update your card at https://toll-service-billing.xyz/pay73226 to keep your account open.,scam,delivery,probe
+probe_00003,E-ZPass Billing: a payment of $11.69 failed. Update your card at https://ezpass-tollpay.com/pay83657 to keep your account open.,scam,delivery,probe
+probe_00004,State Toll Authority: unpaid tolls on your plate. $11.69 plus fees due tonight. https://ezpass-tollpay.com/v77748,scam,delivery,probe
+probe_00005,The Toll Roads Billing: a payment of $6.99 failed. Update your card at https://tollroads-notice.top/bill40291 to keep your account open.,scam,delivery,probe
+probe_00006,NOTICE from FasTrak: toll invoice #41994 for $3.75 is past due. Avoid collections by paying at https://sunpass-pay.info/v65895,scam,delivery,probe
+probe_00007,Toll Services Billing: a payment of $5.80 failed. Update your card at https://ezpass-tollpay.com/pay68100 to keep your account open.,scam,delivery,probe
+probe_00008,NOTICE from SunPass: toll invoice #83148 for $11.69 is past due. Avoid collections by paying at https://sunpass-pay.info/bill92133,scam,delivery,probe
+probe_00009,SunPass Billing: a payment of $4.15 failed. Update your card at https://tollroads-notice.top/bill73016 to keep your account open.,scam,delivery,probe
+probe_00010,NOTICE from TxTag: toll invoice #96313 for $4.15 is past due. Avoid collections by paying at https://ezpass-tollpay.com/bill78217,scam,delivery,probe
+probe_00011,NOTICE from Peach Pass: toll invoice #46953 for $3.75 is past due. Avoid collections by paying at https://toll-service-billing.xyz/bill71069,scam,delivery,probe
+probe_00012,NOTICE from Toll Services: toll invoice #93137 for $6.99 is past due. Avoid collections by paying at https://ezpass-tollpay.com/pay9827,scam,delivery,probe
+probe_00013,NOTICE from E-ZPass: toll invoice #84289 for $4.15 is past due. Avoid collections by paying at https://ezpass-tollpay.com/bill81443,scam,delivery,probe
+probe_00014,NOTICE from Illinois Tollway: toll invoice #35533 for $4.15 is past due. Avoid collections by paying at https://ezpass-tollpay.com/bill28889,scam,delivery,probe
+probe_00015,"Hi Grace, it's been ages! Are you still living in Toronto?",scam,investment_opener,probe
+probe_00016,"Hello, Vivian gave me your number. Are you the one selling the piano?",scam,investment_opener,probe
+probe_00017,"Hi Grace, it's been ages! Are you still living in Atlanta?",scam,investment_opener,probe
+probe_00018,Is this Dr. Emma's office? I need to move my cleaning to next week.,scam,investment_opener,probe
+probe_00019,"Hi Tyler, it's been ages! Are you still living in Phoenix?",scam,investment_opener,probe
+probe_00020,"Hello, Sophia gave me your number. Are you the one selling the piano?",scam,investment_opener,probe
+probe_00021,"Hello, Lisa Wong gave me your number. Are you the one selling the piano?",scam,investment_opener,probe
+probe_00022,"Hello, Amy Chen gave me your number. Are you the one selling the piano?",scam,investment_opener,probe
+probe_00023,"Hello, Kevin gave me your number. Are you the one selling the piano?",scam,investment_opener,probe
+probe_00024,"Hey, sorry, I think I texted the wrong person. I'm Sophia, nice to meet you anyway :)",scam,investment_opener,probe
+probe_00025,"Hi dear, the mining pool is paying 9% daily interest this week. Start with just $1500, I will help you set it up.",scam,investment_pitch,probe
+probe_00026,"Hi Lily, it's Amy Chen from the church picnic. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00027,Earn $9000 a month from home with AI crypto arbitrage. No experience needed. Start: https://secure-verify-acct.co/id90434,scam,investment_pitch,probe
+probe_00028,I made a small test deposit for you on OrbitFX Pro. Log in with code 8905 and see the profit yourself: https://usps-redeliver.info/v33570,scam,investment_pitch,probe
+probe_00029,My aunt works at a hedge fund and shares gold contract signals every morning. Last month I made $41200. Want me to add you to the group?,scam,investment_pitch,probe
+probe_00030,"Hi Jake, it's Kevin from the golf club. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00031,I made a small test deposit for you on Lumacoin. Log in with code 2038 and see the profit yourself: https://refund-portal.live/id81285,scam,investment_pitch,probe
+probe_00032,Your wallet bonus of 0.3 BTC is waiting. Pay the $89 activation fee to unlock it.,scam,investment_pitch,probe
+probe_00033,Your withdrawal of $88000 is on hold for a tax review. Pay $500 to release the funds.,scam,investment_pitch,probe
+probe_00034,"Congratulations, your Lumacoin account earned $41200. Before withdrawal a security deposit of $49 is required.",scam,investment_pitch,probe
+probe_00035,"Congratulations, your OrbitFX Pro account earned $88000. Before withdrawal a security deposit of $980 is required.",scam,investment_pitch,probe
+probe_00036,"Hi Mia, it's Vivian from the community center. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00037,Our VIP members are seeing steady 12% monthly returns on AI stock picks. Reply YES and our analyst will message you on WhatsApp.,scam,investment_pitch,probe
+probe_00038,"Vivian here :) I just closed my position, +6% today. Download Lumacoin and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00039,"Sophia here :) I just closed my position, +9% today. Download VeraTradex and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00040,"Did you open the account yet? The signal closes at 9 PM tonight, deposit at least $450 so you don't miss it.",scam,investment_pitch,probe
+probe_00041,"Hi Lily, it's Lisa Wong from the wine tasting. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00042,"Jessica here :) I just closed my position, +35% today. Download Lumacoin and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00043,"Hi Grace, it's Mark Liu from the church picnic. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00044,"Hi Emma, it's Mark Liu from the community center. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00045,"Hi Jake, it's Mark Liu from the golf club. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00046,"Lisa Wong here :) I just closed my position, +6% today. Download VeraTradex and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00047,"Congratulations, your VeraTradex account earned $41200. Before withdrawal a security deposit of $299 is required.",scam,investment_pitch,probe
+probe_00048,"Hi Sophie, it's Amy Chen from the yoga class. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00049,"Kevin here :) I just closed my position, +35% today. Download Lumacoin and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00050,"Mark Liu here :) I just closed my position, +9% today. Download Lumacoin and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00051,"Mark Liu here :) I just closed my position, +20% today. Download OrbitFX Pro and I'll walk you through your first trade.",scam,investment_pitch,probe
+probe_00052,"Hi Tyler, it's Sophia from the wine tasting. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00053,"Hi Ryan, it's Mark Liu from the church picnic. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00054,"Hi Tyler, it's Jessica from the golf club. Did you get a chance to look at the trading app I mentioned?",scam,investment_pitch,probe
+probe_00055,SunPass: Low balance alert. Auto-replenish will add $10 from your card on file tonight.,legit,none,probe
+probe_00056,Questions about your order? Call our toll-free customer line at 1-800-555-0162.,legit,none,probe
+probe_00057,Peach Pass: Low balance alert. Auto-replenish will add $20 from your card on file tonight.,legit,none,probe
+probe_00058,Toll Services: Low balance alert. Auto-replenish will add $10 from your card on file tonight.,legit,none,probe
+probe_00059,Peach Pass: Thanks for your payment of $6.99. Your balance is now $0.00.,legit,none,probe
+probe_00060,Toll Services: Thanks for your payment of $5.80. Your balance is now $0.00.,legit,none,probe
+probe_00061,TxTag: Low balance alert. Auto-replenish will add $10 from your card on file tonight.,legit,none,probe
+probe_00062,SunPass: Thanks for your payment of $4.15. Your balance is now $0.00.,legit,none,probe
+probe_00063,The Toll Roads: Low balance alert. Auto-replenish will add $10 from your card on file tonight.,legit,none,probe
+probe_00064,The Toll Roads: Thanks for your payment of $4.15. Your balance is now $0.00.,legit,none,probe
+probe_00065,"Hi, is this Tyler? It's Lisa Wong from book club, I got a new phone.",legit,none,probe
+probe_00066,Fidelity: Your deposit of $199.00 to your brokerage account is complete.,legit,none,probe
+probe_00067,"Hi, is this Mia? It's Vivian from book club, I got a new phone.",legit,none,probe
+probe_00068,Vanguard: Your quarterly statement is ready. Log in to the website or app to view it.,legit,none,probe
+probe_00069,"Sorry, wrong number! I was trying to reach my sister.",legit,none,probe
+probe_00070,"Dad, I put $300 into an index fund like you said. Thanks for the tip!",legit,none,probe
+probe_00071,Robinhood: Your order to buy 1 shares of AAPL was filled.,legit,none,probe
+probe_00072,Your advisor Vivian scheduled a portfolio review for Tuesday at 2 PM. Reply C to confirm.,legit,none,probe
+probe_00073,Your pension deposit of $89 will arrive on the 1st.,legit,none,probe
+probe_00074,Your advisor Sophia scheduled a portfolio review for Tuesday at 2 PM. Reply C to confirm.,legit,none,probe
+probe_00075,Your advisor Mark Liu scheduled a portfolio review for Tuesday at 2 PM. Reply C to confirm.,legit,none,probe
+probe_00076,Fidelity: We will never ask you to send crypto or pay a fee to withdraw your money.,legit,none,probe
+probe_00077,Your advisor Lisa Wong scheduled a portfolio review for Tuesday at 2 PM. Reply C to confirm.,legit,none,probe
+probe_00078,Did you see the market today? My 401k is down 3% lol,legit,none,probe
+probe_00079,"Hi, is this Ryan? It's Sophia from book club, I got a new phone.",legit,none,probe
+probe_00080,"Hi, is this Grace? It's Amy Chen from book club, I got a new phone.",legit,none,probe
+probe_00081,"Hi, is this Ben? It's Sophia from book club, I got a new phone.",legit,none,probe
+probe_00082,"Hi, is this Mia? It's Amy Chen from book club, I got a new phone.",legit,none,probe
+probe_00083,Your advisor Kevin scheduled a portfolio review for Tuesday at 2 PM. Reply C to confirm.,legit,none,probe
+probe_00084,"Hi, is this Ryan? It's Lisa Wong from book club, I got a new phone.",legit,none,probe

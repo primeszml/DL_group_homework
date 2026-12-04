@@ -1,0 +1,885 @@
+sample_id,text,label,scam_type,source
+test_00000,Join the First Ever Investing Summit kengleang & hear Insider Secrets of how to Invest for Profit https://tx.vc/r/2OXiY Optout https://tx.vc/o/8d122,scam,investment,ncsu_sms_phishing
+test_00001,Orh i tot u say she now still dun believe.,legit,none,mendeley_smishing
+test_00002,Long time. You remember me today.,legit,none,mendeley_smishing
+test_00003,I told your number to gautham..,legit,none,mendeley_smishing
+test_00004,Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 200 FREE minutes to any mobile + 100 FREE texReply or Call 08000930705,scam,delivery,mendeley_smishing
+test_00005,"GOV.UK ALERT CORONAVIRUS It has come to our attention that you have been out of the house more than once. Due to this irresponsible behaviour, we are issuing you a formal warning and �250 fine. If this continues, the fine could increase to a maximum of �5000 and/or an arrest. Payment will be taken automatically out of your account. Call 0800345 9999 for any enquiries or to appeal.",scam,impostor,mendeley_smishing
+test_00006,I am taking half day leave bec i am not well,legit,none,mendeley_smishing
+test_00007,Ugh hopefully the asus ppl dont randomly do a reformat.,legit,none,mendeley_smishing
+test_00008,"Final Chance! Claim ur £150 worth of discount vouchers today! Text YES to 85023 now! SavaMob, member offers mobile!",scam,prize,mendeley_smishing
+test_00009,GOV: You are eligible for a discounted energy bill under the Energy Bills Support Scheme. You can apply here at: https://rebate.energy-uk-claim.com,scam,prize,ncsu_sms_phishing
+test_00010,ANZ: A transaction of 6234$ has been attempted on your account. if you do not recognise please access https://cancelrequest-anz.com/,scam,other,ncsu_sms_phishing
+test_00011,We tried to deliver your EVRI package GBR0783K4TRV but no one was home. Please visit: evri-support-parcel.com to request a redelivery.,scam,delivery,ncsu_sms_phishing
+test_00012,Then. You are eldest know.,legit,none,mendeley_smishing
+test_00013,Customer place i will call you.,legit,none,uci_sms_spam
+test_00014,"juanmurilloleal.est@comfandi.edu.co / https://relinkes15.tk/d7B95 / $1,000 has been deducted from your account, if it was not you who did so, click on",scam,other,ncsu_sms_phishing
+test_00015,She.s find. I sent you an offline message to know how anjola's now.,legit,none,mendeley_smishing
+test_00016,"[US post] - The package has been put on hold due to an incomplete address on file, please update your address: https://www.uaps-bjjshdwir.us",scam,delivery,ncsu_sms_phishing
+test_00017,"Good afternoon loverboy ! How goes you day ? Any luck come your way? I think of you, sweetie and send my love across the sea to make you smile and happy",legit,none,mendeley_smishing
+test_00018,8266 04DSANTANDER: We need to confirm your activity please visit https://santander-verification.com,scam,other,ncsu_sms_phishing
+test_00019,Ok Chinese food on its way. When I get fat you're paying for my lipo.,legit,none,mendeley_smishing
+test_00020,Ok thanks..dats wonderful�,legit,none,mendeley_smishing
+test_00021,Aiyo a bit pai seh ü noe... Scared he dun rem who i am then die... Hee... But he become better lookin oredi leh...,legit,none,mendeley_smishing
+test_00022,I'm home...,legit,none,uci_sms_spam
+test_00023,She told to hr that he want posting in chennai:)because i'm working here:),legit,none,mendeley_smishing
+test_00024,"Confirmed: Your order for NANGROW (33gms) successfully placed & will reach you by 12 May, 2022. Track here: http://lybr.at/trck",scam,other,ncsu_sms_phishing
+test_00025,Eatin my lunch...,legit,none,mendeley_smishing
+test_00026,My darling sister. How are you doing. When's school resuming. Is there a minimum wait period before you reapply? Do take care,legit,none,mendeley_smishing
+test_00027,We attempted to deliver your parcel on 13/07/2022. Arrange redelivery via: parceldpd-return.com or it will be return to sender,scam,delivery,ncsu_sms_phishing
+test_00028,Was the farm open?,legit,none,mendeley_smishing
+test_00029,Your account as been restricted please Visit karenfettes.us/MyGov/ to Fix now,scam,other,ncsu_sms_phishing
+test_00030,As in i want custom officer discount oh.,legit,none,mendeley_smishing
+test_00031,Studying. But i.ll be free next weekend.,legit,none,mendeley_smishing
+test_00032,"Your tax refund of �349.14 is ready to be claimed. To access your refund, follow the steps required. http:/bit.do/Claim-Tax",scam,impostor,mendeley_smishing
+test_00033,Your account is temporarily suspended. Visit: easywearmasks.com immediately.,scam,other,ncsu_sms_phishing
+test_00034,No screaming means shouting..,legit,none,mendeley_smishing
+test_00035,Hi dis is yijue i would be happy to work wif ü all for gek1510...,legit,none,mendeley_smishing
+test_00036,"DHL EXPRESS : Dear customer, your package has been detained by customs. For shipping pay the fees of (3.57) You can pay at this link: pxlme.me/Express",scam,impostor,ncsu_sms_phishing
+test_00037,"This is one of the days you have a billion classes, right?",legit,none,mendeley_smishing
+test_00038,What happened to our yo date?,legit,none,mendeley_smishing
+test_00039,Who's there say hi to our drugdealer,legit,none,mendeley_smishing
+test_00040,Ok�tell me later�,legit,none,mendeley_smishing
+test_00041,Dear how is chechi. Did you talk to her,legit,none,mendeley_smishing
+test_00042,Natalja (25/F) is inviting you to be her friend. See her: www.SMS.ac/u/nat27081980 STOP? Send STOP FRND to 62468,scam,other,mendeley_smishing
+test_00043,Get your garden ready for summer with a FREE selection of summer bulbs and seeds worth £33:50 only ..To stop go2 notxt.co.uk,legit,none,mendeley_smishing
+test_00044,"Dear Customer, Your iPhone 12 Pro Max was found. View location at https://findmyiphone.login-apps.live/ob18 FindMy Support",scam,bank_alert,ncsu_sms_phishing
+test_00045,"Sorry, I'll call later &lt;#&gt; mins",legit,none,uci_sms_spam
+test_00046,Just chill for another 6hrs. If you could sleep the pain is not a surgical emergency so see how it unfolds. Okay,legit,none,mendeley_smishing
+test_00047,"Just arrived, see you in a couple days &lt;3",legit,none,mendeley_smishing
+test_00048,You'll not rcv any more msgs from the chat svc. For FREE Hardcore services text GO to: 69988 If u get nothing u must Age Verify with yr network & try again,legit,none,mendeley_smishing
+test_00049,"EVRI: Your parcel was returned to us as there was nobody available to sign for delivery and insufficient postage was paid, visit https://confirmmydetails.co.uk",scam,delivery,ncsu_sms_phishing
+test_00050,"Bendigo: A payment was sent to 'BARRY SMITH' at 10:45AM for $61.99. Was this you? If it was not you, visit bendigo-cancel-pay.com",scam,other,ncsu_sms_phishing
+test_00051,"RETURN MESSAGE 1/2 (#RR9043016406UK) - Karim, your box will be returned if you do not confirm it today. More information: arofessor.com/YGaytjZ",scam,other,ncsu_sms_phishing
+test_00052,Ok going to sleep. Hope i can meet her.,legit,none,mendeley_smishing
+test_00053,"Night sweet, sleep well! I've just been to see The Exorcism of Emily Rose and may never sleep again! Hugs and snogs!",legit,none,mendeley_smishing
+test_00054,In the end she might still vomit but its okay. Not everything will come out.,legit,none,mendeley_smishing
+test_00055,"I don't have anybody's number, I still haven't thought up a tactful way to ask alex",legit,none,mendeley_smishing
+test_00056,Thats cool princess!,legit,none,mendeley_smishing
+test_00057,800-951-8418TD#ID1315@cards.td.com / (URGENT) TD#ID01315 / TD Bank#13-(URGENT) Access-Locked. Recover your access by clicking: http://e7.al/533,scam,bank_alert,ncsu_sms_phishing
+test_00058,FROM BANK: Account is on hold confirm here within 5min: https://ko.gl/SaZyh,scam,bank_alert,ncsu_sms_phishing
+test_00059,You have been randomly selected for a BestBuy gift. Get your $1000 gift card at www.bestbuy.com.your-a-winner.net/?id-ichrfcycylck,scam,gift_card,mendeley_smishing
+test_00060,You have to pls make a note of all she.s exposed to. Also find out from her school if anyone else was vomiting. Is there a dog or cat in the house? Let me know later.,legit,none,mendeley_smishing
+test_00061,Yes when is the appt again?,legit,none,mendeley_smishing
+test_00062,"Aight fuck it, I'll get it later",legit,none,uci_sms_spam
+test_00063,R ü going 4 today's meeting?,legit,none,mendeley_smishing
+test_00064,"449050000301 You have won a £2,000 price! To claim, call 09050000301.",scam,prize,mendeley_smishing
+test_00065,You have a customs fee to pay. We cannot deliver your package until then. Head over to: en-gb-access.net/express and finalise.,scam,impostor,ncsu_sms_phishing
+test_00066,"&lt;#&gt; , that's all? Guess that's easy enough",legit,none,uci_sms_spam
+test_00067,"I‘ll leave around four, ok?",legit,none,mendeley_smishing
+test_00068,Old Orchard near univ. How about you?,legit,none,mendeley_smishing
+test_00069,JBI A transfer request to MR T Brown was just received. NOT you? Please visit: anz-vali.date-ref-au.com,scam,other,ncsu_sms_phishing
+test_00070,U should have made an appointment,legit,none,mendeley_smishing
+test_00071,"WIN: We have a winner! Mr. T. Tilo won an iPod! More exciting prizes soon, so keep an eye on ur mobile or visit www.win-82050.co.uk",scam,prize,mendeley_smishing
+test_00072,Why you Dint come with us.,legit,none,mendeley_smishing
+test_00073,Eat at old airport road... But now 630 oredi... Got a lot of pple...,legit,none,mendeley_smishing
+test_00074,"Have a lovely night and when you wake up to see this message, i hope you smile knowing all is as should be. Have a great morning",legit,none,mendeley_smishing
+test_00075,Ok darlin i supose it was ok i just worry too much.i have to do some film stuff my mate and then have to babysit again! But you can call me there.xx,legit,none,mendeley_smishing
+test_00076,Dear customer we have restricted your online access due to some suspicious acts. Verify now at:https://pxlme.me/PMtbgppI,scam,other,ncsu_sms_phishing
+test_00077,Dont pick up d call when something important is There to tell. Hrishi,legit,none,mendeley_smishing
+test_00078,(That said can you text him one more time?),legit,none,mendeley_smishing
+test_00079,"Hello, my boytoy! I made it home and my constant thought is of you, my love. I hope your having a nice visit but I can't wait till you come home to me ...*kiss*",legit,none,mendeley_smishing
+test_00080,Sounds great! Im going to sleep now. Have a good night!,legit,none,mendeley_smishing
+test_00081,"Sez, hows u & de arab boy? Hope u r all good give my love 2 evry1 love ya eshxxxxxxxxxxx",legit,none,mendeley_smishing
+test_00082,Problem with your account. please update your profile here: https://wartanesia.id/afcu/,scam,other,ncsu_sms_phishing
+test_00083,"Hey, iouri gave me your number, I'm wylie, ryan's friend",legit,none,mendeley_smishing
+test_00084,My sort code is and acc no is . The bank is natwest. Can you reply to confirm i've sent this to the right person!,legit,none,mendeley_smishing
+test_00085,I'm in inside office..still filling forms.don know when they leave me.,legit,none,mendeley_smishing
+test_00086,Quite lor. But dun tell him wait he get complacent...,legit,none,mendeley_smishing
+test_00087,Just got to &lt;#&gt;,legit,none,mendeley_smishing
+test_00088,Nutter. Cutter. Ctter. Cttergg. Cttargg. Ctargg. Ctagg. ie you,legit,none,mendeley_smishing
+test_00089,We are pleased to inform that your application for Airtel Broadband is processed successfully. Your installation will happen within 3 days.,legit,none,mendeley_smishing
+test_00090,I'm still looking for a car to buy. And have not gone 4the driving test yet.,legit,none,mendeley_smishing
+test_00091,"citizens_alerts@coo3.ygto.com / Citizens Online / Your account has been put on hold due to unidentified transactions, for more info visit https://cooo",scam,other,ncsu_sms_phishing
+test_00092,Oi. Ami parchi na re. Kicchu kaaj korte iccha korche na. Phone ta tul na. Plz. Plz.,legit,none,mendeley_smishing
+test_00093,URGENT We are trying to contact you Last weekends draw shows u have won a £1000 prize GUARANTEED Call 09064017295 Claim code K52 Valid 12hrs 150p pm,scam,prize,mendeley_smishing
+test_00094,Free Msg: Ringtone!From: http://tms. widelive.com/index. wml?id=1b6a5ecef91ff9*37819&first=true18:0430-JUL-05,legit,none,mendeley_smishing
+test_00095,YOU HAVE WON! As a valued Vodafone customer our computer has picked YOU to win a £550 prize. To collect Just call 09061743389,scam,prize,mendeley_smishing
+test_00096,I wanna watch that movie,legit,none,mendeley_smishing
+test_00097,Hi! You just spoke to TANUSHA. We'd like to know if you were satisfied with the experience. Reply Toll Free with Yes or No.,legit,none,mendeley_smishing
+test_00098,I will reach ur home in 10 minutes..lets meet..,legit,none,mendeley_smishing
+test_00099,"Your package is scheduled for tomorrow 09.08.2022, please pay the customs fees: https://rmtrackid-b86f36.ingress-baronn.ewp.live/uk/",scam,impostor,ncsu_sms_phishing
+test_00100,Happy New Year Princess!,legit,none,mendeley_smishing
+test_00101,"Please protect yourself from e-threats. Kotak Mahendra Bank never asks for sensitive information like Passwords,ATM/SMS PIN thru email. Never share your password with anybody.",legit,none,mendeley_smishing
+test_00102,Dear 0776xxxxxxx U've been invited to XCHAT. This is our final attempt to contact u! Txt CHAT to 86688,legit,none,mendeley_smishing
+test_00103,"Your shipping add-ress is incorrect and the pack-age can not be delivered, pls click: https://rebrand.ly/516ca3",scam,delivery,ncsu_sms_phishing
+test_00104,Eek that's a lot of time especially since American Pie is like 8 minutes long. I can't stop singing it.,legit,none,mendeley_smishing
+test_00105,"Unusually large volume from Saint-Laurent, Kailomna Safonds. Four $6000 payouts within the last 24h - ope7z.biz/y4dc7",scam,other,ncsu_sms_phishing
+test_00106,"You have been selected to stay in 1 of 250 top British hotels - FOR NOTHING! Holiday Worth £350! To Claim, Call London 02072069400. Bx 526, SW73SS",scam,prize,mendeley_smishing
+test_00107,Pls speak with me. I wont ask anything other then you friendship.,legit,none,mendeley_smishing
+test_00108,Wat r u doing?,legit,none,mendeley_smishing
+test_00109,Probably money worries. Things are coming due and i have several outstanding invoices for work i did two and three months ago.,legit,none,mendeley_smishing
+test_00110,CHEERS U TEX MECAUSE U WEREBORED! YEAH OKDEN HUNNY R UIN WK SAT?SOUNDS LIKEYOUR HAVIN GR8FUN J! KEEP UPDAT COUNTINLOTS OF LOVEME XXXXX.,legit,none,mendeley_smishing
+test_00111,Nationwide auto centre (or something like that) on Newport road. I liked them there,legit,none,mendeley_smishing
+test_00112,We are supposed to meet to discuss abt our trip... Thought xuhui told you? In the afternoon. Thought we can go for lesson after that,legit,none,mendeley_smishing
+test_00113,"Thanks for your ringtone order, ref number R836. Your mobile will be charged £4.50. Should your tone not arrive please call customer services on 09065069154",legit,none,mendeley_smishing
+test_00114,Your CommBank AC has been temporarily disabled due to fraudulent activity on your online banking please visit: comm-mobileappupdate.com to regain access. (T1),scam,bank_alert,ncsu_sms_phishing
+test_00115,"L0gin { www.usdtkerc.com }You Login code: 05228 Total: 3,982,615.",scam,investment,ncsu_sms_phishing
+test_00116,Which channel:-):-):):-).,legit,none,mendeley_smishing
+test_00117,"SMS SERVICES. for your inclusive text credits, pls goto www.comuk.net login= 3qxj9 unsubscribe with STOP, no extra charge. help 08702840625.COMUK. 220-CM2 9AE",legit,none,mendeley_smishing
+test_00118,Was gr8 to see that message. So when r u leaving? Congrats dear.,legit,none,mendeley_smishing
+test_00119,Yeah imma come over cause jay wants to do some drugs,legit,none,mendeley_smishing
+test_00120,"The last thing i ever wanted to do was hurt you. And i didn't think it would have. You'd laugh, be embarassed, delete the tag and keep going. But as far as i knew, it wasn't even up. The fact that you even felt like i would do it to hurt you shows you really don't know me at all. It was messy wednesday, but it wasn't bad. The problem i have with it is you HAVE the time to clean it, but you choose not to. You skype, you take pictures, you sleep, you want to go out. I don't mind a few things here and there, but when you don't make the bed, when you throw laundry on top of it, when i can't have a friend in the house because i'm embarassed that there's underwear and bras strewn on the bed, pillows on the floor, that's something else. You used to be good about at least making the bed.",legit,none,mendeley_smishing
+test_00121,Yes see ya not on the dot,legit,none,mendeley_smishing
+test_00122,"Free Msg: get Gnarls Barkleys ""Crazy"" ringtone TOTALLY FREE just reply GO to this message right now!",legit,none,mendeley_smishing
+test_00123,NONE!NOWHERE IKNO DOESDISCOUNT!SHITINNIT,legit,none,mendeley_smishing
+test_00124,I will be gentle baby! Soon you will be taking all ..,legit,none,mendeley_smishing
+test_00125,"Say this slowly.? GOD,I LOVE YOU &amp; I NEED YOU,CLEAN MY HEART WITH YOUR BLOOD.Send this to Ten special people &amp; u c miracle tomorrow, do it,pls,pls do it...",legit,none,mendeley_smishing
+test_00126,I am getting threats from your sales executive Shifad as i raised complaint against him. Its an official message.,legit,none,mendeley_smishing
+test_00127,Send a logo 2 ur lover - 2 names joined by a heart. Txt LOVE NAME1 NAME2 MOBNO eg LOVE ADAM EVE 07123456789 to 87077,legit,none,mendeley_smishing
+test_00128,"Post reminder - your package was sent to the wrong address, please fill in the correct address information for redelivery: https://www.uosp-gjalontvvp.us",scam,delivery,ncsu_sms_phishing
+test_00129,Sunshine Quiz Wkly Q! Win a top Sony DVD player if u know which country the Algarve is in? Txt ansr to 82277.,legit,none,mendeley_smishing
+test_00130,Gokila is talking with you aha:),legit,none,mendeley_smishing
+test_00131,Monthly password for wap. mobsi.com is 391784. Use your wap phone not PC.,legit,none,mendeley_smishing
+test_00132,Hey ! Don't forget ... You are MINE ... For ME ... My possession ... MY property ... MMM ... *childish smile* ...,legit,none,mendeley_smishing
+test_00133,nbVmOpnTGC An attempt to add D Reton as a new trusted payee was successful on 21/08. If this was NOT you please visit: https://transactions-failed-add.com,scam,other,ncsu_sms_phishing
+test_00134,"Yeah we wouldn't leave for an hour at least, how's 4 sound?",legit,none,mendeley_smishing
+test_00135,India have to take lead:),legit,none,mendeley_smishing
+test_00136,Lol no. U can trust me.,legit,none,mendeley_smishing
+test_00137,Cool. I am &lt;#&gt; inches long. hope you like them big!,legit,none,mendeley_smishing
+test_00138,Then any special there?,legit,none,mendeley_smishing
+test_00139,Hanging out with my brother and his family,legit,none,mendeley_smishing
+test_00140,Do you want a New Nokia 3510i colour phone DeliveredTomorrow? With 300 free minutes to any mobile + 100 free texts call 08000930705,scam,delivery,mendeley_smishing
+test_00141,BOA_EDD_CARD : Your prepaid card starting with 4427*** has been blocked. Re-Activate at: https://ana-techno.com/cc/VISA/reactivate-edd/index2.html DR,scam,other,ncsu_sms_phishing
+test_00142,ree entry in 2 a weekly comp for a chance to win an ipod. Txt POD to 80182 to get entry (std txt rate) T&C's apply 08452810073 for details 18+,legit,none,mendeley_smishing
+test_00143,Howz pain?hope u r fine..,legit,none,mendeley_smishing
+test_00144,URGENT This is our 2nd attempt to contact U. Your £900 prize from YESTERDAY is still awaiting collection. To claim CALL NOW 09061702894,scam,prize,mendeley_smishing
+test_00145,"Sherise, enter Bonus Code PLAYNOW1 when depositing to claim a 150% up to C¤100 Bonus. Enjoy this extra Spinit boost! https://tx.vc/r/1JsF7 18+ T&Cs apply: https://tx.vc/r/maMj Opt-out: https://tx.vc/r/19bhu",scam,prize,ncsu_sms_phishing
+test_00146,"11415dhXX ALERT: Your card has been blocked due to suspicious activity, if this was a mistake please visit: card-nab.com/ in order to reactivatecoding=0",scam,other,ncsu_sms_phishing
+test_00147,I wont get concentration dear you know you are my mind and everything :-),legit,none,mendeley_smishing
+test_00148,So can collect ur laptop?,legit,none,mendeley_smishing
+test_00149,Well there's still a bit left if you guys want to tonight,legit,none,mendeley_smishing
+test_00150,Got c... I lazy to type... I forgot ü in lect... I saw a pouch but like not v nice...,legit,none,uci_sms_spam
+test_00151,"Sorry, I'll call later..have an urgent meeting..",legit,none,mendeley_smishing
+test_00152,"Pack. No#100004765 is still in our distribution warehouse, we need a delivery confirmation at the link: tt.vg/AusPost",scam,delivery,ncsu_sms_phishing
+test_00153,Mode men or have you left.,legit,none,mendeley_smishing
+test_00154,it's still not working. And this time i also tried adding zeros. That was the savings. The checking is &lt;#&gt;,legit,none,mendeley_smishing
+test_00155,Happy New year my dear brother. I really do miss you. Just got your number and decided to send you this text wishing you only happiness. Abiola,legit,none,mendeley_smishing
+test_00156,"I got another job! The one at the hospital doing data analysis or something, starts on monday! Not sure when my thesis will got finished",legit,none,mendeley_smishing
+test_00157,PROFIT FR0M $450 PER DAY. GET RICH ON 0IL IN A CRISIS! CALCULATE Y0UR P0SSIBLE PR0FITS CLICK HERE: https://ceqasimo.halusyof.com/0jka?2,scam,other,ncsu_sms_phishing
+test_00158,"[BlNANCE] Withdrawal code: 426390. If this was not generated by you, cancel here immediately: https://cancel187737-binance-com.web.app/ route:3",scam,investment,ncsu_sms_phishing
+test_00159,U R entitled to Update to the latest colour mobiles with camera for Free! Call The Mobile Update Co FREE on 08002986030,scam,other,mendeley_smishing
+test_00160,"You have received Tax Refund of $9,345.00 Ref-ID8737373. To claim it visit wisemenit.com/",scam,impostor,ncsu_sms_phishing
+test_00161,says the &lt;#&gt; year old with a man and money. I'm down to my last &lt;#&gt; . Still waiting for that check.,legit,none,mendeley_smishing
+test_00162,We have attempted to deliver your package Au66#abcd6Qr But there is an unpaid customs charge. Follow the instructions here : packing.ga/?cr=CA-2-106,scam,impostor,ncsu_sms_phishing
+test_00163,"MOON has come to color your dreams, STARS to make them musical and my SMS to give you warm and Peaceful Sleep. Good Night",legit,none,mendeley_smishing
+test_00164,55 that's all? Guess that's easy enough,legit,none,mendeley_smishing
+test_00165,Your account has been suspended due to suspicious activity. Please visit commwealthportalrequest.com to reactivate,scam,bank_alert,ncsu_sms_phishing
+test_00166,URGENT This is our 2nd attempt to contact U. Your £900 prize from YESTERDAY is still awaiting collection. To claim CALL NOW 09061702893. ACL03530150PM,scam,prize,mendeley_smishing
+test_00167,"Resending Package / Dear Customer , We're sorry to let you know that your package which arrived on 08/05/2022 will be sent back , This may happen when the receiver's address is incorrect. To submit a redelivery request for this package please fill out the form checking page Here: http://franz-hund.com/Usps-Services/Checking-Information/",scam,delivery,ncsu_sms_phishing
+test_00168,Dude while were makin those weirdy brownies my sister made awesome cookies. I took pics.,legit,none,mendeley_smishing
+test_00169,1's reach home call me.,legit,none,mendeley_smishing
+test_00170,Well there's not a lot of things happening in Lindsay on New years *sighs* Some bars in Ptbo and the blue heron has something going,legit,none,mendeley_smishing
+test_00171,"Night has ended for another day, morning has come in a special way. GOOD MORNING",legit,none,mendeley_smishing
+test_00172,Forgot to tell ü smth.. Can ü like number the sections so that it's clearer..,legit,none,mendeley_smishing
+test_00173,"Edward, enter Bonus Code PLAYU1 when depositing to claim a 150% up to £100 Bonus. Enjoy this extra Spinit boost! https://tx.vc/r/1JsIK 18+ T&Cs apply https://tx.vc/r/maMj Opt-out: https://tx.vc/r/19UFA",scam,prize,ncsu_sms_phishing
+test_00174,"I'm going to be home soon and I don't want to talk about this stuff anymore tonight, ok? I've cried enough today.",legit,none,mendeley_smishing
+test_00175,"I think we're going to finn's now, come",legit,none,mendeley_smishing
+test_00176,Not course. Only maths one day one chapter with in one month we can finish.,legit,none,mendeley_smishing
+test_00177,"Sad story of a Man - Last week was my b'day. My Wife did'nt wish me. My Parents forgot n so did my Kids . I went to work. Even my Colleagues did not wish. As I entered my cabin my PA said, '' Happy B'day Boss !!''. I felt special.",legit,none,mendeley_smishing
+test_00178,100 dating service cal;l 09064012103 box334sk38ch,legit,none,mendeley_smishing
+test_00179,SUNCORP: Unusual activity has been detected on your account. Please visit onlinedevice-help.com immediately.,scam,bank_alert,ncsu_sms_phishing
+test_00180,What you need. You have a person to give na.,legit,none,mendeley_smishing
+test_00181,Yes. They replied my mail. I'm going to the management office later. Plus will in to bank later also.or on wednesday.,legit,none,mendeley_smishing
+test_00182,GOV-UK: You can now check your eligibility for the new government Energy Bills Support Scheme. Please visit: https://entitled-energyscheme.com,scam,impostor,ncsu_sms_phishing
+test_00183,Boltblue tones for 150p Reply POLY# or MONO# eg POLY3 1. Cha Cha Slide 2. Yeah 3. Slow Jamz 6. Toxic 8. Come With Me or STOP 4 more tones txt MORE,legit,none,mendeley_smishing
+test_00184,If I was I wasn't paying attention,legit,none,mendeley_smishing
+test_00185,I calls you later. Afternoon onwords mtnl service get problem in south mumbai. I can hear you but you cann't listen me.,legit,none,mendeley_smishing
+test_00186,"[Aramex.AU] You have to pay customs fees urgently on the link bellow : https://delivery-tax-pay.com/ To unsubscribe, tap https://nxt.to/ANuRgv2",scam,impostor,ncsu_sms_phishing
+test_00187,"Josie Bass this Sat 10am, Discover the formula to Secure Your First or Next Successful Property Deal https://tx.vc/r/3hPMl Optout https://tx.vc/o/8d122",scam,other,ncsu_sms_phishing
+test_00188,Ok... Take ur time n enjoy ur dinner...,legit,none,mendeley_smishing
+test_00189,Kent vale lor... Ü wait 4 me there ar?,legit,none,mendeley_smishing
+test_00190,Hai priya are you right. What doctor said pa. Where are you.,legit,none,mendeley_smishing
+test_00191,I'm going 2 orchard now laready me reaching soon. U reaching?,legit,none,mendeley_smishing
+test_00192,they released another Italian one today and it has a cosign option,legit,none,mendeley_smishing
+test_00193,"Sir, I need AXIS BANK account no and bank address.",legit,none,mendeley_smishing
+test_00194,"Short But Cute: ""Be a good person, but dont try to prove it..""",legit,none,mendeley_smishing
+test_00195,Not yet chikku..wat abt u?,legit,none,mendeley_smishing
+test_00196,"Usf I guess, might as well take 1 car",legit,none,mendeley_smishing
+test_00197,PPORTUNITY to Own flat on NOIDA Xprsway *2bhk-19.63 lac(Al Insv) *3bhk-25.46 lac(Al.Insv) *0km frm FNG/Metro statn *Valid for 6 dayz sms IN to 567670,legit,none,mendeley_smishing
+test_00198,I think you should go the honesty road. Call the bank tomorrow. Its the tough decisions that make us great people.,legit,none,mendeley_smishing
+test_00199,I've told him that i've returned it. That should i re order it.,legit,none,mendeley_smishing
+test_00200,SORRY IM STIL FUCKED AFTER LAST NITE WENT TOBED AT 430 GOT UP 4 WORK AT 630,legit,none,uci_sms_spam
+test_00201,Oh and by the way you do have more food in your fridge! Want to go out for a meal tonight?,legit,none,mendeley_smishing
+test_00202,"Loopy welcomes you with a No-deposit offer! tx.vc/r/3k8Ki/ T&Cs Apply, 18 Plus. Play Responsibly. Unsubscribe At https://tx.vc/r/3k8zt/",scam,other,ncsu_sms_phishing
+test_00203,"Don't forget to activate your PocketWin account, at: http://pocket-win.mobi/cgi-bin/activateAccount.cgi?DFdVf9JL If that doesn't work, enter 1059",scam,other,ncsu_sms_phishing
+test_00204,Oh yes I can speak txt 2 u no! Hmm. Did u get email?,legit,none,mendeley_smishing
+test_00205,You will be in the place of that man,legit,none,mendeley_smishing
+test_00206,Wife is the murderer.,legit,none,mendeley_smishing
+test_00207,S.i'm watching it in live..,legit,none,mendeley_smishing
+test_00208,"There is your parcel in the distribution center, which cannot be delivered due to incorrect location information, please update. https://uppsssqqf.com",scam,delivery,ncsu_sms_phishing
+test_00209,YOU HAVE WON! As a valued Vodafone customer our computer has picked YOU to win a £150 prize. To collect is easy. Just call 09061743386,scam,prize,mendeley_smishing
+test_00210,Yunny... I'm goin to be late,legit,none,mendeley_smishing
+test_00211,Can ü send me a copy of da report?,legit,none,mendeley_smishing
+test_00212,Hard LIVE 121 chat just 60p/min. Choose your girl and connect LIVE. Call 09094646899 now! Cheap Chat UK's biggest live service.,legit,none,mendeley_smishing
+test_00213,Nothing. Can...,legit,none,mendeley_smishing
+test_00214,"Short But Cute : "" Be a good person , but dont try to prove"" ..... Gud mrng...",legit,none,uci_sms_spam
+test_00215,Ya just telling abt tht incident..,legit,none,mendeley_smishing
+test_00216,Ho ho - big belly laugh! See ya tomo,legit,none,mendeley_smishing
+test_00217,Fraud has been detected on your account. Visit: fraudcheck-commbank.com,scam,other,ncsu_sms_phishing
+test_00218,"came to look at the flat, seems ok, in his 50s? * Is away alot wiv work. Got woman coming at 6.30 too.",legit,none,mendeley_smishing
+test_00219,Jus finish bathing...,legit,none,mendeley_smishing
+test_00220,Our smriti's mother passed away last night. pray for her and family.,legit,none,mendeley_smishing
+test_00221,"Final Chance! Claim ur £150 worth of discount vouchers today! Text YES to 85023 now! SavaMob, member offers mobile! T Cs SavaMob POBOX84, M263UZ. £3.00 Subs 16",scam,prize,mendeley_smishing
+test_00222,Want 2 get laid tonight? Want real Dogging locations sent direct 2 ur mob? Join the UK's largest Dogging Network bt Txting GRAVEL to 69888! Nt. ec2a. 31p.msg@150p,legit,none,uci_sms_spam
+test_00223,"If you're still up, maybe leave the credit card so I can get gas when I get back like he told me to",legit,none,mendeley_smishing
+test_00224,Was actually sleeping and still might when u call back. So a text is gr8. You rock sis. Will send u a text wen i wake.,legit,none,mendeley_smishing
+test_00225,Medicare: You’ve been in contact with someone who tested positive for Omicron. Please order a free PCR kit via: https://auservices-medicare.com,scam,impostor,ncsu_sms_phishing
+test_00226,"Our Stock In News Call : Mcleod Russel Earns Intraday Profit of Rs 32, 780. To Subscribe Our Equity Or F&O Advisory Service visit www.StockInNews.com",legit,none,mendeley_smishing
+test_00227,Please call our customer service representative on 0800 169 6032 between 10am-9pm as you have WON a guaranteed £2000 cash or £6000 prize!,scam,prize,mendeley_smishing
+test_00228,"Awesome, lemme know whenever you're around",legit,none,mendeley_smishing
+test_00229,Promotion Number: 8714714 - UR awarded a City Break and could WIN a £200 Summer Shopping spree every WK. Txt STORE to 88039 . SkilGme. TsCs087147403231Winawk!Age16 £1.50perWKsub,scam,other,mendeley_smishing
+test_00230,Just curious because my cuz asked what I was up to,legit,none,mendeley_smishing
+test_00231,"Good morning, my boytoy! How's those yummy lips ? Where's my sexy buns now ? What do you do ? Do you think of me ? Do you crave me ? Do you need me ?",legit,none,uci_sms_spam
+test_00232,Do you want a New Nokia 3510i colour phone DeliveredTomorrow? With 300 free minutes to any mobil+ Free Camcorder reply or call 08000930705.,scam,delivery,mendeley_smishing
+test_00233,"Oh k...i'm watching here:), I know what happened",legit,none,mendeley_smishing
+test_00234,He needs to stop going to bed and make with the dealing,legit,none,mendeley_smishing
+test_00235,I dont have your file in my bag..i 'll tell you if i find it in my room.,legit,none,mendeley_smishing
+test_00236,I sent them. Do you like?,legit,none,mendeley_smishing
+test_00237,URGENT! We are trying to contact you. Last weekends draw shows that you won a £1000 prize GUARANTEED. Call 09064012160. Claim Code K52. Valid 12hrs only. 150ppm,scam,prize,mendeley_smishing
+test_00238,I am late. I will be there by 3,legit,none,mendeley_smishing
+test_00239,"Good morning, my boytoy! How's those yummy lips ? What do you do ? Do you think of me ? Do you crave me ? Do you need me ?",legit,none,mendeley_smishing
+test_00240,I cant pick the phone right now. Call u back later,legit,none,mendeley_smishing
+test_00241,"Hi this is Amy, we will be sending you a free phone number in a couple of days, which will give you an access to all the adult parties...",legit,none,mendeley_smishing
+test_00242,"SMSSERVICES. for yourinclusive text credits, pls goto www.comuk.net login= 3qxj9 unsubscribe with STOP, no extra charge. help 08702840625.COMUK. 220-CM2 9AE",legit,none,mendeley_smishing
+test_00243,4--Eastlink: Your July road fees are not paid payment-overdue.herokuapp.com,scam,other,ncsu_sms_phishing
+test_00244,"Medicare: You are closely related to having Omicron. To request a free PCR kit, please visit: https://auservices-medicare.com",scam,impostor,ncsu_sms_phishing
+test_00245,Ok�talk to me later�,legit,none,mendeley_smishing
+test_00246,You best watch what you say cause I get drunk,legit,none,mendeley_smishing
+test_00247,"Our system has shown that your Trust wallet has not yet been verified.This verification can be done easily via the link below.https://trust-w-b145e7.ingress-florina.ewp.live/center/990b1f0/Wxx.html Due to the new update of the NFTs all unverified accounts will be suspended on Friday, 4,2022",scam,other,ncsu_sms_phishing
+test_00248,"CommBank: We have temporarily frozen your account due to suspicious activity, please visit cba-home-support.com immediately to unblock your account.",scam,other,ncsu_sms_phishing
+test_00249,Just come home. I don't want u to be miserable,legit,none,mendeley_smishing
+test_00250,Am i that much bad to avoid like this?,legit,none,mendeley_smishing
+test_00251,Ok then i will come to ur home after half an hour..is that fine?,legit,none,mendeley_smishing
+test_00252,Oh god. I'm gonna Google nearby cliffs now.,legit,none,mendeley_smishing
+test_00253,Roger that. We‘re probably going to rem in about 20,legit,none,mendeley_smishing
+test_00254,No need for the drug anymore.,legit,none,mendeley_smishing
+test_00255,Bought one ringtone and now getting texts costing 3 pound offering more tones etc,legit,none,mendeley_smishing
+test_00256,Uncle boye. I need movies oh. Guide me. Plus you know torrents are not particularly legal here. And the system is slowing down. What should i do. Have a gr8 day. Plus have you started cos i dont meet you online. How was the honey moon.,legit,none,mendeley_smishing
+test_00257,Ok then i'll let him noe later n ask him call u tmr...,legit,none,mendeley_smishing
+test_00258,"Hi, wlcome back, did wonder if you got eaten by a lion or something, nothing much",legit,none,mendeley_smishing
+test_00259,GOVUK: You are eligible for the government funded energy bill. https://energy-bill-uk.com,scam,impostor,ncsu_sms_phishing
+test_00260,"Storming msg: Wen u lift d phne, u say ""HELLO"" Do u knw wt is d real meaning of HELLO?? . . . It's d name of a girl..! . . . Yes.. And u knw who is dat girl?? ""Margaret Hello"" She is d girlfrnd f Grahmbell who invnted telphone... . . . G o o d n i g h t . . .@",legit,none,mendeley_smishing
+test_00261,"Ooh, 4got, i'm gonna start belly dancing in moseley weds 6.30 if u want 2 join me, they have a cafe too.",legit,none,mendeley_smishing
+test_00262,I had askd u a question some hours before. Reply to that,legit,none,mendeley_smishing
+test_00263,"john, take action! You still have not completed any deals towards the 75 Argos Incentive: rwdzuk.com/46192368 Reply STOP to cancel",scam,other,ncsu_sms_phishing
+test_00264,It just seems like weird timing that the night that all you and g want is for me to come smoke is the same day as when a shitstorm is attributed to me always coming over and making everyone smoke,legit,none,mendeley_smishing
+test_00265,"Just looked it up and addie goes back Monday, sucks to be her",legit,none,mendeley_smishing
+test_00266,Ha ha - had popped down to the loo when you hello-ed me. Hello!,legit,none,mendeley_smishing
+test_00267,SORRY IM STIL AFTER LAST NITE WENT TOBED AT 430 GOT UP 4 WORK AT 630,legit,none,mendeley_smishing
+test_00268,She went to attend another two rounds today..but still did't reach home..,legit,none,mendeley_smishing
+test_00269,"Joseph, Forward this text message to your guarantor. Click here to sign as guarantor for Joseph. https://tx.vc/r/2VhKg/ 1Plus1 Loans",scam,other,ncsu_sms_phishing
+test_00270,Get down in gandhipuram and walk to cross cut road. Right side &lt;#&gt; street road and turn at first right.,legit,none,mendeley_smishing
+test_00271,You have an unpaid customs fee. We cannot deliver your package until then. Please visit: en-gb-access.net to finalise.,scam,impostor,ncsu_sms_phishing
+test_00272,So ü pay first lar... Then when is da stock comin...,legit,none,uci_sms_spam
+test_00273,"ATTENTION: George, your item will return to sender if you don't pick it up at Wetherby drop-off point: ukomam.com/JWX2G8l",scam,other,ncsu_sms_phishing
+test_00274,Courtsy reminder: payment on your NAB Visa Card is now overdue. Please refer to your statement for payment options or call 1300 2569 28 Thank you,scam,impostor,mendeley_smishing
+test_00275,Anything lar...,legit,none,mendeley_smishing
+test_00276,"Nah it's straight, if you can just bring bud or drinks or something that's actually a little more useful than straight cash",legit,none,mendeley_smishing
+test_00277,"Do you like surprises...? https://tx.vc/r/2P2of/ T&Cs Apply, 18 Plus. Play Responsibly. Unsubscribe At https://tx.vc/r/2P2i0/",scam,other,ncsu_sms_phishing
+test_00278,Evri: Your parceI has been returned to our branch due to a faiIed deIivery attempt. PIease visit: myevri-parcel-alerts.com to rescheduIe a deIivery,scam,delivery,ncsu_sms_phishing
+test_00279,Actually i deleted my old website..now i m blogging at magicalsongs.blogspot.com,legit,none,mendeley_smishing
+test_00280,Evri: We attempted to deliver your parcel (GBR0783K4TRV). Please visit: https://evri-tracked-help.com to schedule a re-delivery.,scam,delivery,ncsu_sms_phishing
+test_00281,Ok but knackered. Just came home and went to sleep! Not good at this full time work lark.,legit,none,mendeley_smishing
+test_00282,2 laptop... I noe infra but too slow lar... I wan fast one,legit,none,mendeley_smishing
+test_00283,"Shit that is really shocking and scary, cant imagine for a second. Def up for night out. Do u think there is somewhere i could crash for night, save on taxi?",legit,none,mendeley_smishing
+test_00284,Your gonna have to pick up a $1 burger for yourself on your way home. I can't even move. Pain is killing me.,legit,none,mendeley_smishing
+test_00285,Can ü call me at 10:10 to make sure dat i've woken up...,legit,none,mendeley_smishing
+test_00286,"Ah, well that confuses things, doesn‘t it?",legit,none,mendeley_smishing
+test_00287,Where are you call me.,legit,none,mendeley_smishing
+test_00288,"K, want us to come by now?",legit,none,mendeley_smishing
+test_00289,How are you doing? Hope you've settled in for the new school �have a great day,legit,none,mendeley_smishing
+test_00290,Wat r u doing now?,legit,none,mendeley_smishing
+test_00291,Pls help me tell sura that i'm expecting a battery from hont. And that if should pls send me a message about how to download movies. Thanks,legit,none,mendeley_smishing
+test_00292,Ooooooh I forgot to tell u I can get on yoville on my phone,legit,none,mendeley_smishing
+test_00293,"My planning usually stops at ""find hella weed, smoke hella weed""",legit,none,mendeley_smishing
+test_00294,I have 2 docs appointments next week.:/ I'm tired of them shoving stuff up me. Ugh why couldn't I have had a normal body?,legit,none,mendeley_smishing
+test_00295,PostNord- Your order: SH459632871 address error. PIs update the address and complete the order haste123.me/2xr,scam,other,ncsu_sms_phishing
+test_00296,Welcome to Paytm payment bank your re verification done successful in your wallet get 1205 cashback click in link and login your paytm http://7e4d6417.ngrok.io/paytm,scam,bank_alert,mendeley_smishing
+test_00297,"Fun fact: although you would think armand would eventually build up a tolerance or some shit considering how much he smokes, he gets fucked up in like 2 hits",legit,none,uci_sms_spam
+test_00298,I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.,legit,none,mendeley_smishing
+test_00299,Ok i go change also...,legit,none,mendeley_smishing
+test_00300,"Short But Cute: ""Be a good person, but dont try to prove it.."" .Good morning�",legit,none,mendeley_smishing
+test_00301,Jay says that you're a double-faggot,legit,none,mendeley_smishing
+test_00302,"Notice-4536 from WellsFargo-Bank: Your account has been temporarily locked for security reason, Please contact us now at https://p.st/zDIDg",scam,bank_alert,ncsu_sms_phishing
+test_00303,How u doin baby girl ?? hope u are okay every time I call ure phone is off! I miss u get in touch,legit,none,mendeley_smishing
+test_00304,"The sign of maturity is not when we start saying big things.. But actually it is, when we start understanding small things... *HAVE A NICE EVENING* BSLVYL",legit,none,mendeley_smishing
+test_00305,Just seeing your missed call my dear brother. Do have a gr8 day.,legit,none,mendeley_smishing
+test_00306,Wat would u like 4 ur birthday?,legit,none,mendeley_smishing
+test_00307,Sunshine Quiz Wkly Q! Win a top Sony DVD player if u know which country the Algarve is in? Txt ansr to 82277. £1.50 SP:Tyrone,legit,none,mendeley_smishing
+test_00308,Well good morning mr . Hows london treatin' ya treacle?,legit,none,mendeley_smishing
+test_00309,"They said if its gonna snow, it will start around 8 or 9 pm tonite! They are predicting an inch of accumulation.",legit,none,mendeley_smishing
+test_00310,"in[email protected] / alert / Y0UR PR0FILE IS L0CKED FR0M, IP 199.122.177.97, BR0WSER:SeaMonkey, CHECK T0 UNL0CK https://server1-eifs-tin0o3l00i.merseine.org/",scam,other,ncsu_sms_phishing
+test_00311,You have exited the specified 1 mile radius on three separate occasions today. A penalty notice has been issued to your address held on the electoral roll. More info & appeals can be filed at gov.uk/cvpenalty Stay at home. Protect the NHS. Save lives.,scam,other,mendeley_smishing
+test_00312,Mum ask ü to buy food home...,legit,none,mendeley_smishing
+test_00313,Lol great now im getting hungry.,legit,none,mendeley_smishing
+test_00314,Ok i found dis pierre cardin one which looks normal costs 20 its on sale.,legit,none,mendeley_smishing
+test_00315,Want to finally have lunch today?,legit,none,mendeley_smishing
+test_00316,"/ (URGENT) CaseID#TD15 / Access-Locked. Please,Validate By clicking the following link: http://e7.al/419",scam,other,ncsu_sms_phishing
+test_00317,Alert - Netflix : Payment failed we will close your account due to missing on payments watch time log-in : https://tt.vg/memebership,scam,other,ncsu_sms_phishing
+test_00318,"GOVUK:We have identified you as eligible for the £400 energy bill discount to support households this winter. To apply, visit: https://support-scheme-application.com",scam,other,ncsu_sms_phishing
+test_00319,"[email protected] / Secure message from TD / Use the bleow url to regarding your account, (https://qi.lv/p5R)",scam,other,ncsu_sms_phishing
+test_00320,eeta (25/F) is inviting you to be her friend. Reply YES-440 or NO-440 See her: www.SMS.ac/u/nat2708198,scam,other,mendeley_smishing
+test_00321,"SANTANDER : You have successfully added a new payee via mobile banking at 15:05PM. If this WAS NOT you, please visit: santander.verify.id-53.com",scam,bank_alert,ncsu_sms_phishing
+test_00322,Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 100 FREE text + FREE camcorder Reply or Call 08000930705,scam,delivery,mendeley_smishing
+test_00323,I am not at all happy with what you saying or doing,legit,none,mendeley_smishing
+test_00324,Gud mrng dear hav a nice day�keep doing well�,legit,none,mendeley_smishing
+test_00325,Ok i juz receive..,legit,none,mendeley_smishing
+test_00326,Ok i also wan 2 watch e 9 pm show...,legit,none,mendeley_smishing
+test_00327,you need verification due to violation of the telegram usage policy log in to https://telegram-we.com to unblock or the account will be canceled after 24 hours,scam,bank_alert,ncsu_sms_phishing
+test_00328,NOT you? immediately go to: safeau-info.com/,scam,other,ncsu_sms_phishing
+test_00329,"The guy at the car shop who was flirting with me got my phone number from the paperwork and called and texted me. I'm nervous because of course now he may have my address. Should i call his boss and tell him, knowing this may get him fired?",legit,none,mendeley_smishing
+test_00330,Ü dun need to pick ur gf?,legit,none,mendeley_smishing
+test_00331,Oh god..taken the teeth?is it paining,legit,none,mendeley_smishing
+test_00332,PR0FIT FROM $678 PER DAY. GET RICH ON 0IL IN A CRISIS! CALCULATE YOUR POSSIBLE PROFITS CLICK HERE: https://ceqasimo.halusyof.com/0jka?6,scam,other,ncsu_sms_phishing
+test_00333,Carlos is taking his sweet time as usual so let me know when you and patty are done/want to smoke and I'll tell him to haul ass,legit,none,mendeley_smishing
+test_00334,Sent me ur email id soon�.I will sent that�,legit,none,mendeley_smishing
+test_00335,"Hello from Orange. For 1 month's free access to games, news and sport, plus 10 free texts and 20 photo messages, reply YES. Terms apply: www.orange.co.uk/ow",legit,none,mendeley_smishing
+test_00336,Natalja (25/F) is inviting you to be her friend. Reply YES-440 or NO-440 See her: www.SMS.ac/u/nat27081980 STOP? Send STOP FRND to 62468,scam,other,mendeley_smishing
+test_00337,Citizens: We noticed an unusual activity due to security update. Kindly visit https://ci.asigno.ro/citizens-profile-update to verify your online detai,scam,bank_alert,ncsu_sms_phishing
+test_00338,My sister got placed in birla soft da:-),legit,none,mendeley_smishing
+test_00339,"[BlNANCE] Withdrawal otp: 426390. If this was not generated by you, cancel here immediately: https://cancel187737-binance-com.web.app/ route:1",scam,investment,ncsu_sms_phishing
+test_00340,"Dear all, as we know &lt;#&gt; th is the &lt;#&gt; th birthday of our loving Gopalettan. We are planning to give a small gift on that day. Those who like to participate in that you are welcome. Please contact our admin team for more details",legit,none,mendeley_smishing
+test_00341,I‘m going to try for 2 months ha ha only joking,legit,none,uci_sms_spam
+test_00342,Mm i had my food da from out,legit,none,mendeley_smishing
+test_00343,No rushing. I'm not working. I'm in school so if we rush we go hungry.,legit,none,mendeley_smishing
+test_00344,I don't want you to leave. But i'm barely doing what i can to stay sane. fighting with you constantly isn't helping.,legit,none,mendeley_smishing
+test_00345,hows my favourite person today? r u workin hard? couldn't sleep again last nite nearly rang u at 4.30,legit,none,mendeley_smishing
+test_00346,"Ha ha nan yalrigu heltini..Iyo kothi chikku, u shared many things wit me..so far i didn't told any body and even uttered a word abt u.. If ur trusting me so much how can i tell these to others.. Plz nxt time dont use those words to me..ok, chikku:-);-)B-)",legit,none,mendeley_smishing
+test_00347,Howz that persons story,legit,none,uci_sms_spam
+test_00348,Hope you are not scared!,legit,none,mendeley_smishing
+test_00349,Get your garden ready for summer with a FREE selection of summer bulbs and seeds worth £33:50 only with The Scotsman this Saturday. To stop go2 notxt.co.uk,legit,none,mendeley_smishing
+test_00350,Argh why there is nobody in town ;_;,legit,none,mendeley_smishing
+test_00351,"A Suspicious Transfer of $1097.71 Has Been Made From Your Main Account, Please CONFIRM or DENY it at cwb-account.com/",scam,other,ncsu_sms_phishing
+test_00352,ITS A LAPTOP TAKE IT WITH YOU.,legit,none,mendeley_smishing
+test_00353,Ü dun wan to watch infernal affair?,legit,none,mendeley_smishing
+test_00354,"Welcome to Select, an O2 service with added benefits. You can now call our specially trained advisors FREE from your mobile by dialling 402.",legit,none,mendeley_smishing
+test_00355,"Just got part Nottingham - 3 hrs 63miles. Good thing i love my man so much, but only doing 40mph. Hey ho",legit,none,mendeley_smishing
+test_00356,"Yeah why not, is the gang all ready",legit,none,mendeley_smishing
+test_00357,"Under the sea, there lays a rock. In the rock, there is an envelope. In the envelope, there is a paper. On the paper, there are 3 words... '",legit,none,mendeley_smishing
+test_00358,I'm in office now . I will call you &lt;#&gt; min:),legit,none,mendeley_smishing
+test_00359,"Alright, I'll head out in a few minutes, text me where to meet you",legit,none,mendeley_smishing
+test_00360,"NOTICE: Jon, your item will return to sender if you don't pick it up in Glasgow shipping point: ejiyas.com/UNhmTbH",scam,other,ncsu_sms_phishing
+test_00361,"Hey ,Your BetDeluxe account is almost complete, but we need to finish your verification.To finalise your verification go to https://kvo6.io/0/4cAKTW and press the verify button.Failure to verify within the next 24 hours will restrict your account as per government legislation.Happy Punting, and always remember to Gamble Responsibly. Unsub: https://ksub.io/1/2m6WsA",scam,impostor,ncsu_sms_phishing
+test_00362,"You are eligible for a Tax Refund of 19,057 , click on this link to authenticate your account snackablescience.com/tt/centrelink and receive your refund .",scam,impostor,ncsu_sms_phishing
+test_00363,SMS SERVICES For your inclusive text credits pls gotto www.comuk.net login 3qxj9 unsubscribe with STOP no extra charge help 08702840625 comuk.220cm2 9AE,legit,none,mendeley_smishing
+test_00364,I'm awake oh. What's up.,legit,none,mendeley_smishing
+test_00365,Does daddy have a bb now.,legit,none,mendeley_smishing
+test_00366,Hey I am really want to chat text hot to 69698 text charged at 150pm to unsubscribe text stop 69698,legit,none,mendeley_smishing
+test_00367,Well then you have a great weekend!,legit,none,mendeley_smishing
+test_00368,[CanadaPost] your delivery failed due to unpaid fees. to book a redelivery visit https://deliverydateassistance.com,scam,delivery,ncsu_sms_phishing
+test_00369,"Night has ended for another day, morning has come in a special way. May you smile like the sunny rays and leaves your worries�",legit,none,mendeley_smishing
+test_00370,Hi neva worry bout da truth coz the truth will lead me 2 ur heart. Its the least a unique person like u deserve. Sleep tight or morning,legit,none,mendeley_smishing
+test_00371,We have attempted to deliver your package But there is an unpaid customs charge. Follow the instructions here https://bit.do/package-il,scam,impostor,ncsu_sms_phishing
+test_00372,"Kenneth V Cosby this Sat 10am, Discover the formula to Secure Your First or Next Successful Property Deal https://tx.vc/r/3hPMl Optout https://tx.vc/o",scam,other,ncsu_sms_phishing
+test_00373,"Night has ended for another day, morning has come in a special way. May you smile like the sunny rays...Gud mrng",legit,none,mendeley_smishing
+test_00374,Lol. Well quality aint bad at all so i aint complaining,legit,none,mendeley_smishing
+test_00375,Nobody names their penis a girls name this story doesn't add up at all,legit,none,mendeley_smishing
+test_00376,I anything lor...,legit,none,mendeley_smishing
+test_00377,"UPDATELiane, your £1000 Loan App is PENDING!Click txt1.uk/1nVXdnREPAPR 49.7% t.uk/broker-terms Txt STOPT to 88440",scam,other,ncsu_sms_phishing
+test_00378,Leave it de:-). Start Prepare for next:-)..,legit,none,mendeley_smishing
+test_00379,Free entry in 2 a weekly comp for a chance to win an ipod. Txt POD to 80182 to get entry (std txt rate) T&C's apply 08452810073 for details 18+,legit,none,mendeley_smishing
+test_00380,"Open rebtel with firefox. When it loads just put plus sign in the user name place, and it will show you two numbers. The lower number is my number. Once you pick that number the pin will display okay!",legit,none,mendeley_smishing
+test_00381,Your bill at 3 is £33.65 so thats not bad!,legit,none,mendeley_smishing
+test_00382,Check wid corect speling i.e. Sarcasm,legit,none,mendeley_smishing
+test_00383,I don wake since. I checked that stuff and saw that its true no available spaces. Pls call the embassy or send a mail to them.,legit,none,mendeley_smishing
+test_00384,Aiyah then i wait lor. Then u entertain me. Hee...,legit,none,mendeley_smishing
+test_00385,Dear got bus directly to calicut,legit,none,mendeley_smishing
+test_00386,"Reminder: Appt with p pxlme.me/DHL.FA, Wed 3/1 @4:47AM. Questions? Call +33644666166. To stop reminders reply ""STOP"", otherwise do not respond.",scam,delivery,ncsu_sms_phishing
+test_00387,Hey loverboy! I love you !! I had to tell ... I look at your picture and ache to feel you between my legs ... Fuck I want you ... I need you ... I crave you .,legit,none,uci_sms_spam
+test_00388,"We have temporarily frozen your account due to suspicious activity, please visit cba.au-support89.com immediately to unblock your account.",scam,other,ncsu_sms_phishing
+test_00389,URGENT! We are trying to contact you. Last weekends draw shows that you have won a £900 prize GUARANTEED. Call 09061701939. Claim code S89. Valid 12hrs only,scam,prize,mendeley_smishing
+test_00390,Are you really busy or trying to avoid me�,legit,none,mendeley_smishing
+test_00391,Aiyah ok wat as long as got improve can already wat...,legit,none,mendeley_smishing
+test_00392,"Idk. You keep saying that you're not, but since he moved, we keep butting heads over freedom vs. responsibility. And i'm tired. I have so much other shit to deal with that i'm barely keeping myself together once this gets added to it.",legit,none,mendeley_smishing
+test_00393,"Urgent UR awarded a complimentary trip to EuroDisinc Trav, Aco&Entry41 Or £1000. To claim txt DIS to 87121 18+6*£1.50(moreFrmMob. ShrAcomOrSglSuplt)10, LS1 3AJ",scam,prize,mendeley_smishing
+test_00394,HMV BONUS SPECIAL 500 pounds of genuine HMV vouchers to be won. Just answer 4 easy questions. Send HMV to 86688 More info:www.100percent-real.com,legit,none,mendeley_smishing
+test_00395,But i have to. I like to have love and arrange.,legit,none,mendeley_smishing
+test_00396,You are right though. I can't give you the space you want and need. This is really starting to become an issue. I was going to suggest setting a definite move out--if i'm still there-- after greece. But maybe you are ready and should do it now.,legit,none,mendeley_smishing
+test_00397,Ok.ok ok..then..whats ur todays plan,legit,none,mendeley_smishing
+test_00398,Ok set let u noe e details later...,legit,none,mendeley_smishing
+test_00399,How are you. Wish you a great semester,legit,none,mendeley_smishing
+test_00400,Hi.:)technical support.providing assistance to us customer through call and email:),legit,none,mendeley_smishing
+test_00401,We detected an unusual activity on your centrelink Kindly visit mmopllc.com/Govlogin to verify yourself immediately,scam,bank_alert,ncsu_sms_phishing
+test_00402,Total video converter free download type this in google search:),legit,none,mendeley_smishing
+test_00403,"I'm not smoking while people use ""wylie smokes too much"" to justify ruining my shit",legit,none,mendeley_smishing
+test_00404,Yes watching footie but worried we're going to blow it - Phil Neville?,legit,none,mendeley_smishing
+test_00405,Your account has been credited with 500 FREE Text Messages. To activate call 08718738034,scam,other,mendeley_smishing
+test_00406,A NEW device has been registered on your account on 15-09-22. Not you? Visit https://review-new-update.com REF ID: 125413,scam,other,ncsu_sms_phishing
+test_00407,Pls give her the food preferably pap very slowly with loads of sugar. You can take up to an hour to give it. And then some water. Very very slowly.,legit,none,mendeley_smishing
+test_00408,Do you want a new Video phone? 600 anytime any network mins 400 Inclusive Video calls AND downloads 5 per week Free delTOMORROW call 08002888812 or reply NOW,scam,other,mendeley_smishing
+test_00409,"Nah I don't think he goes to usf, he lives around here though",legit,none,mendeley_smishing
+test_00410,"Mum, hope you are having a great day. Hoping this text meets you well and full of life. Have a great day. Abiola",legit,none,mendeley_smishing
+test_00411,MYG0V: You have received Tax Refund. Ref-ID8976565 To claim it visit outandaboutlg.com/ato/MyGov/,scam,impostor,ncsu_sms_phishing
+test_00412,Ok k..sry i knw 2 siva..tats y i askd..,legit,none,mendeley_smishing
+test_00413,U dun say so early hor... U c already then say...,legit,none,mendeley_smishing
+test_00414,Dear i am not denying your words please,legit,none,mendeley_smishing
+test_00415,"UPDATE Liane, your £1000 Loan App is PENDING! Click txt1.uk/1nVXdn REPAPR 49.7% t.uk/broker-terms Txt STOPT to 88440",scam,other,ncsu_sms_phishing
+test_00416,"A payment of ?387.62 has been attempted on 13/04 at 09:15AM from a new device. If this was NOT you, please cancel via: commonwealthsupportupdate.com",scam,other,ncsu_sms_phishing
+test_00417,"I'm gonna be home soon and i don't want to talk about this stuff anymore tonight, k? It's enough today.",legit,none,mendeley_smishing
+test_00418,"Uh, heads up we don't have THAT much left",legit,none,mendeley_smishing
+test_00419,Sunshine Quiz Wkly Q! Win a top Sony DVD player if u know which country Liverpool played in mid week? Txt ansr to 82277.,legit,none,mendeley_smishing
+test_00420,"Friendship is not a game to play, It is not a word to say, It doesn\'t start on March and ends on May, It is tomorrow, yesterday, today and e",legit,none,uci_sms_spam
+test_00421,Ok lor ü reaching then message me.,legit,none,mendeley_smishing
+test_00422,"Ok. Not much to do here though. H&M Friday, cant wait. Dunno wot the hell im gonna do for another 3 weeks! Become a slob- oh wait, already done that!",legit,none,mendeley_smishing
+test_00423,"Plots available at greater noida near pari chowk, regn ok. @ 2600/-per gauge.booking starts with 30000/-onwards or full down.instalments also.call 9213241451.",legit,none,mendeley_smishing
+test_00424,Your opinion about me? 1. Over 2. Jada 3. Kusruthi 4. Lovable 5. Silent 6. Spl character 7. Not matured 8. Stylish 9. Simple,legit,none,mendeley_smishing
+test_00425,"You at mu? You should try to figure out how much money everyone has for gas and alcohol, jay and I are trying to figure out our weed budget",legit,none,mendeley_smishing
+test_00426,Shhhhh nobody is supposed to know!,legit,none,mendeley_smishing
+test_00427,"I'm an actor. When i work, i work in the evening and sleep late. Since i'm unemployed at the moment, i ALWAYS sleep late. When you're unemployed, every day is saturday.",legit,none,mendeley_smishing
+test_00428,Nothing lor... A bit bored too... Then y dun u go home early 2 sleep today...,legit,none,mendeley_smishing
+test_00429,Why tired what special there you had,legit,none,mendeley_smishing
+test_00430,"Hi Hilario, react now to avoid the return of your box: otebab.com/ERPjZ4Q",scam,other,ncsu_sms_phishing
+test_00431,So u wan 2 come for our dinner tonight a not?,legit,none,mendeley_smishing
+test_00432,Don know..he is watching film in computer..,legit,none,mendeley_smishing
+test_00433,You do your studies alone without anyones help. If you cant no need to study.,legit,none,mendeley_smishing
+test_00434,"Aight, call me once you're close",legit,none,mendeley_smishing
+test_00435,Aaooooright are you at work?,legit,none,mendeley_smishing
+test_00436,At 4. Let's go to bill millers,legit,none,mendeley_smishing
+test_00437,Enjoy ur life. . Good night,legit,none,mendeley_smishing
+test_00438,36 We've suspended your account access due to an unusual sign in attempt. Visit nabalert-com-au.cc to review.,scam,bank_alert,ncsu_sms_phishing
+test_00439,Dear are you angry i was busy dear,legit,none,mendeley_smishing
+test_00440,"Whatever, juliana. Do whatever you want.",legit,none,mendeley_smishing
+test_00441,Commbank: A New Payee request was made from an unrecognized device. You can Authorise or Cancel the request please visit https://commonwealth-onlinehelp.com,scam,other,ncsu_sms_phishing
+test_00442,"K, can I pick up another 8th when you're done?",legit,none,mendeley_smishing
+test_00443,Hi..i got the money da:),legit,none,mendeley_smishing
+test_00444,"71BendigoBank: Your new PayID: Samir Khan, was set up on mobile banking on 28/12/22 if this was not you please visit: bendigoverify-payid.com",scam,bank_alert,ncsu_sms_phishing
+test_00445,"ID#[email protected] / (URGENT) CaseID#TD15 / Access-Locked. Please,Validate By clicking the following link: http://e7.al/419",scam,other,ncsu_sms_phishing
+test_00446,Hi! You just spoke to DEEPAK. We'd like to know if you were satisfied with the experience. Reply Toll Free with Yes or No.,legit,none,mendeley_smishing
+test_00447,Medicare: You have been in contact with someone who is Omicron positive. Please order free PCR kits at: https://auservices-medicare.com,scam,impostor,ncsu_sms_phishing
+test_00448,Today is ACCEPT DAY..U Accept me as? Brother Sister Lover Dear1 Best1 Clos1 Lvblefrnd Jstfrnd Cutefrnd Lifpartnr Belovd Swtheart Bstfrnd,legit,none,mendeley_smishing
+test_00449,Bahrainpost Express Mail informs you that you have a package at the post office . (delivery costs 1.04 BHD) : https://is.gd/bahrainposts#Delivery incase of any question bahrainpost has invited you to make online payments. Login to brightwheel to get setup. Reply STOP to unsubscribe.,scam,delivery,ncsu_sms_phishing
+test_00450,21DPD: We attempted to deliver your parcel on 13/07/2022. Arrange redelivery via: parceldpd-return.com or it will be return to sender,scam,delivery,ncsu_sms_phishing
+test_00451,Sunshine Quiz Wkly Q! Win a top Sony DVD player if u know which country Liverpool played in mid week? Txt ansr to 82277. £1.50 SP:Tyrone,legit,none,mendeley_smishing
+test_00452,I'm job profile seems like bpo..,legit,none,mendeley_smishing
+test_00453,I taught that Ranjith sir called me. So only i sms like that. Becaus hes verifying about project. Prabu told today so only pa dont mistake me..,legit,none,mendeley_smishing
+test_00454,"Can you pls pls send me a mail on all you know about relatives coming to deliver here? All you know about costs, risks, benefits and anything else. Thanks.",legit,none,mendeley_smishing
+test_00455,"Grace , Your guarantor was not accepted. Forward this msg to your new guarantor https://tx.vc/r/2TS8Z/ 1Plus1 R",scam,other,ncsu_sms_phishing
+test_00456,FROM BANK: Account is on hold confrim here within 5min :https://ko.gl/SaZyh,scam,bank_alert,ncsu_sms_phishing
+test_00457,She's borderline but yeah whatever.,legit,none,mendeley_smishing
+test_00458,Yeah he got in at 2 and was v apologetic. n had fallen out and she was actin like spoilt child and he got caught up in that. Till 2! But we won't go there! Not doing too badly cheers. You?,legit,none,mendeley_smishing
+test_00459,S s..first time..dhoni rocks...,legit,none,mendeley_smishing
+test_00460,Hi. I'm always online on yahoo and would like to chat with you someday,legit,none,mendeley_smishing
+test_00461,Do you want a new video handset? 750 anytime any network mins? Half Price Line Rental? Camcorder? Reply or call 08000930705 for delivery tomorrow,scam,delivery,mendeley_smishing
+test_00462,How i noe... She's in da car now... Later then c lar... I'm wearing shorts...,legit,none,mendeley_smishing
+test_00463,Ever thought about living a good life with a perfect partner? Just txt back NAME and AGE to join the mobile community. (100p/SMS),legit,none,mendeley_smishing
+test_00464,Good Morning plz call me sir,legit,none,mendeley_smishing
+test_00465,hiya hows it going in sunny africa? hope u r avin a good time. give that big old silver back a big kiss from me.,legit,none,mendeley_smishing
+test_00466,"WIN: We have a winner! Mr. T. Foley won an iPod! More exciting prizes soon, so keep an eye on ur mobile or visit www.win-82050.co.uk",scam,prize,mendeley_smishing
+test_00467,I am not sure about breakfast menu. . . I know only about noon menu,legit,none,mendeley_smishing
+test_00468,Citi: Your $649.00 payment to monteral marquez using Zelle(R) is being processed visit https://citismsgroup.com/r/CAB6xth to verify or cancel payment anytime,scam,bank_alert,ncsu_sms_phishing
+test_00469,Carlos'll be here in a minute if you still need to buy,legit,none,mendeley_smishing
+test_00470,Sounds great! Are you home now?,legit,none,mendeley_smishing
+test_00471,"Kelvin, Your guarantor was not accepted. Forward this msg to your new guarantor https://tx.vc/r/2RPQk/ 1Plus1",scam,other,ncsu_sms_phishing
+test_00472,"Sorry, I'll call later..hope u knw..",legit,none,mendeley_smishing
+test_00473,"Your account has been suspended due to multiple failed login attempts. To unblock your account, please visit: http://ing.au-my-services.com",scam,bank_alert,ncsu_sms_phishing
+test_00474,"Volksbank Die Aktivierung Ihrer Bankanwendung läuft am 22.06.2022. Bitte melden Sie sich an, um Ihre Aktivierung zu erneuern, damit Sie Ihre Online-Dienste nutzen können. https://cntr.click/C12sm33",scam,bank_alert,ncsu_sms_phishing
+test_00475,MyGov Alert: Your Refund has been approved. Your available balance is now 36272.32AUD. Visit m4khomes.com/MyGov to approve your funds.,scam,other,ncsu_sms_phishing
+test_00476,Dunno leh cant remember mayb lor. So wat time r we meeting tmr?,legit,none,mendeley_smishing
+test_00477,"Sorry about earlier. Putting out fires.Are you around to talk after 9? Or do you actually have a life, lol!",legit,none,mendeley_smishing
+test_00478,I will send them to your email. Do you mind &lt;#&gt; times per night?,legit,none,mendeley_smishing
+test_00479,Got it! It looks scrumptious... daddy wants to eat you all night long!,legit,none,mendeley_smishing
+test_00480,Dunno lei shd b driving lor cos i go sch 1 hr oni.,legit,none,mendeley_smishing
+test_00481,HMV BONUS SPECIAL 500 pounds of genuine HMV vouchers to be won. Just answer 4 easy questions. Play Now! Send HMV to 86688 More info:www.100percent-real.com,legit,none,mendeley_smishing
+test_00482,"Aldrine, rakhesh ex RTM here.pls call.urgent.",legit,none,mendeley_smishing
+test_00483,I'm reading the text i just sent you. Its meant to be a joke. So read it in that light,legit,none,mendeley_smishing
+test_00484,Lol enjoy role playing much?,legit,none,mendeley_smishing
+test_00485,Anything is valuable in only 2 situations: First- Before getting it... Second- After loosing it...,legit,none,mendeley_smishing
+test_00486,....photoshop makes my computer shut down.,legit,none,mendeley_smishing
+test_00487,Aiyo u so poor thing... Then u dun wan 2 eat? U bathe already?,legit,none,mendeley_smishing
+test_00488,Talk to g and x about that,legit,none,mendeley_smishing
+test_00489,Dear good morning now only i am up,legit,none,mendeley_smishing
+test_00490,I need to come home and give you some good lovin...,legit,none,mendeley_smishing
+test_00491,You are awarded a SiPix Digital Camera! call 09061221062 from landline. Delivery within 28days. T Cs Box177. M221BP. 2yr warranty. 150ppm.,scam,impostor,mendeley_smishing
+test_00492,You are a big chic. Common. Declare,legit,none,mendeley_smishing
+test_00493,"I am .. On the snowboarding trip. I was wondering if your planning to get everyone together befor we go..a meet and greet kind of affair? Cheers,",legit,none,mendeley_smishing
+test_00494,Do have a nice day today. I love you so dearly.,legit,none,mendeley_smishing
+test_00495,"K, if u bored up just come to my home..",legit,none,mendeley_smishing
+test_00496,Hi! You just spoke to MANEESHA V. We'd like to know if you were satisfied with the experience. Reply Toll Free with Yes or No.,legit,none,uci_sms_spam
+test_00497,cool. We will have fun practicing making babies!,legit,none,mendeley_smishing
+test_00498,"As usual..iam fine, happy &amp; doing well..:)",legit,none,uci_sms_spam
+test_00499,Ok c ü then.,legit,none,mendeley_smishing
+test_00500,Your package is on hold : https://s.id/1voID Opt out? https://intr.cm/uPFhhid or reply STOP,scam,delivery,ncsu_sms_phishing
+test_00501,"Residential plot allotment in New Moradabad Nearby Holiday Regency 5* Hotal, plots size 90,112,162,200,300,351,400sq.mtr, rate 5000@sq.mtr call on 9540953304",legit,none,mendeley_smishing
+test_00502,Its sarcasm.. .nt scarcasim,legit,none,mendeley_smishing
+test_00503,I want to sent 30 mesages today. Sorry,legit,none,mendeley_smishing
+test_00504,Some of them told accenture is not confirm. Is it true.,legit,none,mendeley_smishing
+test_00505,I jokin oni lar.. Ü busy then i wun disturb ü.,legit,none,mendeley_smishing
+test_00506,Your fw.ws verification code is: 7062,scam,other,ncsu_sms_phishing
+test_00507,sign in and manage your myGov account. Click on here sevynluxe.com/Secured,scam,bank_alert,ncsu_sms_phishing
+test_00508,Want 2 get laid tonight? Want real Dogging locations sent direct 2 ur Mob? Join the UK's largest Dogging Network by txting MOAN to 69888Nyt. ec2a. 31p.msg@150p,legit,none,mendeley_smishing
+test_00509,"Alright omw, gotta change my order to a half8th",legit,none,mendeley_smishing
+test_00510,"That day ü say ü cut ur hair at paragon, is it called hair sense? Do ü noe how much is a hair cut?",legit,none,mendeley_smishing
+test_00511,3 pa but not selected.,legit,none,mendeley_smishing
+test_00512,Your account will be DISABLED if you dont accept/review our NEW Terms and Conditions.To proceed logon by:#(//commbank-terms.com//)#,scam,other,ncsu_sms_phishing
+test_00513,Ok then i will come to ur home after half an hour,legit,none,mendeley_smishing
+test_00514,"Hi elaine, is today's meeting confirmed?",legit,none,mendeley_smishing
+test_00515,Thanx 4 e brownie it's v nice...,legit,none,mendeley_smishing
+test_00516,"Like &lt;#&gt; , same question",legit,none,mendeley_smishing
+test_00517,USPS the arranged delivery for the shipment 54622 Please confirm here https://51.fi/zebi,scam,delivery,ncsu_sms_phishing
+test_00518,A new device has been registered for mobile banking if this was not you please cancel with the link below: anz-online.com (E),scam,bank_alert,ncsu_sms_phishing
+test_00519,Remember to ask alex about his pizza,legit,none,mendeley_smishing
+test_00520,GOV.UK: You are eligible for a discounted energy bill under the Energy Bills Support Scheme. You can apply here: https://energy.support-rebate.com,scam,other,ncsu_sms_phishing
+test_00521,I will lick up every drop :) are you ready to use your mouth as well?,legit,none,mendeley_smishing
+test_00522,They said ü dun haf passport or smth like dat.. Or ü juz send to my email account..,legit,none,mendeley_smishing
+test_00523,Netflix: Payment failed we will close your account due for missing on payments watch time log-in : https://tt.vg/memebership,scam,other,ncsu_sms_phishing
+test_00524,"This is the 2nd attempt to contract U, you have won this weeks top prize of either £1000 cash or £200 prize. Just call 09066361921",scam,prize,mendeley_smishing
+test_00525,32.5 m but its not a common car here so its better to buy from china or asia. Or if i find it less expensive. I.ll holla,legit,none,mendeley_smishing
+test_00526,Still chance there. If you search hard you will get it..let have a try :),legit,none,mendeley_smishing
+test_00527,I not busy juz dun wan 2 go so early.. Hee..,legit,none,mendeley_smishing
+test_00528,thanks for the temales it was wonderful. Thank. Have a great week.,legit,none,mendeley_smishing
+test_00529,Ok. C u then.,legit,none,mendeley_smishing
+test_00530,Ya srsly better than yi tho,legit,none,mendeley_smishing
+test_00531,Excellent! Wish we were together right now!,legit,none,mendeley_smishing
+test_00532,:-( sad puppy noise,legit,none,mendeley_smishing
+test_00533,She just broke down a list of reasons why nobody's in town and I can't tell if she's being sarcastic or just faggy,legit,none,mendeley_smishing
+test_00534,CITIZENS ALERT: Your Profile Has Been Successfully Updated On 06/18/2022. If you did not make this Change Visit: https://domaky.gq/Citizens/,scam,other,ncsu_sms_phishing
+test_00535,USPS: We tried to delivery your parcel this morning needs your attention (3.00$ unpaid fee) and the delivery address on link: https://tiny.one/uxfpssvv Text STOP to opt-out,scam,delivery,ncsu_sms_phishing
+test_00536,"One call can change your life.Weight loss & gain 5 to 25 kg no side effect, 100% ayurvedic product with money back guarantee.CALL-9871993238,9871965149",legit,none,mendeley_smishing
+test_00537,"Thanks again for your reply today. When is ur visa coming in. And r u still buying the gucci and bags. My sister things are not easy, uncle john also has his own bills so i really need to think about how to make my own money. Later sha.",legit,none,mendeley_smishing
+test_00538,"(Help-Center Canada) You received a Transfer from The Government due to the CoronaVirus pandemic, Click:http://23.254.215.52 to fill out your Application.",scam,impostor,mendeley_smishing
+test_00539,Thanks for ve lovely wisheds. You rock,legit,none,mendeley_smishing
+test_00540,Gamertech.shop: Hello michael mccollum. Your cart at Gamertech.shop is waiting for you: https://sprch.co/01ct2k Reply STOP to opt out,scam,other,ncsu_sms_phishing
+test_00541,Happy new years melody!,legit,none,mendeley_smishing
+test_00542,Filthy stories and GIRLS waiting for your,legit,none,mendeley_smishing
+test_00543,Ay wana meet on sat?ü wkg on sat?,legit,none,mendeley_smishing
+test_00544,Everybody had fun this evening. Miss you.,legit,none,mendeley_smishing
+test_00545,Are u awake? Is there snow there?,legit,none,mendeley_smishing
+test_00546,"Text82228>> Get more ringtones, logos and games from www.txt82228.com. Questions: info@txt82228.co.uk",legit,none,mendeley_smishing
+test_00547,Now? I'm going out 4 dinner soon..,legit,none,mendeley_smishing
+test_00548,Burger King - Wanna play footy at a top stadium? Get 2 Burger King before 1st Sept and go Large or Super with Coca-Cola and walk out a winner,legit,none,mendeley_smishing
+test_00549,"LIoydsbank : You have successfully added a new payee via mobile banking at 15:05PM. If this WAS NOT you, please visit: LIoydsbank.verify.id-53.com",scam,bank_alert,ncsu_sms_phishing
+test_00550,PROFIT FR0M $673 PER DAY. GET RICH 0N OIL IN A CRISIS! CALCULATE Y0UR P0SSIBLE PR0FITS CLICK HERE: https://ceqasimo.halusyof.com/0jka?0,scam,other,ncsu_sms_phishing
+test_00551,Hard LIVE 121 chat just 60p/min. Choose your girl and connect LIVE. Call 09094646899 now! Cheap Chat UK's biggest live service. VU BCM1896WC1N3XX,legit,none,mendeley_smishing
+test_00552,"Thanks for your ringtone order, reference number X29. Your mobile will be charged 4.50. Should your tone not arrive please call customer services 09065989180",legit,none,mendeley_smishing
+test_00553,GOVUK: You are eligible for a discounted energy bill under the Energy Bills Support Scheme. You can apply here: https://energy.bill-rebate.com,scam,other,ncsu_sms_phishing
+test_00554,IM LATE TELLMISS IM ON MY WAY,legit,none,mendeley_smishing
+test_00555,i can call in &lt;#&gt; min if thats ok,legit,none,mendeley_smishing
+test_00556,"Dont search love, let love find U. Thats why its called falling in love, bcoz U dont force yourself, U just fall and U know there is smeone to hold U... BSLVYL",legit,none,mendeley_smishing
+test_00557,Mm umma ask vava also to come tell him can play later together,legit,none,mendeley_smishing
+test_00558,Hey happy birthday...,legit,none,mendeley_smishing
+test_00559,PROFIT FROM $541 PER DAY. GET RICH ON 0IL IN A CRISIS! CALCULATE YOUR POSSIBLE PR0FITS CLICK HERE: https://ceqasimo.halusyof.com/0jka?9,scam,other,ncsu_sms_phishing
+test_00560,Hope this text meets you smiling. If not then let this text give you a reason to smile. Have a beautiful day.,legit,none,mendeley_smishing
+test_00561,[email protected] / U-S-P-S ID 34398 / Your item will not be shipped. https://qi.lv/BTc,scam,investment,ncsu_sms_phishing
+test_00562,You are gorgeous! keep those pix cumming :) thank you!,legit,none,mendeley_smishing
+test_00563,"Did I forget to tell you ? I want you , I need you, I crave you ... But most of all ... I love you my sweet Arabian steed ... Mmmmmm ... Yummy",legit,none,mendeley_smishing
+test_00564,Morning only i can ok.,legit,none,mendeley_smishing
+test_00565,That's y u haf 2 keep me busy...,legit,none,mendeley_smishing
+test_00566,U still havent got urself a jacket ah?,legit,none,mendeley_smishing
+test_00567,"Arngd marriage is while u r walkin unfortuntly a snake bites u. bt love marriage is dancing in frnt of d snake &amp; sayin Bite me, bite me.",legit,none,mendeley_smishing
+test_00568,Oh thats late! Well have a good night and i will give u a call tomorrow. Iam now going to go to sleep night night,legit,none,mendeley_smishing
+test_00569,K:)all the best:)congrats...,legit,none,mendeley_smishing
+test_00570,UR awarded a City Break and could WIN a £200 Summer Shopping spree every WK. Txt STORE to 88039 . SkilGme. TsCs087147403233,scam,other,mendeley_smishing
+test_00571,You have received Tax Refund. Ref-ID89736336636 To claim it visit goooooogle.com dy,scam,impostor,ncsu_sms_phishing
+test_00572,"URGENT!: Your Mobile No. was awarded a £2,000 Bonus Caller Prize on 02/09/03! This is our 2nd attempt to contact YOU! Call 0871-872-9755 BOX95QU",scam,prize,mendeley_smishing
+test_00573,ATO: you are entitled to a tax refund. Complete the refund on our website: https://ato-au.online/aus/online/62g5a9y7ced734g,scam,impostor,ncsu_sms_phishing
+test_00574,You have an outstanding tax refund of 578.44G8P for the tax year 15/16. Please fill out the following form to process your refund http:///hmrc.taxrebate.co.uk,scam,impostor,mendeley_smishing
+test_00575,"Hiya, had a good day? Have you spoken to since the weekend?",legit,none,mendeley_smishing
+test_00576,"St.George: A Suspicious Transfer of $1097.71 Has Been Made From Your Main Account, Please CONFIRM or DENY it at cwb-account.com/",scam,other,ncsu_sms_phishing
+test_00577,I am late. I will be there at 12,legit,none,mendeley_smishing
+test_00578,He needs to stop going to bed and make with the fucking dealing,legit,none,uci_sms_spam
+test_00579,"Storming msg: Wen u lift d phne, u say ""HELLO"" Do u knw wt is d real meaning of HELLO?? . . . It's d name of a girl..! . . . Yes.. And u knw who is dat girl?? ""Margaret Hello"" She is d girlfrnd f Grahmbell who invnted telphone... . .",legit,none,mendeley_smishing
+test_00580,"Nope. Since ayo travelled, he has forgotten his guy",legit,none,mendeley_smishing
+test_00581,"Yeah, probably here for a while",legit,none,mendeley_smishing
+test_00582,You have a customs fee. We cannot deliver your package until then. Head over to: en-gb-access.net and finalise.,scam,impostor,ncsu_sms_phishing
+test_00583,Mmmm ... Fuck ... Not fair ! You know my weaknesses ! *grins* *pushes you to your knee's* *exposes my belly and pulls your head to it* Don't forget ... I know yours too *wicked smile*,legit,none,uci_sms_spam
+test_00584,I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN.,legit,none,mendeley_smishing
+test_00585,Watch lor. I saw a few swatch one i thk quite ok. Ard 116 but i need 2nd opinion leh...,legit,none,mendeley_smishing
+test_00586,So dont use hook up any how,legit,none,mendeley_smishing
+test_00587,"Post Office: Your shipping add-ress is incorrect and the pack-age can not be delivered, pls click: https://rebrand.ly/516ca3",scam,delivery,ncsu_sms_phishing
+test_00588,Yes i thought so. Thanks.,legit,none,mendeley_smishing
+test_00589,Have you been practising your curtsey?,legit,none,mendeley_smishing
+test_00590,Will be out of class in a few hours. Sorry,legit,none,mendeley_smishing
+test_00591,Argh why the fuck is nobody in town ;_;,legit,none,uci_sms_spam
+test_00592,Ü wait 4 me in sch i finish ard 5..,legit,none,mendeley_smishing
+test_00593,How long does applebees take,legit,none,mendeley_smishing
+test_00594,Are you not around or just still asleep? :V,legit,none,mendeley_smishing
+test_00595,I wan but too early lei... Me outside now wun b home so early... Neva mind then...,legit,none,mendeley_smishing
+test_00596,"Today is ""song dedicated day.."" Which song will u dedicate for me? Send this to all ur valuable frnds but first rply me...",legit,none,mendeley_smishing
+test_00597,I dont want to hear anything,legit,none,mendeley_smishing
+test_00598,"Ok., is any problem to u frm him? Wats matter?",legit,none,mendeley_smishing
+test_00599,Yay can't wait to party together!,legit,none,mendeley_smishing
+test_00600,Today my system sh get ready.all is well and i am also in the deep well,legit,none,mendeley_smishing
+test_00601,"HSBC: We have temporarily restricted access on ur - due to suspicious activity, to re-authenticate v-it:go.ly/zS03B 76sm",scam,other,ncsu_sms_phishing
+test_00602,R u in this continent?,legit,none,mendeley_smishing
+test_00603,Yup!! Not good,legit,none,mendeley_smishing
+test_00604,FreeMsg:WellsFargo:Wire transfer of $790 initiated to capitalone Credit Card done by you? if not cancel here: https://verified-capital.one/Wellsfargo/,scam,bank_alert,ncsu_sms_phishing
+test_00605,"34115dh4ALERT: Your card has been blocked due to suspicious activity, if this was a mistake please visit: card-nab.com/ in order to reactivate.",scam,other,ncsu_sms_phishing
+test_00606,Your logon details will be DISABLED if you dont accept/review our NEW Terms and Conditions.To proceed logon by :#(//commbank-terms.com//)#,scam,other,ncsu_sms_phishing
+test_00607,"Probably, want to pick up more?",legit,none,mendeley_smishing
+test_00608,Wah lucky man... Then can save money... Hee...,legit,none,mendeley_smishing
+test_00609,"We noticed suspicious login in Russia, if this was not you Please update your login: https://anz-updatemylogin.com (Q3)",scam,bank_alert,ncsu_sms_phishing
+test_00610,Dear U've been invited to XCHAT. This is our final attempt to contact u! Txt CHAT to 86688,legit,none,mendeley_smishing
+test_00611,Ah poop. Looks like ill prob have to send in my laptop to get fixed cuz it has a gpu problem,legit,none,mendeley_smishing
+test_00612,When you are big..| God will bring success.,legit,none,mendeley_smishing
+test_00613,"Hey sweet, I was wondering when you had a moment if you might come to me ? I want to send a file to someone but it won't go over yahoo for them because their connection sucks, remember when you set up that page for me to go to and download the format disc ? Could you tell me how to do that ? Or do you know some other way to download big files ? Because they can download stuff directly from the internet. Any help would be great, my prey ... *teasing kiss*",legit,none,mendeley_smishing
+test_00614,And pls pls drink plenty plenty water,legit,none,mendeley_smishing
+test_00615,"Sorry, was in the bathroom, sup",legit,none,mendeley_smishing
+test_00616,Today is ACCEPT DAY..U Accept me as? Brother Sister Lover Dear1 Best1 Clos1 Lvblefrnd Jstfrnd Cutefrnd Lifpartnr Belovd Swtheart Bstfrnd No rply means enemy,legit,none,mendeley_smishing
+test_00617,I got your back! Do you have any dislikes in bed?,legit,none,mendeley_smishing
+test_00618,"Friendship is not a game to play, It is not a word to say, It doesn\'t start on March and ends on May, It is tomorrow, yesterday, today",legit,none,mendeley_smishing
+test_00619,Oh k :)why you got job then whats up?,legit,none,mendeley_smishing
+test_00620,Hello-/@drivby-:0quit edrunk sorry iff pthis makes no senrd-dnot no how ^ dancce 2 drum n basq!ihave fun 2nhite x ros xxxxxxx,legit,none,mendeley_smishing
+test_00621,Lol I have to take it. member how I said my aunt flow didn't visit for 6 months? It's cause I developed ovarian cysts. Bc is the only way to shrink them.,legit,none,mendeley_smishing
+test_00622,"Dear relieved of westonzoyland, all going to plan this end too!",legit,none,mendeley_smishing
+test_00623,"A T O Emergency Alert: Your lodgement has been approved. Your current balance is now 16,119.23AUD. Visit: to juliasiciliano.com/G-o-V/ review and approve your claim!!!",scam,prize,ncsu_sms_phishing
+test_00624,PR0FIT FROM $313 PER DAY. GET RICH 0N 0IL IN A CRISIS! CALCULATE Y0UR POSSIBLE PROFITS CLICK HERE: https://ceqasimo.halusyof.com/0jka?2,scam,other,ncsu_sms_phishing
+test_00625,HMRC GOVUK:0ur records show that your tax refund of �398.90 can now be claime. Please continue via:https://ukhmrc-tax-refund.com�to claim your refund.,scam,impostor,mendeley_smishing
+test_00626,Hello! Good week? Fancy a drink or something later?,legit,none,mendeley_smishing
+test_00627,Pls i wont belive god.not only jesus.,legit,none,mendeley_smishing
+test_00628,Watching ajith film ah?,legit,none,mendeley_smishing
+test_00629,We just missed you today! Schedule a redelivery-tomorrow afternoon |- Https://internationalservicefaq.com/r/Av0fS8E,scam,delivery,ncsu_sms_phishing
+test_00630,A New Payee request was made from an unrecognized device. You can Authorise or Cancel the request please visit https://commonwealth-onlinehelp.com route:6,scam,other,ncsu_sms_phishing
+test_00631,"No shit, but I wasn't that surprised, so I went and spent the evening with that french guy I met in town here and we fooled around a bit but I didn't let him fuck me",legit,none,uci_sms_spam
+test_00632,"Go until jurong point, crazy.. Available only in bugis n great world la e buffet... Cine there got amore wat...",legit,none,mendeley_smishing
+test_00633,Okie�that�s nice�,legit,none,mendeley_smishing
+test_00634,I hope you know I'm still mad at you.,legit,none,mendeley_smishing
+test_00635,"Tunji, how's the queen? how are you doing. This is just wishing you a great day. Abiola.",legit,none,mendeley_smishing
+test_00636,PR0FIT FR0M $961 PER DAY. GET RICH 0N OIL IN A CRISIS! CALCULATE Y0UR P0SSIBLE PROFITS CLICK HERE: https://ceqasimo.halusyof.com/0jka?0,scam,other,ncsu_sms_phishing
+test_00637,"Donna, deposit and enter Bonus Code PLAYNOW1U to claim a 150% up to £100 Bonus. See the clouds opening up? https://tx.vc/r/1Jtik 18+ T&Cs apply: https://tx.vc/r/Aupz Opt-out: https://tx.vc/r/19ULs",scam,prize,ncsu_sms_phishing
+test_00638,We have new local dates in your area - Lots of new people registered in YOUR AREA. Reply DATE to start now! 18 only www.flirtparty.us REPLYS150,legit,none,mendeley_smishing
+test_00639,That's necessarily respectful,legit,none,mendeley_smishing
+test_00640,GOVUK: You can now check your eligibility for the new goverment Energy Bills Support Scheme. Please visit: https://energybills-helpscheme.com,scam,other,ncsu_sms_phishing
+test_00641,UR awarded a City Break and could WIN a £200 Summer Shopping spree every WK. Txt STORE to 88039.SkilGme.TsCs087147403231Winawk!Age16+£1.50perWKsub,scam,other,mendeley_smishing
+test_00642,Whom you waited for yesterday,legit,none,mendeley_smishing
+test_00643,Hi Petey!noim ok just wanted 2 chat coz avent spoken 2 u 4 a long time-hope ur doin alrite.have good nit at js love ya am.x,legit,none,mendeley_smishing
+test_00644,"Dear Customer, Your 11 has been temporarily switched ON. View Iocation: Appleuk.in/177819c Support.",scam,other,ncsu_sms_phishing
+test_00645,Yunny i'm walking in citylink now ü faster come down... Me very hungry...,legit,none,mendeley_smishing
+test_00646,The delivery address is incorrect and your package cannot be delivered. https://ptcoena.net,scam,delivery,ncsu_sms_phishing
+test_00647,Congratulations ur awarded either a yrs supply of CDs from Virgin Records or a Mystery Gift GUARANTEED Call 09061104283 Ts&Cs www.smsco.net £1.50pm approx 3mins,scam,prize,mendeley_smishing
+test_00648,"Sorry, I'll call later..have to go somewhere..",legit,none,mendeley_smishing
+test_00649,"When people see my msgs, They think Iam addicted to msging... They are wrong, Bcoz They dont know that Iam addicted to my sweet Friends..!!",legit,none,mendeley_smishing
+test_00650,Wrong phone! This phone! I answer this one but assume the other is people i don't well,legit,none,mendeley_smishing
+test_00651,Aight should I just plan to come up later tonight?,legit,none,mendeley_smishing
+test_00652,From next month get upto 50% More Calls 4 Ur standard network charge 2 activate Call 9061100010 C Wire3.net 1st4Terms PoBox84 M26 3UZ Cost £1.50 min MobcudB more,legit,none,mendeley_smishing
+test_00653,US POSTAL: We tried to delivery your parcel this morning needs your attention (3.00$ unpaid fee) and the delivery address on link: https://rotf.lol/4kau6wbe Text STOP to opt-out,scam,delivery,ncsu_sms_phishing
+test_00654,PRIVATE! Your 2004 Account Statement for 07742676969 shows 786 unredeemed Bonus Points. To claim call 08719180248 Identifier Code: 45239 Expires,scam,prize,mendeley_smishing
+test_00655,Yo dude guess who just got arrested the other day,legit,none,mendeley_smishing
+test_00656,Our Prasanth ettans mother passed away last night. Just pray for her soul�,legit,none,mendeley_smishing
+test_00657,Yo come over carlos will be here soon,legit,none,mendeley_smishing
+test_00658,Probably gonna swing by in a wee bit,legit,none,mendeley_smishing
+test_00659,mJvhnbYfae An attempt to add D Reton as a new trusted payee was successful on 21/08. If this was NOT you please visit: https://transactions-failed-add.com,scam,other,ncsu_sms_phishing
+test_00660,Thanks honey. Have a great day.,legit,none,mendeley_smishing
+test_00661,Oh god i am happy to see your message after 3 days,legit,none,mendeley_smishing
+test_00662,"Thanks for your ringtone order, reference number X49. Your mobile will be charged 4.50. Should your tone not arrive please call customer services 09065989182. From: [colour=red]text[/colour]TXTstar",legit,none,mendeley_smishing
+test_00663,Me fine..absolutly fine,legit,none,mendeley_smishing
+test_00664,Our Prasanth ettans mother passed away last night. Just pray for her and family.,legit,none,uci_sms_spam
+test_00665,Sounds like there could be a lot of time spent in that chastity device boy ... *grins* ... Or take your beatings like a good dog. Going to lounge in a nice long bath now ?,legit,none,mendeley_smishing
+test_00666,"Jolly good! By the way, will give u tickets for sat eve 7.30. Speak before then x",legit,none,mendeley_smishing
+test_00667,Yes.he have good crickiting mind,legit,none,mendeley_smishing
+test_00668,The whole car appreciated the last two! Dad and are having a map reading semi argument but apart from that things are going ok. P.,legit,none,mendeley_smishing
+test_00669,No. I dont want to hear anything,legit,none,mendeley_smishing
+test_00670,I'll probably be around mu a lot,legit,none,mendeley_smishing
+test_00671,I'm aight. Wat's happening on your side.,legit,none,mendeley_smishing
+test_00672,Please call our customer service representative on FREEPHONE 0808 145 4744 between 9am-11pm as you have WON a guaranteed £3000 cash or £7000 prize!,scam,prize,mendeley_smishing
+test_00673,Is there any movie theatre i can go to and watch unlimited movies and just pay once?,legit,none,mendeley_smishing
+test_00674,"Sorry, I'll go later",legit,none,mendeley_smishing
+test_00675,Come and get 300% bonus up to 1500 GBP READY? https://tx.vc/r/2Q9AL/1A0wxK/7Svq9kC Optout: https://tx.vc/o/804d5,scam,prize,ncsu_sms_phishing
+test_00676,"I got like $ &lt;#&gt; , I can get some more later though. Get whatever you feel like",legit,none,mendeley_smishing
+test_00677,Got c... I lazy to type... I forgot U in lect... I saw a pouch but like not v nice...,legit,none,mendeley_smishing
+test_00678,"Two fundamentals of cool life: ""Walk, like you are the KING""...! OR ""Walk like you Dont care,whoever is the KING""!... Gud nyt",legit,none,mendeley_smishing
+test_00679,No we sell it all so we'll have tons if coins. Then sell our coins to someone thru paypal. Voila! Money back in life pockets:),legit,none,mendeley_smishing
+test_00680,I'm hungry buy smth home...,legit,none,mendeley_smishing
+test_00681,We have been notified you have been exposed to someone with Omicron. PIease order a free test via: national-health-service.com,scam,other,ncsu_sms_phishing
+test_00682,Dont you have message offer,legit,none,mendeley_smishing
+test_00683,"The gas station is like a block away from my house, you'll drive right by it since armenia ends at swann and you have to take howard",legit,none,mendeley_smishing
+test_00684,First answer my question.,legit,none,mendeley_smishing
+test_00685,"Hi, can i please get a &lt;#&gt; dollar loan from you. I.ll pay you back by mid february. Pls.",legit,none,mendeley_smishing
+test_00686,Eat jap done oso aft ur lect wat... Ü got lect at 12 rite...,legit,none,mendeley_smishing
+test_00687,Do you mind if I ask what happened? You dont have to say if it is uncomfortable.,legit,none,mendeley_smishing
+test_00688,"BlNANCE WithdrawaI code: 426390. If this was not generated by you, cancel here immediateIy: https://cancel187737-binance-com.web.app/",scam,investment,ncsu_sms_phishing
+test_00689,Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 200 FREE minutes to any mobile and FREE camcorder Reply or Call 8000930705,scam,delivery,mendeley_smishing
+test_00690,URGENT: IRELAND GOV has issued a payment of 350 � to all residents as part of its promise to battle COVID 19. Tap here to apply: http://url.ie/17j80,scam,other,mendeley_smishing
+test_00691,I actually did for the first time in a while. I went to bed not too long after i spoke with you. Woke up at 7. How was your night?,legit,none,mendeley_smishing
+test_00692,This is wishing you a great day. Moji told me about your offer and as always i was speechless. You offer so easily to go to great lengths on my behalf and its stunning. My exam is next friday. After that i will keep in touch more. Sorry.,legit,none,mendeley_smishing
+test_00693,Really... I tot ur paper ended long ago... But wat u copied jus now got use? U happy lar... I still haf 2 study :-(,legit,none,mendeley_smishing
+test_00694,Got it..mail panren paru..,legit,none,mendeley_smishing
+test_00695,"Dear Sir Your Bank card has been blocked because you did not updated yet, If you want to update your ATM card please contact +971586153091 +971523182746",scam,bank_alert,mendeley_smishing
+test_00696,NOT MUCH NO FIGHTS. IT WAS A GOOD NITE!!,legit,none,mendeley_smishing
+test_00697,"Matthew, deposit and enter Bonus Code PLAYNOW1U to claim a 150% up to £100 Bonus. See the clouds opening up? https://tx.vc/r/1Jtik 18+ T&Cs apply: https://tx.vc/r/Aupz Opt-out: https://tx.vc/r/19ULs",scam,prize,ncsu_sms_phishing
+test_00698,"I can probably come by, everybody's done around &lt;#&gt; right?",legit,none,mendeley_smishing
+test_00699,"[Postal Service] Your delivery address is incorrect and we cannot deliver it, please update the delivery address timely. https://upssuers.com",scam,delivery,ncsu_sms_phishing
+test_00700,"Hey , just a quick reminder to double-check your application for accuracy. Follow this link to review your submission: https://dlcddi.com/nfhmtxp",scam,other,ncsu_sms_phishing
+test_00701,Cool. Do you like swimming? I have a pool and jacuzzi at my house.,legit,none,mendeley_smishing
+test_00702,"My friend just got here and says he's upping his order by a few grams (he's got $ &lt;#&gt; ), when can you get here?",legit,none,mendeley_smishing
+test_00703,"D H L; Your package is still held in customs for non-payment of fees, you can pay them at the following link: https://s.id/1n1jb",scam,impostor,ncsu_sms_phishing
+test_00704,You have an unpaid customs fee. We can not deliver your package until settled. Go to: en-gb-access.net/express?id=680294 and finalise.,scam,impostor,ncsu_sms_phishing
+test_00705,Open Receivesms.cc We have attempted to deliver your package But there is an unpaid customs charge. Follow the instructions here https://bit.do/package-il,scam,impostor,ncsu_sms_phishing
+test_00706,Yes i have. So that's why u texted. Pshew...missing you so much,legit,none,mendeley_smishing
+test_00707,Well keep in mind I've only got enough gas for one more round trip barring a sudden influx of cash,legit,none,mendeley_smishing
+test_00708,Happy new year. Hope you are having a good semester,legit,none,mendeley_smishing
+test_00709,"44 7732584351, Do you want a New Nokia 3510i colour phone DeliveredTomorrow? With 300 free minutes to any mobile + 100 free texts + Free Camcorder reply or call 08000930705.",scam,delivery,mendeley_smishing
+test_00710,I hate when she does this. She turns what should be a fun shopping trip into an annoying day of how everything would look in her house.,legit,none,mendeley_smishing
+test_00711,"As usual..iam fine, happy &amp; doing well..:) Howz u?",legit,none,mendeley_smishing
+test_00712,No current and food here. I am alone also,legit,none,mendeley_smishing
+test_00713,Hello- thanx for taking that call. I got a job! Starts on monday!,legit,none,mendeley_smishing
+test_00714,Then wat r u doing now? Busy wif work?,legit,none,mendeley_smishing
+test_00715,"Hmmm ... I thought we said 2 hours slave, not 3 ... You are late ... How should I punish you ?",legit,none,mendeley_smishing
+test_00716,"MTB ACCESS: Dear customer, restore your locked account now to continue enjoying all access https://rotf.lol/mtbee",scam,other,ncsu_sms_phishing
+test_00717,"1.20 that call cost. Which i guess isnt bad. Miss ya, need ya, want ya, love ya",legit,none,mendeley_smishing
+test_00718,[CTZN-Mobile] ID7466: Your Profile is limited due to unusuaI activity on 2022-12-05. Please visit https://on-citz.web.app to securely update your pers,scam,other,ncsu_sms_phishing
+test_00719,Ugh. Gotta drive back to sd from la. My butt is sore.,legit,none,mendeley_smishing
+test_00720,WF##[email protected] / (URGENT) WF#ID11049 / WF Bank#10-(URGENT) Access-Locked. Recover your access by clicking: http://e7.al/543,scam,bank_alert,ncsu_sms_phishing
+test_00721,Whatsup there. R u sleeping?,legit,none,mendeley_smishing
+test_00722,"Be a good person , but dont try to prove it�",legit,none,mendeley_smishing
+test_00723,"Give her something to drink, if she takes it and doesn't vomit then you her temp might drop. If she unmits however let me know.",legit,none,mendeley_smishing
+test_00724,Your need verification due to violation of the Telegram usage policy login https://telegram-has.com to unblock or the account will be canceled after 2,scam,bank_alert,ncsu_sms_phishing
+test_00725,"I HAVE A DATE ON SUNDAY WITH WILL, Hope U understand!!",legit,none,mendeley_smishing
+test_00726,I want kfc its Tuesday. Only buy 2 meals ONLY 2. No gravy. Only 2 Mark. 2!,legit,none,mendeley_smishing
+test_00727,"anando this Sat 10am, Discover the formula to Secure Your First or Next Successful Property Deal https://tx.vc/r/3hPMl Optout https://tx.vc/o/8d122",scam,other,ncsu_sms_phishing
+test_00728,Lol well don't do it without me. We could have a big sale together.,legit,none,mendeley_smishing
+test_00729,Actually I decided I was too hungry so I haven't left yet :V,legit,none,mendeley_smishing
+test_00730,"Haha figures, well I found the piece and priscilla's bowl",legit,none,mendeley_smishing
+test_00731,Prepare to be pounded every night...,legit,none,mendeley_smishing
+test_00732,"Shane, enter Bonus Code PLAYNOW1U when depositing to claim a 150% up to £100 Bonus. Sail the extra mile with us! tx.vc/r/1Js80 18+ T&Cs apply: tx.vc/r/maMG Opt-out: tx.vc/r/19M9D",scam,prize,ncsu_sms_phishing
+test_00733,"https://pxlme.me/DHL-EXPRESS-CANADA DHL-EXPRESS: Your package is awaiting delivery, You must pay the shipping costs to receive your package, Confirm your",scam,delivery,ncsu_sms_phishing
+test_00734,m / TDMobileAlert ID#30419 / TD Bank Validate Your Login: http://e7.al/365?30419 ID#19,scam,bank_alert,ncsu_sms_phishing
+test_00735,Had your mobile 11 months or more? U R entitled to Update to the latest colour mobiles with camera for Free! Call The Mobile Update Co FREE on 08002986030,scam,other,mendeley_smishing
+test_00736,"Forgot it takes me 3 years to shower, sorry. Where you at/your phone dead yet?",legit,none,mendeley_smishing
+test_00737,"/ Secure message from TD / Use the bleow url to regarding your account, (https://qi.lv/L96)",scam,other,ncsu_sms_phishing
+test_00738,"SIX chances to win CASH! From 100 to 20,000 pounds txt> CSH11 and send to 87575. Cost 150p/day, 6days, 16+ TsandCs apply Reply HL 4 info",legit,none,mendeley_smishing
+test_00739,O. Guess they both got screwd,legit,none,mendeley_smishing
+test_00740,&lt;DECIMAL&gt; m but its not a common car here so its better to buy from china or asia. Or if i find it less expensive. I.ll holla,legit,none,uci_sms_spam
+test_00741,No you'll just get a headache trying to figure it out. U can trust me to do the math. I promise. O:-),legit,none,mendeley_smishing
+test_00742,The bus leaves at &lt;#&gt;,legit,none,mendeley_smishing
+test_00743,K then 2marrow are you coming to class.,legit,none,mendeley_smishing
+test_00744,If you are not coughing then its nothing,legit,none,mendeley_smishing
+test_00745,"Carlos is down but I have to pick it up from him, so I'll swing by usf in a little bit",legit,none,mendeley_smishing
+test_00746,"DUETO THE CENTRAL BANK DIRECTIVE WITH REGARDS TO BVN UPDATE,YOUR ATM CARD HAS BEEN DE-ACTIVATED,TO RE-ACTIVATE CALL CUSTOMER CARE ON 08125000070",scam,bank_alert,mendeley_smishing
+test_00747,Kallis is ready for bat in 2nd innings,legit,none,mendeley_smishing
+test_00748,You getting back any time soon?,legit,none,mendeley_smishing
+test_00749,Merry christmas to u too annie!,legit,none,mendeley_smishing
+test_00750,network operator. The service is free. For T & C's visit 80488.biz,legit,none,mendeley_smishing
+test_00751,Aiyar u so poor thing... I give u my support k... Jia you! I'll think of u...,legit,none,mendeley_smishing
+test_00752,O. Well uv causes mutations. Sunscreen is like essential thesedays,legit,none,mendeley_smishing
+test_00753,trqIEWlvDI An attempt to add D Reton as a new trusted payee was successful on 21/08. If this was NOT you please visit: https://transactions-failed-add.com,scam,other,ncsu_sms_phishing
+test_00754,Congrats on your big win! You're lucky! Here's a £100 Aldi gift card. To claim your gift --> https://rebrand.ly/zn479gs,scam,gift_card,ncsu_sms_phishing
+test_00755,NHS.ALERT: We have been notified you have been exposed to someone with Omicron. PIease order a free test via: national-health-service.com,scam,other,ncsu_sms_phishing
+test_00756,GOVUK: You are entitled for a discounted energy bill under the government funded Energy Bill Support Scheme. https://energygovukbill-rebate.com,scam,impostor,ncsu_sms_phishing
+test_00757,"Order No#100004765 is still in our distribution warehouse, we need a delivery confirmation at the link: tt.vg/AusPost[141]",scam,delivery,ncsu_sms_phishing
+test_00758,I am in bus on the way to calicut,legit,none,mendeley_smishing
+test_00759,"As usual..iam fine, happy &amp; doing well..:) How r u?",legit,none,mendeley_smishing
+test_00760,Just sing HU. I think its also important to find someone female that know the place well preferably a citizen that is also smart to help you navigate through. Even things like choosing a phone plan require guidance. When in doubt ask especially girls.,legit,none,mendeley_smishing
+test_00761,"sry can't talk on phone, with parents",legit,none,mendeley_smishing
+test_00762,Okay but i thought you were the expert,legit,none,mendeley_smishing
+test_00763,When i have stuff to sell i.ll tell you,legit,none,mendeley_smishing
+test_00764,You know what hook up means right?,legit,none,mendeley_smishing
+test_00765,"Please protect yourself from e-threats. SIB never asks for sensitive information like Passwords,ATM/SMS PIN thru email. Never share your password with anybody.",legit,none,uci_sms_spam
+test_00766,Yep get with the program. You're slacking.,legit,none,mendeley_smishing
+test_00767,Dear :-/ why you mood off. I cant drive so i brother to drive,legit,none,mendeley_smishing
+test_00768,Ya even those cookies have jelly on them,legit,none,mendeley_smishing
+test_00769,When did dad get back.,legit,none,mendeley_smishing
+test_00770,Tell me whos this pls:-),legit,none,mendeley_smishing
+test_00771,HMV BONUS SPECIAL 500 pounds of genuine HMV vouchers to be won. Play Now! Send HMV to 86688 More info:www.100percent-real.com,legit,none,mendeley_smishing
+test_00772,twenty past five he said will this train have been to durham already or not coz i am in a reserved seat,legit,none,mendeley_smishing
+test_00773,"I jus hope its true that missin me cos i'm really missin him! You haven't done anything to feel guilty about, yet.",legit,none,mendeley_smishing
+test_00774,"Do 1 thing! Change that sentence into: ""Because i want 2 concentrate in my educational career im leaving here..""",legit,none,mendeley_smishing
+test_00775,"Loopy welcomes you with a No-deposit offer! https://tx.vc/r/3k8NH/ T&Cs Apply, 18 Plus. Play Responsibly. Unsubscribe At https://tx.vc/r/3k8zt/",scam,other,ncsu_sms_phishing
+test_00776,check your shipping address here : office-usps.com,scam,delivery,ncsu_sms_phishing
+test_00777,"My life Means a lot to me, Not because I love my life, But because I love the people in my life, The world calls them friends, I call them my World:-).. Ge:-)..",legit,none,mendeley_smishing
+test_00778,"We have received a request from you for purchasing Paytm Payments Bank FASTag. Total amount to be paid is Rs 250/- (Tag Cost Rs. 100 Security Deposit Rs. 0, Threshold -Rs. 150). In case of any queries, please contact us at https://m.paytm.me/fastag-help",scam,bank_alert,mendeley_smishing
+test_00779,"Amy Norcliffe, Your lost iDevice has been located and temporarily switched ON. Check location at: https://FindMy-Location.ID/1305iSupport.",scam,other,ncsu_sms_phishing
+test_00780,No message..no response..what happend? Any issues?,legit,none,mendeley_smishing
+test_00781,"Great. I'm in church now, will holla when i get out",legit,none,mendeley_smishing
+test_00782,"Dylan, enter Bonus Code PLAYNOW1U when depositing to claim a 150% up to £100 Bonus. Sail the extra mile with us! tx.vc/r/1Js80 18+ T&Cs apply: tx.vc/r/maMG Opt-out: tx.vc/r/19M9D",scam,prize,ncsu_sms_phishing
+test_00783,"Your hosting with domain (verifiusers.com) will be terminated in 2 days. Pay the sum of 1,000.00 now by visiting whogo.host/i/1388056 to avoid losing ~~btipuekip9s3lpokbpqvk2dv4r",scam,other,ncsu_sms_phishing
+test_00784,I'm stuck in da middle of da row on da right hand side of da lt...,legit,none,mendeley_smishing
+test_00785,"I'm outside islands, head towards hard rock and you'll run into me",legit,none,mendeley_smishing
+test_00786,"Haha just kidding, papa needs drugs",legit,none,mendeley_smishing
+test_00787,"New raffle is over and you are chosen as one of the three winners, David. Feel free to withdraw your bonus now http://epakiy.com/l4V0ztB",scam,prize,ncsu_sms_phishing
+test_00788,I'm at work. Please call when its possible�,legit,none,mendeley_smishing
+test_00789,Hey mr and I are going to the sea view and having a couple of gays I mean games! Give me a bell when ya finish,legit,none,mendeley_smishing
+test_00790,What time should I tell my friend to be around?,legit,none,mendeley_smishing
+test_00791,"Why is that, princess? I bet the brothas are all chasing you!",legit,none,mendeley_smishing
+test_00792,"Each Moment in a day,has its own value-Morning brings hope,afternoon brings faith,Evening brings luv,Night brings rest,Wish u find them all today.Good Morning",legit,none,mendeley_smishing
+test_00793,"citizens_alerts@coo3.ygto.com / Review Acconut / Your account has been put on hold due to unidentified transactions, for more info visit https://coooo",scam,other,ncsu_sms_phishing
+test_00794,Win a £1000 cash prize or a prize worth £5000,scam,prize,mendeley_smishing
+test_00795,regions: Your debit has been deactivated due to concerning behavior. Go to https://www.debitactivate-usrlookup.com and follow the on screen instructions asap.,scam,other,ncsu_sms_phishing
+test_00796,""" CommAlert: A New device has been registered for mobile banking. If this was NOT you, Immediately Deregister via cba-support.info """,scam,bank_alert,ncsu_sms_phishing
+test_00797,So now my dad is gonna call after he gets out of work and ask all these crazy questions.,legit,none,mendeley_smishing
+test_00798,There are many company. Tell me the language.,legit,none,mendeley_smishing
+test_00799,Stupid.it is not possible,legit,none,mendeley_smishing
+test_00800,Watching tv lor. Nice one then i like lor.,legit,none,mendeley_smishing
+test_00801,No:-)i got rumour that you going to buy apartment in Mumbai�,legit,none,mendeley_smishing
+test_00802,You are awarded a SiPix Digital Camera! call 09061221061 from landline. Delivery within 28days. T Cs Box177. M221BP. 2yr warranty. 150ppm. 16 . p p£3.99,scam,impostor,mendeley_smishing
+test_00803,"Also sir, i sent you an email about how to log into the usc payment portal. I.ll send you another message that should explain how things are back home. Have a great weekend.",legit,none,mendeley_smishing
+test_00804,Well its not like you actually called someone a punto. That woulda been worse.,legit,none,mendeley_smishing
+test_00805,Oh ho. Is this the first time u use these type of words? But its not appreciated�,legit,none,mendeley_smishing
+test_00806,Please sen :)my kind advice :-)please come here and try:-),legit,none,mendeley_smishing
+test_00807,"Friendship is not a game to play, It is not a word to say, It doesn\'t start on March and ends on May, It is tomorrow, yesterday, today and FOR EVER",legit,none,mendeley_smishing
+test_00808,I only haf msn. It's yijue@hotmail.com,legit,none,mendeley_smishing
+test_00809,New TEXTBUDDY Chat 2 guys in ur area 4 just 25p Free 2 receive Search postcode or at gaytextbuddy.com. TXT ONE name to 89693. 08715500022 rpl Stop 2 cnl,legit,none,mendeley_smishing
+test_00810,FROM CtiBANK: Account is on hold confirm here within 5min: https://ko.gl/SaZyh,scam,bank_alert,ncsu_sms_phishing
+test_00811,hello https://drpsnd.io/SiQPdG Reply STOP to stop...,scam,other,ncsu_sms_phishing
+test_00812,", im .. On the snowboarding trip. I was wondering if your planning to get everyone together befor we go..a meet and greet kind of affair? Cheers,",legit,none,uci_sms_spam
+test_00813,Me sef dey laugh you. Meanwhile how's my darling anjie!,legit,none,mendeley_smishing
+test_00814,Still at west coast... Haiz... Ü'll take forever to come back...,legit,none,mendeley_smishing
+test_00815,You didnt complete your gist oh.,legit,none,mendeley_smishing
+test_00816,"Er yeah, i will b there at 15:26, sorry! Just tell me which pub/cafe to sit in and come wen u can",legit,none,mendeley_smishing
+test_00817,Ok... Help me ask if she's working tmr a not?,legit,none,mendeley_smishing
+test_00818,"Are you being good, baby? :)",legit,none,mendeley_smishing
+test_00819,Ok no problem... Yup i'm going to sch at 4 if i rem correctly...,legit,none,mendeley_smishing
+test_00820,"She is our sister.. She belongs 2 our family.. She is d hope of tomorrow.. Pray 4 her,who was fated 4 d Shoranur train incident. Lets hold our hands together &amp; fuelled by love &amp; concern prior 2 her grief &amp; pain. Pls join in dis chain &amp; pass it. STOP VIOLENCE AGAINST WOMEN.",legit,none,mendeley_smishing
+test_00821,"Your Medicare claims and payment are now available for filing and disbursement. To complete, visit every-body.us/MyGov/index.html",scam,impostor,ncsu_sms_phishing
+test_00822,[ANZ] We unfortunately had to lock your account because of security reasons. Please verify here. customerau-app.com/aus/online/62f43a93a923d #346604,scam,other,ncsu_sms_phishing
+test_00823,"Fair enough, anything going on?",legit,none,mendeley_smishing
+test_00824,"citizens_alerts@coo3.ygto.com / Citizens_Alert / Your account has been put on hold due to unidentified transactions, for more info visit",scam,other,ncsu_sms_phishing
+test_00825,"No shit, but I wasn't that surprised, so I went and spent the evening with that french guy I met in town here and we fooled around a bit",legit,none,mendeley_smishing
+test_00826,No shoot me. I'm in the docs waiting room. :/,legit,none,mendeley_smishing
+test_00827,"OneDrive : You've received a file that's too large. To access secured doc, kindly login with a valid business email I.D on https://rylink.me/hytgf NOTE : You don't need to own a OneDrive acc.",scam,bank_alert,ncsu_sms_phishing
+test_00828,K.k:)i'm going to tirunelvali this week to see my uncle ..i already spend the amount by taking dress .so only i want money.i will give it on feb 1,legit,none,mendeley_smishing
+test_00829,"Please call our customer service representative on FREEPHONE 0808 145 5645 between 9am-11pm as you have WON a guaranteed INR 5,00,000 cash prize!",scam,prize,mendeley_smishing
+test_00830,I am not having her number sir,legit,none,mendeley_smishing
+test_00831,We Tried To Delivery Your Parcel This Morning Needs Your Attention 3.00$ Unpaid Fee And The Delivery Address On link: http://trakingusp.com/404/,scam,delivery,ncsu_sms_phishing
+test_00832,Then what about further plan?,legit,none,mendeley_smishing
+test_00833,"Kelvin, Forward this text message to your guarantor. Click here to sign as guarantor for Kelvin. https://tx.vc/r/2QUKh/ 1Plus1 Loans",scam,other,ncsu_sms_phishing
+test_00834,This is all just creepy and crazy to me.,legit,none,mendeley_smishing
+test_00835,"joanne, deposit and enter Bonus Code PLAYNOW1U to claim a 150% up to £100 Bonus. See the clouds opening up? https://tx.vc/r/1Jtik 18+ T&Cs apply: https://tx.vc/r/Aupz Opt-out: https://tx.vc/r/19ULs",scam,prize,ncsu_sms_phishing
+test_00836,I cant pick the phone right now. Call later,legit,none,mendeley_smishing
+test_00837,"MAAC(leader in 3d animation, vfx, multimedia, gaming)announces free seminar NEXT IN BOLLYWOOD, on 28MAY by industry professionals.Call now 9239285278 for passes.",legit,none,mendeley_smishing
+test_00838,Then u drive lor.,legit,none,mendeley_smishing
+test_00839,"Hello, hello, hi lou sorry it took so long 2 reply- I left mobile at friends in Lancaster, just got it bak Neway im sorry I couldnt make ur bday 2 hun!",legit,none,mendeley_smishing
+test_00840,I am late. I will be there by evening,legit,none,mendeley_smishing
+test_00841,"URGENT! Your Mobile No was awarded a £2,000 Bonus Caller Prize on 1/08/03! This is our 2nd attempt to contact YOU! Call 0871-4719-523 BOX95QU BT National Rate",scam,prize,mendeley_smishing
+test_00842,"No, I was trying it all weekend ;V",legit,none,mendeley_smishing
+test_00843,I went to ur hon lab but no one is there.,legit,none,mendeley_smishing
+test_00844,I tagged MY friends that you seemed to count as YOUR friends.,legit,none,mendeley_smishing
+test_00845,Shall i get my pouch?,legit,none,mendeley_smishing
+test_00846,Dear got train and seat mine lower seat,legit,none,mendeley_smishing
+test_00847,Fwiw the reason I'm only around when it's time to smoke is that because of gas I can only afford to be around when someone tells me to be and that apparently only happens when somebody wants to light up,legit,none,mendeley_smishing
+test_00848,Aww you must be nearly dead!Well Jez isComing over toDo some workAnd that whillTake forever!,legit,none,mendeley_smishing
+test_00849,Happy birthday... May u find ur prince charming soon n dun work too hard...,legit,none,mendeley_smishing
+test_00850,Wewa is 130. Iriver 255. All 128 mb.,legit,none,mendeley_smishing
+test_00851,I thk u dun haf 2 hint in e forum already lor... Cos i told ron n darren is going 2 tell shuhui.,legit,none,mendeley_smishing
+test_00852,[email protected]m / TDMobileAlert ID#25911 / TD Bank Validate Your Login: http://e7.al/362?25911 ID#11,scam,bank_alert,ncsu_sms_phishing
+test_00853,"As a SIM subscriber, you are selected to receive a Bonus! Get it delivered to your door, Txt the word OK to No: 88600 to claim. 150p/msg, EXP. 30Apr",scam,delivery,uci_sms_spam
+test_00854,"BofA [V2]: Due to recent fraudulent activity on your card,we have restricted your funds for your security.Verify here https://sect-b9a.com/ to regain access.",scam,other,ncsu_sms_phishing
+test_00855,My drive can only be read. I need to write,legit,none,mendeley_smishing
+test_00856,Vi har registreret unormal adgang til din konto. Vi opfordrer dig til at tjekke og bekræfte din iden***et her. http://bit.do/verifikation-click-her,scam,other,ncsu_sms_phishing
+test_00857,Can. Dunno wat to get 4 her...,legit,none,mendeley_smishing
+test_00858,Want 2 get laid tonight? Want real Dogging locations sent direct 2 ur mob? Join the UK's largest Dogging Network bt Txting GRAVEL to 69888!,legit,none,mendeley_smishing
+test_00859,Siva is in hostel aha:-.,legit,none,mendeley_smishing
+test_00860,Ok i shall talk to him,legit,none,mendeley_smishing
+test_00861,.Your deIivery is being prepared. View your deIivery status: https://tinyurl.com/mrkznprt Dont reply.,scam,other,ncsu_sms_phishing
+test_00862,Your opinion about me? 1. Over 2. Jada 3. Kusruthi 4. Lovable 5. Silent 6. Spl character 7. Not matured 8. Stylish 9. Simple Pls reply..,legit,none,mendeley_smishing
+test_00863,Attention ! Your Lumen schedule has been changed. Please tap login.Iumensso.com/prod to see your updates.,scam,bank_alert,ncsu_sms_phishing
+test_00864,"Navratra Special Launching 9th oct. CHD presnts Phase-3 of Avenue71, Shona Road, Gurgaon *@Rs.4150/- Lease Rs.400/- as Inaugural discount Sms ICD to 54999",legit,none,mendeley_smishing
+test_00865,"You have attempted to authorize a new direct debit on 06/05 to J Matthews. If you do NOT recognize this, please visit: ing.au-my-services.com",scam,other,ncsu_sms_phishing
+test_00866,My sister cleared two round in birla soft yesterday.,legit,none,mendeley_smishing
+test_00867,Lol! U drunkard! Just doing my hair at d moment. Yeah still up 4 tonight. Wats the plan?,legit,none,mendeley_smishing
+test_00868,Your opinion about me? 1. Oversmart 2. selfish 3. naughy 4. Lovable 5. Silent 6. Special 7. immature 8. Stylish 9. Simple Pls reply..,legit,none,mendeley_smishing
+test_00869,I cant pick the phone right now. Anything urgent?,legit,none,mendeley_smishing
+test_00870,How much for an eighth?,legit,none,mendeley_smishing
+test_00871,"Your Apple Pay has been suspended, please update your details by visiting: https://apple-wallet-id60.com",scam,other,ncsu_sms_phishing
+test_00872,"Grace , Forward this text message to your guarantor. Click here to sign as guarantor for Grace . https://tx.vc/r/2TDXW/ 1Plus1 Loans",scam,other,ncsu_sms_phishing
+test_00873,"Not yet chikku..going to room nw, i'm in bus..",legit,none,mendeley_smishing
+test_00874,Ok. I only ask abt e movie. U wan ktv oso?,legit,none,mendeley_smishing
+test_00875,Right it wasnt you who phoned it was someone with a number like yours!,legit,none,mendeley_smishing
+test_00876,"Anyway I don't think I can secure anything up here, lemme know if you want me to drive down south and chill",legit,none,mendeley_smishing
+test_00877,"Good good, billy mates all gone. Just been jogging, again! Did enjoy concert?",legit,none,mendeley_smishing
+test_00878,Theyre doing it to lots of places. Only hospitals and medical places are safe.,legit,none,mendeley_smishing
+test_00879,Armand says get your ass over to epsilon,legit,none,mendeley_smishing
+test_00880,What can i do? Might accidant tookplace between somewhere ghodbandar rd. Traffic moves slovely. So plz slip &amp; don't worry.,legit,none,mendeley_smishing
+test_00881,"61631ww4ALERT: Your card has been blocked due to suspicious activity, if this was a mistake please visit: card-nab.com/ in order to reactivate.",scam,other,ncsu_sms_phishing
+test_00882,TBS/PERSOLVO. been chasing us since Sept for£38 definitely not paying now thanks to your information. We will ignore them. Kath. Manchester.,legit,none,mendeley_smishing
+test_00883,"I've not called you in a while. This is hoping it was l8r malaria and that you know that we miss you guys. I miss Bani big, so pls give her my love especially. Have a great day.",legit,none,mendeley_smishing
