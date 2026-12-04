@@ -55,6 +55,20 @@
       "f1": 0.9558,
       "valid_json_rate": 0.9988,
       "epoch": 4
+    },
+    {
+      "n": 854,
+      "tp": 212,
+      "fp": 12,
+      "tn": 623,
+      "fn": 7,
+      "accuracy": 0.9778,
+      "scam_recall": 0.968,
+      "false_positive_rate": 0.0189,
+      "precision": 0.9464,
+      "f1": 0.9571,
+      "valid_json_rate": 0.9977,
+      "epoch": 5
     }
   ],
   "best_epoch": 2,
