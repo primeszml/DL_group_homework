@@ -201,8 +201,7 @@ def _get_ocr():
     if "easyocr" not in _CACHE:
         import easyocr
 
-        # Keep EasyOCR on CPU so it never touches CUDA outside @spaces.GPU and stays fast on single SMS images
-        _CACHE["easyocr"] = easyocr.Reader(["en"], gpu=False)
+        _CACHE["easyocr"] = easyocr.Reader(["en"], gpu=torch.cuda.is_available())
     return _CACHE["easyocr"]
 
 
@@ -267,7 +266,7 @@ def _infer_vlm_inner(image: Image.Image, mode: str) -> Tuple[str, str, bool, str
     return infer_single_image(model, processor, image)
 
 
-def _run_ocr_distilbert_cpu(image: Image.Image) -> Tuple[bool, float, float, str]:
+def _run_ocr_distilbert(image: Image.Image) -> Tuple[bool, float, float, str]:
     import numpy as np
     from src.baselines.run_ocr_distilbert import _clean_ocr_lines
     from src.baselines.train_distilbert import predict_logits
@@ -276,9 +275,9 @@ def _run_ocr_distilbert_cpu(image: Image.Image) -> Tuple[bool, float, float, str
     raw_lines = reader.readtext(np.array(image.convert("RGB")), detail=0, paragraph=False)
     ocr_text = _clean_ocr_lines([str(x) for x in raw_lines], strip_chrome=True)
     model, tokenizer, meta, _ = _get_distilbert()
-    device = torch.device("cpu")
-    model.to(device)
-    logits = predict_logits(model, tokenizer, [ocr_text], max_len=int(meta["max_len"]), device=device)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model.to(dev)
+    logits = predict_logits(model, tokenizer, [ocr_text], max_len=int(meta["max_len"]), device=dev)
     prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
     thr = float(meta["threshold"])
     return prob >= thr, prob, thr, ocr_text
@@ -292,9 +291,8 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
             from src.baselines.train_distilbert import predict_logits
 
             model, tokenizer, meta, _ = _get_distilbert()
-            device = torch.device("cpu")
-            model.to(device)
-            logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device=device)
+            model.to("cpu")
+            logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device="cpu")
             prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
             thr = float(meta["threshold"])
             return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})")
@@ -310,25 +308,12 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
 
 
 @gpu_decorator(duration=45)
-def _infer_vlm_gpu(image: Image.Image, mode: str) -> Tuple[str, str, bool, str]:
-    return _infer_vlm_inner(image, mode)
-
-
-@gpu_decorator(duration=60)
-def _infer_both_vlms_gpu(image: Image.Image) -> Tuple[Tuple[str, str, bool, str], Tuple[str, str, bool, str]]:
-    """Run Zero-shot and LoRA VLM in a single short ZeroGPU slice sharing one base model."""
-    zs = _infer_vlm_inner(image, "zeroshot")
-    lora = _infer_vlm_inner(image, "lora")
-    return zs, lora
-
-
 def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[str, str]:
     if image is None:
         return '<div style="font-size:18px;padding:16px;">请先上传一张短信或聊天截图。</div>', ""
     try:
-        # OCR + DistilBERT runs on CPU and consumes ZERO ZeroGPU quota!
         if model_choice == "OCR + DistilBERT (两阶段基线)":
-            is_scam, prob, thr, ocr_text = _run_ocr_distilbert_cpu(image)
+            is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image)
             card = _render_result_card(
                 is_scam,
                 model_choice,
@@ -338,7 +323,7 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
             return card, f"[OCR 提取文本]\n{ocr_text}"
 
         mode = "lora" if "LoRA" in model_choice else "zeroshot"
-        label, evidence, is_valid, raw_reply = _infer_vlm_gpu(image, mode)
+        label, evidence, is_valid, raw_reply = _infer_vlm_inner(image, mode)
         card = _render_result_card(
             label == "scam",
             model_choice,
@@ -351,14 +336,14 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
         return err, str(exc)
 
 
+@gpu_decorator(duration=75)
 def compare_three_models_hf(image: Image.Image | None) -> str:
     if image is None:
         return '<div style="font-size:18px;padding:16px;">请先上传或点击下方样例截图开始三模型对比。</div>'
 
     cards = []
-    # 1. Run OCR + DistilBERT on CPU outside ZeroGPU (0s GPU quota!)
     try:
-        is_scam, prob, thr, ocr_text = _run_ocr_distilbert_cpu(image)
+        is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image)
         cards.append(
             _render_result_card(
                 is_scam,
@@ -370,9 +355,8 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
     except Exception as exc:
         cards.append(f'<div style="color:#B91C1C;padding:12px;">① OCR+DistilBERT 提示：{html.escape(str(exc))}</div>')
 
-    # 2 & 3. Run both Zero-shot and LoRA VLM in ONE 60s ZeroGPU slice (shared base + disable_adapter)
     try:
-        (zs_lbl, zs_ev, zs_ok, _), (lora_lbl, lora_ev, lora_ok, _) = _infer_both_vlms_gpu(image)
+        zs_lbl, zs_ev, zs_ok, _ = _infer_vlm_inner(image, "zeroshot")
         cards.append(
             _render_result_card(
                 zs_lbl == "scam",
@@ -381,6 +365,11 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
                 evidence=zs_ev,
             )
         )
+    except Exception as exc:
+        cards.append(f'<div style="color:#B91C1C;padding:12px;">② Zero-shot VLM 提示：{html.escape(str(exc))}</div>')
+
+    try:
+        lora_lbl, lora_ev, lora_ok, _ = _infer_vlm_inner(image, "lora")
         cards.append(
             _render_result_card(
                 lora_lbl == "scam",
@@ -390,7 +379,7 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">②/③ VLM 对比提示：{html.escape(str(exc))}</div>')
+        cards.append(f'<div style="color:#B91C1C;padding:12px;">③ LoRA VLM 提示：{html.escape(str(exc))}</div>')
 
     return '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
 
