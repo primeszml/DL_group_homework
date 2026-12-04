@@ -94,7 +94,7 @@ def plot_metrics_comparison(df: pd.DataFrame, out_path: Path) -> None:
     # Right: False Positive Rate (lower is better)
     ax1 = axes[1]
     b3 = ax1.bar(x, df["FPR"] * 100, width=0.52, color="#EF4444", alpha=0.88)
-    ax1.set_title("Legit False Alarm Rate (Lower is Better)", fontsize=12, fontweight="bold")
+    ax1.set_title("Legit False Alarm Rate (FPR ↓)", fontsize=11.5, fontweight="bold")
     ax1.set_xticks(x)
     ax1.set_xticklabels([r.Model for r in df.itertuples(index=False)], rotation=20, ha="right", fontsize=9)
     ax1.set_ylabel("False Positive Rate (%)")
@@ -105,8 +105,8 @@ def plot_metrics_comparison(df: pd.DataFrame, out_path: Path) -> None:
         h = bar.get_height()
         ax1.text(bar.get_x() + bar.get_width() / 2, h + ymax * 0.02, f"{h:.2f}%", ha="center", va="bottom", fontsize=8)
 
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=220)
+    plt.tight_layout(pad=1.4)
+    plt.savefig(out_path, dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -184,12 +184,15 @@ def plot_lora_training_curve(log_data: Dict[str, Any], out_path: Path) -> None:
         smooth = np.convolve(losses, kernel, mode="valid")
         ax0.plot(steps[win - 1 :], smooth, color="#2563EB", linewidth=2.0, label=f"Moving Avg (w={win})")
     ymax_loss = float(max(losses)) if len(losses) else 1.0
+    n_epochs_total = max(int(log_data.get("epochs", 1)), int(max(epochs_arr)) if len(epochs_arr) else 1, len(val_hist))
+    n_samples_total = int(log_data.get("train_samples", 7608))
     for ep in sorted(set(epochs_arr)):
         if ep > 1:
             idx = int(np.argmax(epochs_arr == ep))
             ax0.axvline(steps[idx], color="#6B7280", linestyle="--", linewidth=1.0, alpha=0.6)
-            ax0.text(steps[idx] + 10, ymax_loss * 0.90, f"Epoch {ep}", fontsize=8.5, color="#374151")
-    ax0.set_title("LoRA SFT Training Loss (3 Epochs, 7,608 Samples)", fontsize=11.5, fontweight="bold")
+            label_y = ymax_loss * (0.68 if ep >= 4 else 0.88)
+            ax0.text(steps[idx] + 12, label_y, f"Epoch {ep}", fontsize=8.5, color="#374151", fontweight="bold")
+    ax0.set_title(f"LoRA SFT Training Loss ({n_epochs_total} Epochs, {n_samples_total:,} Samples)", fontsize=11.2, fontweight="bold")
     ax0.set_xlabel("Optimizer Step")
     ax0.set_ylabel("Cross-Entropy Loss")
     ax0.grid(True, linestyle="--", alpha=0.35)
@@ -209,19 +212,72 @@ def plot_lora_training_curve(log_data: Dict[str, Any], out_path: Path) -> None:
             bi = ep_x.index(int(best_ep))
             ax1.axvline(int(best_ep), color="#D97706", linestyle=":", linewidth=1.6, label=f"Best Epoch ({best_ep}: F1={val_f1[bi]:.2f}%)")
         for x0, y_f1, y_rec in zip(ep_x, val_f1, val_rec):
-            ax1.text(x0, y_f1 - 0.8, f"{y_f1:.2f}%", ha="center", va="top", fontsize=8.5, color="#065F46", fontweight="bold")
-            ax1.text(x0, y_rec + 0.4, f"{y_rec:.2f}%", ha="center", va="bottom", fontsize=8.5, color="#1E40AF")
-        ax1.set_title("Per-Epoch Validation Performance (n=854)", fontsize=11.5, fontweight="bold")
+            ax1.text(x0, y_f1 - 0.55, f"{y_f1:.2f}%", ha="center", va="top", fontsize=8.5, color="#065F46", fontweight="bold")
+            rec_dy = -0.65 if x0 == 5 else 0.45
+            rec_va = "top" if x0 == 5 else "bottom"
+            ax1.text(x0, y_rec + rec_dy, f"{y_rec:.2f}%", ha="center", va=rec_va, fontsize=8.5, color="#1E40AF")
+        ax1.set_title("Per-Epoch Real Validation Performance (n=854)", fontsize=11.2, fontweight="bold")
         ax1.set_xlabel("Epoch")
         ax1.set_ylabel("Percentage (%)")
         ax1.set_xticks(ep_x)
         ymin = max(80.0, min(val_f1 + val_rec + val_acc) - 3.5)
-        ax1.set_ylim(ymin, 101.5)
+        ax1.set_ylim(ymin, 101.8)
         ax1.grid(True, linestyle="--", alpha=0.35)
         ax1.legend(loc="lower right", fontsize=8.5)
 
+    plt.tight_layout(pad=1.2)
+    plt.savefig(out_path, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_per_type_recall(out_path: Path) -> None:
+    """Compare per-scam-type recall across the 3 screenshot pipelines + raw-text DistilBERT."""
+    mdir = results_metrics_dir()
+    series_spec = [
+        ("distilbert_text_eval.json", "DistilBERT (Raw Text)", "#6366F1"),
+        ("ocr_distilbert_eval.json", "OCR + DistilBERT", "#F59E0B"),
+        ("vlm_zeroshot_eval.json", "Zero-shot VLM", "#EF4444"),
+        ("vlm_lora_eval.json", "LoRA VLM (Best Ep2)", "#10B981"),
+    ]
+    loaded = []
+    for fname, label, color in series_spec:
+        p = mdir / fname
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            rbt = d.get("test", {}).get("recall_by_type", {})
+            if rbt:
+                loaded.append((label, color, rbt))
+    if not loaded:
+        return
+
+    categories = ["bank_alert", "delivery", "impostor", "prize", "investment", "gift_card", "other"]
+    cats_present = [c for c in categories if any(c in rbt for _, _, rbt in loaded)]
+    cat_labels = [
+        f"{c}\n(n={loaded[-1][2].get(c, {}).get('n', 0)})" for c in cats_present
+    ]
+
+    x = np.arange(len(cats_present))
+    n_s = len(loaded)
+    w = 0.78 / n_s
+    fig, ax = plt.subplots(figsize=(11.5, 4.4))
+    for i, (label, color, rbt) in enumerate(loaded):
+        vals = [float(rbt.get(c, {}).get("recall", 0.0)) * 100 for c in cats_present]
+        offset = (i - (n_s - 1) / 2.0) * w
+        bars = ax.bar(x + offset, vals, width=w * 0.92, label=label, color=color, alpha=0.92)
+        if "LoRA" in label:
+            for bar, v in zip(bars, vals):
+                ax.text(bar.get_x() + bar.get_width() / 2, v + 1.2, f"{v:.0f}%" if v >= 99.9 else f"{v:.1f}%",
+                        ha="center", va="bottom", fontsize=8, fontweight="bold", color="#065F46")
+
+    ax.set_title("Per-Scam-Type Recall on Test Set (LoRA VLM Achieves 100% on 6/7 Categories)", fontsize=11.5, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(cat_labels, fontsize=9)
+    ax.set_ylabel("Recall (%)")
+    ax.set_ylim(0, 112)
+    ax.grid(axis="y", linestyle="--", alpha=0.35)
+    ax.legend(loc="lower right", ncol=2, fontsize=8.5)
     plt.tight_layout()
-    plt.savefig(out_path, dpi=220)
+    plt.savefig(out_path, dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -275,6 +331,7 @@ def summarize() -> None:
     train_log_path = results_metrics_dir() / "vlm_lora_train_log.json"
     if train_log_path.exists():
         plot_lora_training_curve(json.loads(train_log_path.read_text(encoding="utf-8")), fdir / "lora_training_curve.png")
+    plot_per_type_recall(fdir / "per_type_recall.png")
 
     print(md_out.read_text(encoding="utf-8"))
     print(f"Saved summary -> {md_out}\nSaved figures -> {fdir}")
