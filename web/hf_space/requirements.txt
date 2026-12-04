@@ -1,11 +1,11 @@
-gradio>=5.0.0
+huggingface_hub>=0.27.0
 numpy>=1.26.0
 pandas>=2.2.0
 pyyaml>=6.0.1
 pillow>=10.3.0
 requests>=2.31.0
-torch>=2.4.0
-transformers>=4.49.0
+tqdm>=4.66.0
+transformers>=4.49.0,<5.0.0
 accelerate>=1.2.0
 peft>=0.14.0
 qwen-vl-utils>=0.0.10
