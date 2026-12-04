@@ -1,0 +1,76 @@
+{
+  "epochs": [
+    {
+      "n": 854,
+      "tp": 218,
+      "fp": 38,
+      "tn": 597,
+      "fn": 1,
+      "accuracy": 0.9543,
+      "scam_recall": 0.9954,
+      "false_positive_rate": 0.0598,
+      "precision": 0.8516,
+      "f1": 0.9179,
+      "valid_json_rate": 1.0,
+      "epoch": 1
+    },
+    {
+      "n": 854,
+      "tp": 216,
+      "fp": 15,
+      "tn": 620,
+      "fn": 3,
+      "accuracy": 0.9789,
+      "scam_recall": 0.9863,
+      "false_positive_rate": 0.0236,
+      "precision": 0.9351,
+      "f1": 0.96,
+      "valid_json_rate": 0.9988,
+      "epoch": 2
+    },
+    {
+      "n": 854,
+      "tp": 215,
+      "fp": 14,
+      "tn": 621,
+      "fn": 4,
+      "accuracy": 0.9789,
+      "scam_recall": 0.9817,
+      "false_positive_rate": 0.022,
+      "precision": 0.9389,
+      "f1": 0.9598,
+      "valid_json_rate": 0.9988,
+      "epoch": 3
+    },
+    {
+      "n": 854,
+      "tp": 216,
+      "fp": 17,
+      "tn": 618,
+      "fn": 3,
+      "accuracy": 0.9766,
+      "scam_recall": 0.9863,
+      "false_positive_rate": 0.0268,
+      "precision": 0.927,
+      "f1": 0.9558,
+      "valid_json_rate": 0.9988,
+      "epoch": 4
+    }
+  ],
+  "best_epoch": 2,
+  "best_val_f1": 0.96,
+  "best_val_metrics": {
+    "n": 854,
+    "tp": 216,
+    "fp": 15,
+    "tn": 620,
+    "fn": 3,
+    "accuracy": 0.9789,
+    "scam_recall": 0.9863,
+    "false_positive_rate": 0.0236,
+    "precision": 0.9351,
+    "f1": 0.96,
+    "valid_json_rate": 0.9988,
+    "epoch": 2
+  }
+}

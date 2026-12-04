@@ -2,8 +2,8 @@
   "base_model": "Qwen/Qwen2.5-VL-3B-Instruct",
   "load_in_4bit": false,
   "train_samples": 7608,
-  "epochs": 3,
-  "epochs_completed": 3,
+  "epochs": 4,
+  "epochs_completed": 4,
   "lora_r": 16,
   "lora_alpha": 32,
   "micro_batch_size": 2,
@@ -69,6 +69,20 @@
       "f1": 0.9598,
       "valid_json_rate": 0.9988,
       "epoch": 3
+    },
+    {
+      "n": 854,
+      "tp": 216,
+      "fp": 17,
+      "tn": 618,
+      "fn": 3,
+      "accuracy": 0.9766,
+      "scam_recall": 0.9863,
+      "false_positive_rate": 0.0268,
+      "precision": 0.927,
+      "f1": 0.9558,
+      "valid_json_rate": 0.9988,
+      "epoch": 4
     }
   ],
   "history": [
