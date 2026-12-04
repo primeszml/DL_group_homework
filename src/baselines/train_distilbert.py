@@ -47,8 +47,10 @@ def _batches(tokenizer, texts: List[str], batch_size: int, max_len: int, device:
             truncation=True,
             max_length=max_len,
             padding=True,
+            return_token_type_ids=False,
             return_tensors="pt",
         )
+        enc.pop("token_type_ids", None)
         yield i, {k: v.to(device) for k, v in enc.items()}
 
 
