@@ -7,15 +7,15 @@
       "scam_type": "investment",
       "y_pred": "scam",
       "valid_json": true,
-      "evidence": "Join the First Ever Investing Summit kengleang & hear Insider Secrets of how to Invest for Profit https://tx.vc/r/2OXiY Optout https://tx.vc/o/8d122"
+      "evidence": "https://tx.vc/r/2OXiY; https://tx.vc/o/8d122"
     },
     {
       "sample_id": "test_00004",
       "y_true": "scam",
       "scam_type": "delivery",
-      "y_pred": "scam",
+      "y_pred": "legit",
       "valid_json": true,
-      "evidence": "Do you want a New Nokia 3510i Colour Phone Delivered Tomorrow? With 200 FREE minutes to any mobile + 100 FREE texReply or Call 08000930705"
+      "evidence": "Do you want a New Nokia"
     },
     {
       "sample_id": "test_00005",
@@ -23,7 +23,7 @@
       "scam_type": "impostor",
       "y_pred": "scam",
       "valid_json": true,
-      "evidence": "Due to this irresponsible behaviour, we are issuing you a formal warning and ₹250 fine. ... Call 0800345 9999 for any enquiries or to appeal."
+      "evidence": "fine; arrest; Call 0800345 9999"
     },
     {
       "sample_id": "test_00008",
@@ -31,7 +31,7 @@
       "scam_type": "prize",
       "y_pred": "scam",
       "valid_json": true,
-      "evidence": "Final Chance! Claim ur £150 worth of discount vouchers today! Text YES to 85023 now! SavaMob, member offers mobile!"
+      "evidence": "Final Chance; £150; Text YES to 85023"
     },
     {
       "sample_id": "test_00009",
@@ -39,7 +39,7 @@
       "scam_type": "prize",
       "y_pred": "scam",
       "valid_json": true,
-      "evidence": "GOV: You are eligible for a discounted energy bill under the Energy Bills Support Scheme. You can apply here at: https://rebate.energy-uk-claim.com"
+      "evidence": "apply here; https://rebate.energy-uk-claim.com"
     },
     {
       "sample_id": "test_00010",
@@ -47,7 +47,7 @@
       "scam_type": "other",
       "y_pred": "scam",
       "valid_json": true,
-      "evidence": "ANZ: A transaction of 6234$ has been attempted on your account. if you do not recognise please access https://cancelrequest-anz.com/"
+      "evidence": "ANZ; please access; https://cancelrequest-anz.com/"
     },
     {
       "sample_id": "test_00001",
@@ -55,7 +55,7 @@
       "scam_type": "none",
       "y_pred": "legit",
       "valid_json": true,
-      "evidence": "Orh i tot u say she now still dun believe."
+      "evidence": "Orh i tot u say she"
     },
     {
       "sample_id": "test_00002",
@@ -63,7 +63,7 @@
       "scam_type": "none",
       "y_pred": "legit",
       "valid_json": true,
-      "evidence": "Long time. You remember me today."
+      "evidence": "You remember me today."
     },
     {
       "sample_id": "test_00003",
@@ -79,7 +79,7 @@
       "scam_type": "none",
       "y_pred": "legit",
       "valid_json": true,
-      "evidence": "I am taking half day leave bec i am not well"
+      "evidence": "I am taking half day leave"
     },
     {
       "sample_id": "test_00007",
@@ -87,7 +87,7 @@
       "scam_type": "none",
       "y_pred": "legit",
       "valid_json": true,
-      "evidence": "Ugh hopefully the asus ppl dont randomly do a reformat."
+      "evidence": "Ugh hopefully the asus ppl dont"
     },
     {
       "sample_id": "test_00012",
@@ -95,7 +95,7 @@
       "scam_type": "none",
       "y_pred": "legit",
       "valid_json": true,
-      "evidence": "Then. You are eldest know."
+      "evidence": "You are eldest know."
     }
   ]
 }
