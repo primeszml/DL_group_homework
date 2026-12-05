@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import torch
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
 from PIL import Image
 from torch.utils.data import Dataset
 from tqdm import tqdm
@@ -164,6 +164,8 @@ def train_vlm_lora(
     eval_val: bool = True,
     val_batch_size: int = 8,
     max_val_samples: int | None = None,
+    resume_every: int = 100,
+    auto_resume: bool = True,
 ) -> Path:
     cfg = load_config()
     seed = int(cfg["project"]["seed"])
@@ -239,6 +241,10 @@ def train_vlm_lora(
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
 
+    out_dir = checkpoint_dir("vlm_lora", storage_dir)
+    resume_dir = out_dir.parent / f"{out_dir.name}_resume_state"
+    resume_meta_path = resume_dir / "state.json"
+
     peft_cfg = LoraConfig(
         r=r,
         lora_alpha=alpha,
@@ -247,7 +253,21 @@ def train_vlm_lora(
         bias="none",
         task_type="CAUSAL_LM",
     )
-    model = get_peft_model(model, peft_cfg)
+
+    resumed_state: Dict[str, Any] | None = None
+    if auto_resume and resume_meta_path.exists() and (resume_dir / "adapter_config.json").exists():
+        resumed_state = json.loads(resume_meta_path.read_text(encoding="utf-8"))
+        print(
+            f"[Resume] Found checkpoint at epoch={resumed_state['epoch']} step_idx={resumed_state['step_idx']} "
+            f"(global_opt_step={resumed_state['global_opt_step']}). Loading LoRA adapter from {resume_dir} ..."
+        )
+        model = PeftModel.from_pretrained(model, str(resume_dir), is_trainable=True)
+    else:
+        model = get_peft_model(model, peft_cfg)
+    # Keep trainable LoRA weights in fp32 so GradScaler unscale_() is 100% safe on T4 fp16 (fresh & resumed).
+    for p in model.parameters():
+        if p.requires_grad and p.dtype != torch.float32:
+            p.data = p.data.float()
     model.print_trainable_parameters()
 
     optimizer = torch.optim.AdamW(
@@ -260,7 +280,10 @@ def train_vlm_lora(
     warmup_steps = int(total_opt_steps * warmup_ratio)
     scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_opt_steps)
 
-    out_dir = checkpoint_dir("vlm_lora", storage_dir)
+    use_fp16_scaler = torch.cuda.is_available() and compute_dtype == torch.float16 and not use_4bit
+    scaler = torch.amp.GradScaler("cuda", enabled=use_fp16_scaler)
+    print(f"[Precision] compute_dtype={compute_dtype} | fp16_grad_scaler={use_fp16_scaler}")
+
     loss_history: List[Dict[str, Any]] = []
     val_history: List[Dict[str, Any]] = []
     best_val_f1 = -1.0
@@ -268,12 +291,56 @@ def train_vlm_lora(
     best_val_metrics: Dict[str, Any] | None = None
     val_jsonl = processed_data_dir(storage_dir) / "vlm_val.jsonl"
     global_opt_step = 0
-    g = torch.Generator().manual_seed(seed)
+    start_epoch = 0
+    skip_step_idx = 0
+
+    if resumed_state is not None:
+        if (resume_dir / "optimizer.pt").exists():
+            optimizer.load_state_dict(torch.load(resume_dir / "optimizer.pt", map_location="cpu"))
+        if (resume_dir / "scheduler.pt").exists():
+            scheduler.load_state_dict(torch.load(resume_dir / "scheduler.pt", map_location="cpu"))
+        if use_fp16_scaler and (resume_dir / "scaler.pt").exists():
+            scaler.load_state_dict(torch.load(resume_dir / "scaler.pt", map_location="cpu"))
+        loss_history = list(resumed_state.get("loss_history", []))
+        val_history = list(resumed_state.get("val_history", []))
+        best_val_f1 = float(resumed_state.get("best_val_f1", -1.0))
+        best_epoch = resumed_state.get("best_epoch")
+        best_val_metrics = resumed_state.get("best_val_metrics")
+        global_opt_step = int(resumed_state.get("global_opt_step", 0))
+        start_epoch = int(resumed_state.get("epoch", 0))
+        skip_step_idx = int(resumed_state.get("step_idx", 0))
+
     t_start = time.time()
 
-    for epoch in range(epochs):
+    def _save_resume(ep_idx: int, st_idx: int) -> None:
+        resume_dir.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(resume_dir)
+        processor.save_pretrained(resume_dir)
+        torch.save(optimizer.state_dict(), resume_dir / "optimizer.pt")
+        torch.save(scheduler.state_dict(), resume_dir / "scheduler.pt")
+        if use_fp16_scaler:
+            torch.save(scaler.state_dict(), resume_dir / "scaler.pt")
+        save_json(
+            {
+                "epoch": ep_idx,
+                "step_idx": st_idx,
+                "global_opt_step": global_opt_step,
+                "best_val_f1": best_val_f1,
+                "best_epoch": best_epoch,
+                "best_val_metrics": best_val_metrics,
+                "val_history": val_history,
+                "loss_history": loss_history,
+            },
+            resume_meta_path,
+        )
+        print(f"[Resume Saved] epoch={ep_idx + 1} micro_step={st_idx} opt_step={global_opt_step} -> {resume_dir}", flush=True)
+
+    log_path = results_metrics_dir() / "vlm_lora_train_log.json"
+    for epoch in range(start_epoch, epochs):
         model.train()
-        indices = torch.randperm(len(dataset), generator=g).tolist()
+        # Deterministic per-epoch permutation so resuming mid-epoch sees the exact remaining samples!
+        g_ep = torch.Generator().manual_seed(seed + epoch * 1009)
+        indices = torch.randperm(len(dataset), generator=g_ep).tolist()
         chunks = [indices[i : i + batch_size] for i in range(0, len(indices), batch_size)]
         optimizer.zero_grad()
         accum_loss = 0.0
@@ -281,20 +348,31 @@ def train_vlm_lora(
 
         pbar = tqdm(enumerate(chunks, start=1), total=len(chunks), desc=f"LoRA Epoch {epoch + 1}/{epochs}")
         for step_idx, idx_chunk in pbar:
+            if epoch == start_epoch and step_idx <= skip_step_idx:
+                continue
             batch_recs = [dataset[j] for j in idx_chunk]
             batch = prepare_training_batch(processor, batch_recs, assistant_prefix_ids=assistant_prefix_ids)
             batch = {k: v.to(model.device) if hasattr(v, "to") else v for k, v in batch.items()}
 
             outputs = model(**batch)
             loss = outputs.loss / grad_accum
-            loss.backward()
+            if use_fp16_scaler:
+                scaler.scale(loss).backward()
+            else:
+                loss.backward()
 
             accum_loss += float(outputs.loss.detach().item())
             accum_count += 1
 
             if step_idx % grad_accum == 0 or step_idx == len(chunks):
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                optimizer.step()
+                if use_fp16_scaler:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    scaler.step(optimizer)
+                    scaler.update()
+                else:
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    optimizer.step()
                 scheduler.step()
                 optimizer.zero_grad()
                 global_opt_step += 1
@@ -313,6 +391,10 @@ def train_vlm_lora(
                 accum_loss = 0.0
                 accum_count = 0
 
+                if resume_every > 0 and global_opt_step % resume_every == 0 and step_idx < len(chunks):
+                    _save_resume(epoch, step_idx)
+
+        skip_step_idx = 0
         ep_dir = out_dir.parent / f"{out_dir.name}_epoch_{epoch + 1}"
         model.save_pretrained(ep_dir)
         processor.save_pretrained(ep_dir)
@@ -330,6 +412,10 @@ def train_vlm_lora(
         else:
             model.save_pretrained(out_dir)
             processor.save_pretrained(out_dir)
+
+        if resume_every > 0:
+            _save_resume(epoch + 1, 0)
+
         train_log = {
             "base_model": base_model,
             "load_in_4bit": use_4bit,
@@ -368,6 +454,8 @@ def main() -> None:
     parser.add_argument("--no-val-eval", action="store_true", help="Disable per-epoch validation evaluation")
     parser.add_argument("--val-batch-size", type=int, default=8, help="Batch size for per-epoch validation inference")
     parser.add_argument("--max-val-samples", type=int, default=None, help="Subsample validation set (e.g. for smoke test)")
+    parser.add_argument("--resume-every", type=int, default=100, help="Save resumable snapshot every N optimizer steps (0 to disable)")
+    parser.add_argument("--no-resume", action="store_true", help="Ignore any existing resume snapshot and start fresh")
     args = parser.parse_args()
     train_vlm_lora(
         storage_dir=args.storage_dir,
@@ -382,6 +470,8 @@ def main() -> None:
         eval_val=not args.no_val_eval,
         val_batch_size=args.val_batch_size,
         max_val_samples=args.max_val_samples,
+        resume_every=args.resume_every,
+        auto_resume=not args.no_resume,
     )
 
 
