@@ -17,7 +17,8 @@ SYSTEM_PROMPT = (
 USER_PROMPT = (
     "Read the SMS or chat message in this screenshot and determine whether it is a scam or legit.\n"
     'Respond ONLY with a single JSON object with exactly two keys:\n'
-    '{"label": "scam" or "legit", "evidence": "exact quote from the screenshot supporting your decision"}'
+    '{"label": "scam" or "legit", "evidence": "2 to 4 concise verbatim key phrases from the screenshot '
+    'supporting your decision, separated by \'; \' (do NOT copy the full message)"}'
 )
 
 _JSON_OBJ_RE = re.compile(r"\{.*\}", re.S)
