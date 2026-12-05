@@ -51,8 +51,12 @@ def load_vlm_model(
     max_pixels: int = 401408,
 ):
     model_cls = _load_vlm_class()
-    use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
-    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    has_hw_bf16 = (
+        torch.cuda.is_available()
+        and torch.cuda.get_device_capability()[0] >= 8
+        and torch.cuda.is_bf16_supported()
+    )
+    compute_dtype = torch.bfloat16 if has_hw_bf16 else torch.float16
     if torch.cuda.is_available():
         torch.backends.cuda.matmul.allow_tf32 = True
 

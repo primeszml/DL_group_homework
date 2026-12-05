@@ -142,7 +142,7 @@ def evaluate_val_split(
         processor.tokenizer.padding_side = "right"
         model.config.use_cache = prev_use_cache
         if use_grad_ckpt and hasattr(model, "gradient_checkpointing_enable"):
-            model.gradient_checkpointing_enable()
+            model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.train()
     metrics = compute_binary_metrics(y_true, y_pred)
     metrics["valid_json_rate"] = round(valid_count / max(1, len(val_ds)), 4)
@@ -201,8 +201,13 @@ def train_vlm_lora(
     )
 
     model_cls = _load_vlm_class()
-    use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
-    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    # Only use bf16 on Ampere+ GPUs (SM80+, e.g. L4/A100); Turing T4 (SM75) emulates bf16 slowly in software!
+    has_hw_bf16 = (
+        torch.cuda.is_available()
+        and torch.cuda.get_device_capability()[0] >= 8
+        and torch.cuda.is_bf16_supported()
+    )
+    compute_dtype = torch.bfloat16 if has_hw_bf16 else torch.float16
 
     processor = AutoProcessor.from_pretrained(base_model, min_pixels=64 * 28 * 28, max_pixels=min(max_pixels, 200 * 28 * 28))
     processor.tokenizer.padding_side = "right"
@@ -223,9 +228,15 @@ def train_vlm_lora(
     model.config.use_cache = False
 
     if use_4bit and torch.cuda.is_available():
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=use_grad_ckpt)
+        model = prepare_model_for_kbit_training(
+            model,
+            use_gradient_checkpointing=use_grad_ckpt,
+            gradient_checkpointing_kwargs={"use_reentrant": False},
+        )
+        if use_grad_ckpt and hasattr(model, "enable_input_require_grads"):
+            model.enable_input_require_grads()
     elif use_grad_ckpt:
-        model.gradient_checkpointing_enable()
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
 
     peft_cfg = LoraConfig(
