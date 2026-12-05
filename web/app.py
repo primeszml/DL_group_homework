@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import html
 import inspect
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -62,6 +63,104 @@ def _preset_screenshot_examples() -> List[List[str]]:
     return [[str(EXAMPLES_DIR / n)] for n in names if (EXAMPLES_DIR / n).exists()]
 
 
+_RISK_PATTERNS: List[Tuple[str, re.Pattern[str], int]] = [
+    (
+        "🔗 可疑链接",
+        re.compile(
+            r"(?:https?://\S+|www\.\S+|(?<!\w)(?!gov\.uk\b)(?:[a-z0-9-]+\.)+(?:com|net|org|biz|me|ly|vc|click|top|xyz|info|cn|cc)(?:/[^\s,;!?\"']*)?|(?<!\w)(?:[a-z0-9-]+\.)+(?:uk|co)/[^\s,;!?\"']+)",
+            re.I,
+        ),
+        1,
+    ),
+    (
+        "💰 异常金额",
+        re.compile(
+            r"(?:[$£€¥₹]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?[$£€¥₹]|\d[\d,]*(?:\.\d+)?\s?(?:元|万元|美元|英镑|欧元|USD|GBP|EUR))",
+            re.I,
+        ),
+        2,
+    ),
+    (
+        "⏱️ 紧迫/威胁",
+        re.compile(
+            r"(?:\b(?:urgent|immediately|final\s+chance|final\s+notice|last\s+\d+\s*h(?:ours?)?|24\s*hours?|suspended|locked|frozen|blocked|fined|formal\s+warning|taken\s+automatically|overdue|expire[sd]?|unusually\s+large)\b|紧急|立即|24小时|冻结|停用|罚款|逾期|自动扣款|注销|停机)",
+            re.I,
+        ),
+        3,
+    ),
+    (
+        "🎯 诱导操作",
+        re.compile(
+            r"(?:\b(?:please\s+access|click\s+(?:here|now|the\s+link)?|apply\s+here|claim\s+(?:ur|your|now)?|verify|confirm|redeem|unlock|reactivate|text\s+yes\s+to\s+\d+|call\s+\+?[\d\s-]{6,}|reply\s+(?:yes|now))\b|点击链接|验证码|转账|汇款|安全账户|屏幕共享|联系客服|退税|申领)",
+            re.I,
+        ),
+        4,
+    ),
+    (
+        "🏛️ 涉资/冒充",
+        re.compile(
+            r"(?:\b(?:GOV\.UK|GOV:|ANZ|HSBC|Chase|Volksbank|PostNord|Royal\s*Mail|USPS|DHL|FedEx|UPS|IRS|HMRC|payouts?|transaction|your\s+account|bank\s+account|discount\s+vouchers?|energy\s+bill|support\s+scheme|prize|winner|lottery|gift\s*card|investing\s+summit|insider\s+secrets)\b|冒充|银行账户|异常扣款|百万保障|快递滞留|包裹|补贴|中奖)",
+            re.I,
+        ),
+        5,
+    ),
+]
+
+
+def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]:
+    """Return `(deduped_chips, highlighted_html)` from a verbatim evidence string."""
+    if not text:
+        return [], ""
+
+    raw_spans: List[Tuple[int, int, int, str, str]] = []
+    for cat, pat, prio in _RISK_PATTERNS:
+        for m in pat.finditer(text):
+            s, e = m.span()
+            matched = text[s:e].rstrip(".,;:!?)\"'")
+            if not matched:
+                continue
+            e = s + len(matched)
+            raw_spans.append((s, e, prio, cat, matched))
+
+    # Keep non-overlapping spans, preferring higher-priority (lower prio) and longer matches
+    raw_spans.sort(key=lambda x: (x[2], -(x[1] - x[0]), x[0]))
+    accepted: List[Tuple[int, int, int, str, str]] = []
+    for cand in raw_spans:
+        cs, ce = cand[0], cand[1]
+        if any(not (ce <= as_ or cs >= ae) for as_, ae, _, _, _ in accepted):
+            continue
+        accepted.append(cand)
+
+    # Deduplicated chips ordered by priority then appearance
+    chips: List[Tuple[str, str]] = []
+    seen: set[str] = set()
+    for _, _, _, cat, matched in sorted(accepted, key=lambda x: (x[2], x[0])):
+        key = matched.lower()
+        if key not in seen:
+            seen.add(key)
+            chips.append((cat, matched))
+        if len(chips) >= 6:
+            break
+
+    # Build inline-highlighted HTML sorted by character offset
+    accepted.sort(key=lambda x: x[0])
+    parts: List[str] = []
+    cursor = 0
+    for s, e, _, _, _ in accepted:
+        if s > cursor:
+            parts.append(html.escape(text[cursor:s]))
+        parts.append(
+            '<mark style="background:#FEE2E2;color:#991B1B;font-weight:700;'
+            'padding:1px 5px;border-radius:4px;">'
+            f"{html.escape(text[s:e])}</mark>"
+        )
+        cursor = e
+    if cursor < len(text):
+        parts.append(html.escape(text[cursor:]))
+
+    return chips, "".join(parts)
+
+
 def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: str = "") -> str:
     if is_scam:
         bg, border, badge_bg, title = "#FEF2F2", "#DC2626", "#DC2626", "高风险 · 疑似诈骗信息 (SCAM)"
@@ -72,12 +171,37 @@ def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: s
 
     ev_block = ""
     if evidence.strip():
-        ev_block = (
-            f'<div style="margin-top:14px;padding:12px 14px;background:#FFFFFF;'
-            f'border-left:5px solid {border};border-radius:8px;font-size:17px;line-height:1.55;">'
-            f'<strong>图中/文中支持判断的关键文字：</strong><br/>'
-            f'<span>{html.escape(evidence)}</span></div>'
-        )
+        if is_scam:
+            chips, highlighted = _extract_and_highlight_risks(evidence.strip())
+            chips_html = ""
+            if chips:
+                chip_items = "".join(
+                    '<span style="display:inline-block;margin:4px 6px 2px 0;padding:4px 10px;'
+                    'background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:999px;'
+                    'font-size:15px;font-weight:700;">'
+                    f"{html.escape(cat)}：{html.escape(kw)}</span>"
+                    for cat, kw in chips
+                )
+                chips_html = (
+                    f'<div style="margin-top:12px;">'
+                    f'<div style="font-size:15px;font-weight:700;color:#991B1B;margin-bottom:4px;">'
+                    f'🚨 诊断定位到的高危关键词 / 短语：</div>'
+                    f'<div>{chip_items}</div></div>'
+                )
+            ev_block = (
+                f"{chips_html}"
+                f'<div style="margin-top:10px;padding:12px 14px;background:#FFFFFF;'
+                f'border-left:5px solid {border};border-radius:8px;font-size:16px;line-height:1.6;">'
+                f'<strong>📄 图中/文中原文证据（风险词已标红）：</strong><br/>'
+                f"<span>{highlighted}</span></div>"
+            )
+        else:
+            ev_block = (
+                f'<div style="margin-top:12px;padding:12px 14px;background:#FFFFFF;'
+                f'border-left:5px solid {border};border-radius:8px;font-size:16px;line-height:1.6;">'
+                f'<strong>📄 图中/文中识别原文（未命中高危钓鱼特征）：</strong><br/>'
+                f"<span>{html.escape(evidence.strip())}</span></div>"
+            )
 
     return (
         f'<div style="padding:20px;border-radius:14px;background:{bg};border:2px solid {border};'
@@ -85,10 +209,10 @@ def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: s
         f'<div style="display:inline-block;padding:6px 14px;border-radius:999px;background:{badge_bg};'
         f'color:#FFFFFF;font-weight:700;font-size:19px;">{title}</div>'
         f'<div style="margin-top:12px;font-size:18px;font-weight:600;">{advice}</div>'
-        f'{ev_block}'
+        f"{ev_block}"
         f'<div style="margin-top:12px;font-size:14px;color:#4B5563;">'
-        f'检测模型：{html.escape(model_name)} ｜ {html.escape(detail)}</div>'
-        f'</div>'
+        f"检测模型：{html.escape(model_name)} ｜ {html.escape(detail)}</div>"
+        f"</div>"
     )
 
 
@@ -172,7 +296,7 @@ def check_text(sms_text: str, model_choice: str, storage_dir: str | None) -> str
             logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device=device)
             prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
             thr = float(meta["threshold"])
-            return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})")
+            return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
 
         from src.baselines.train_ngram import predict_probs
 
@@ -181,7 +305,7 @@ def check_text(sms_text: str, model_choice: str, storage_dir: str | None) -> str
             predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0]
         )
         thr = float(meta["threshold"])
-        return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})")
+        return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
     except Exception as exc:
         return f'<div style="color:#B91C1C;font-size:16px;padding:14px;">模型加载或推理失败：{html.escape(str(exc))}</div>'
 

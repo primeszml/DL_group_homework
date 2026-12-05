@@ -295,14 +295,14 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
             logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device="cpu")
             prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
             thr = float(meta["threshold"])
-            return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})")
+            return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
 
         from src.baselines.train_ngram import predict_probs
 
         model, meta = _get_ngram()
         prob = float(predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0])
         thr = float(meta["threshold"])
-        return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})")
+        return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
     except Exception as exc:
         return f'<div style="color:#B91C1C;font-size:16px;padding:14px;">模型加载或推理失败：{html.escape(str(exc))}</div>'
 
