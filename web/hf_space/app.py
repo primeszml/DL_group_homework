@@ -373,8 +373,8 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
         cards.append(
             _render_result_card(
                 lora_lbl == "scam",
-                "③ LoRA VLM (Qwen2.5-VL-3B 微调最优 Epoch 2)",
-                f"JSON 合规={'是' if lora_ok else '兜底'} ｜ Test F1=95.28%",
+                "③ LoRA VLM (Qwen2.5-VL-3B 精简短语最优 Epoch 2)",
+                f"JSON 合规={'是' if lora_ok else '兜底'} ｜ Test F1=94.09% · FPR=1.89%",
                 evidence=lora_ev,
             )
         )

@@ -6,11 +6,11 @@
 | DistilBERT | Raw Text | 884 | 0.9315 | 0.0126 | 0.9665 | 0.9487 | 0.9717 | No |
 | OCR + DistilBERT | Screenshot | 884 | 0.8589 | 0.0016 | 0.9953 | 0.9221 | 0.9593 | No |
 | Zero-shot VLM | Screenshot | 884 | 0.7581 | 0.2563 | 0.5356 | 0.6277 | 0.7477 | Yes |
-| LoRA VLM | Screenshot | 884 | 0.9758 | 0.0283 | 0.9308 | 0.9528 | 0.9729 | Yes |
+| LoRA VLM | Screenshot | 884 | 0.9315 | 0.0189 | 0.9506 | 0.9409 | 0.9672 | Yes |
 
 ## 原始文本 vs 截图 OCR 误差拆分
-- 原始文本 DistilBERT 总错误数：**25**
-- 截图 OCR + DistilBERT 总错误数：**36**
-  - 其中分类模型本身错误：**17**（占比 47.2%）
-  - 其中 OCR 引入的错误：**19**（占比 52.8%）
-- 端到端 VLM 在 OCR 错误样本上的挽回情况：`{'lora': {'ocr_induced_evaluated': 19, 'rescued_by_vlm': 18, 'rescue_rate': 0.9474}}`
+- 原始文本 DistilBERT 总错误数：**29**
+- 截图 OCR + DistilBERT 总错误数：**42**
+  - 其中分类模型本身错误：**20**（占比 47.6%）
+  - 其中 OCR 引入的错误：**22**（占比 52.4%）
+- 端到端 VLM 在 OCR 错误样本上的挽回情况：`{'zeroshot': {'ocr_induced_evaluated': 22, 'rescued_by_vlm': 17, 'rescue_rate': 0.7727}, 'lora': {'ocr_induced_evaluated': 22, 'rescued_by_vlm': 21, 'rescue_rate': 0.9545}}`

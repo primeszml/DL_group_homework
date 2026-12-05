@@ -161,6 +161,14 @@ def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]
     return chips, "".join(parts)
 
 
+def _classify_phrase(phrase: str) -> str:
+    """Assign a concise risk category badge to a VLM-extracted diagnostic phrase."""
+    for cat, pat, _ in _RISK_PATTERNS:
+        if pat.search(phrase):
+            return cat
+    return "⚠️ 关键线索"
+
+
 def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: str = "") -> str:
     if is_scam:
         bg, border, badge_bg, title = "#FEF2F2", "#DC2626", "#DC2626", "高风险 · 疑似诈骗信息 (SCAM)"
@@ -170,9 +178,24 @@ def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: s
         advice = "提示：暂未发现明显诈骗特征，如涉及转账汇款仍请通过电话与本人确认。"
 
     ev_block = ""
-    if evidence.strip():
+    clean_ev = evidence.strip()
+    if clean_ev:
         if is_scam:
-            chips, highlighted = _extract_and_highlight_risks(evidence.strip())
+            # If the VLM natively emitted concise `; `-separated diagnostic phrases, display them directly as chips!
+            raw_parts = [p.strip() for p in clean_ev.split(";") if p.strip()]
+            is_native_concise = (len(raw_parts) >= 2 and all(len(p) <= 68 for p in raw_parts)) or (
+                "VLM" in model_name and len(clean_ev) <= 85 and ";" in clean_ev
+            )
+            if is_native_concise:
+                chips = [(_classify_phrase(p), p) for p in raw_parts[:6]]
+                _, highlighted = _extract_and_highlight_risks(clean_ev)
+                chips_title = "🚨 VLM 模型原生抽取的高危诊断短语："
+                box_title = "📄 模型输出的精简原文依据："
+            else:
+                chips, highlighted = _extract_and_highlight_risks(clean_ev)
+                chips_title = "🚨 诊断定位到的高危关键词 / 短语："
+                box_title = "📄 图中/文中原文证据（风险词已标红）："
+
             chips_html = ""
             if chips:
                 chip_items = "".join(
@@ -185,22 +208,22 @@ def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: s
                 chips_html = (
                     f'<div style="margin-top:12px;">'
                     f'<div style="font-size:15px;font-weight:700;color:#991B1B;margin-bottom:4px;">'
-                    f'🚨 诊断定位到的高危关键词 / 短语：</div>'
-                    f'<div>{chip_items}</div></div>'
+                    f"{chips_title}</div>"
+                    f"<div>{chip_items}</div></div>"
                 )
             ev_block = (
                 f"{chips_html}"
                 f'<div style="margin-top:10px;padding:12px 14px;background:#FFFFFF;'
                 f'border-left:5px solid {border};border-radius:8px;font-size:16px;line-height:1.6;">'
-                f'<strong>📄 图中/文中原文证据（风险词已标红）：</strong><br/>'
+                f"<strong>{box_title}</strong><br/>"
                 f"<span>{highlighted}</span></div>"
             )
         else:
             ev_block = (
                 f'<div style="margin-top:12px;padding:12px 14px;background:#FFFFFF;'
                 f'border-left:5px solid {border};border-radius:8px;font-size:16px;line-height:1.6;">'
-                f'<strong>📄 图中/文中识别原文（未命中高危钓鱼特征）：</strong><br/>'
-                f"<span>{html.escape(evidence.strip())}</span></div>"
+                f'<strong>📄 图中/文中识别片段（未命中高危钓鱼特征）：</strong><br/>'
+                f"<span>{html.escape(clean_ev)}</span></div>"
             )
 
     return (
@@ -394,8 +417,8 @@ def compare_three_models(image: Image.Image | None, storage_dir: str | None) -> 
         cards.append(
             _render_result_card(
                 lbl == "scam",
-                "③ LoRA VLM (Qwen2.5-VL-3B 微调最优 Epoch 2)",
-                f"JSON 合规={'是' if ok else '兜底'} ｜ Test F1=95.28%",
+                "③ LoRA VLM (Qwen2.5-VL-3B 精简短语最优 Epoch 2)",
+                f"JSON 合规={'是' if ok else '兜底'} ｜ Test F1=94.09% · FPR=1.89%",
                 evidence=ev,
             )
         )

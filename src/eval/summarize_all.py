@@ -190,7 +190,7 @@ def plot_lora_training_curve(log_data: Dict[str, Any], out_path: Path) -> None:
         if ep > 1:
             idx = int(np.argmax(epochs_arr == ep))
             ax0.axvline(steps[idx], color="#6B7280", linestyle="--", linewidth=1.0, alpha=0.6)
-            label_y = ymax_loss * (0.68 if ep >= 4 else 0.88)
+            label_y = ymax_loss * (0.60 if ep >= 3 else 0.86)
             ax0.text(steps[idx] + 12, label_y, f"Epoch {ep}", fontsize=8.5, color="#374151", fontweight="bold")
     ax0.set_title(f"LoRA SFT Training Loss ({n_epochs_total} Epochs, {n_samples_total:,} Samples)", fontsize=11.2, fontweight="bold")
     ax0.set_xlabel("Optimizer Step")
@@ -212,9 +212,9 @@ def plot_lora_training_curve(log_data: Dict[str, Any], out_path: Path) -> None:
             bi = ep_x.index(int(best_ep))
             ax1.axvline(int(best_ep), color="#D97706", linestyle=":", linewidth=1.6, label=f"Best Epoch ({best_ep}: F1={val_f1[bi]:.2f}%)")
         for x0, y_f1, y_rec in zip(ep_x, val_f1, val_rec):
-            ax1.text(x0, y_f1 - 0.55, f"{y_f1:.2f}%", ha="center", va="top", fontsize=8.5, color="#065F46", fontweight="bold")
-            rec_dy = -0.65 if x0 == 5 else 0.45
-            rec_va = "top" if x0 == 5 else "bottom"
+            ax1.text(x0, y_f1 - 0.35, f"{y_f1:.2f}%", ha="center", va="top", fontsize=8.5, color="#065F46", fontweight="bold")
+            rec_dy = -0.38 if x0 in (3, 5) else 0.32
+            rec_va = "top" if x0 in (3, 5) else "bottom"
             ax1.text(x0, y_rec + rec_dy, f"{y_rec:.2f}%", ha="center", va=rec_va, fontsize=8.5, color="#1E40AF")
         ax1.set_title("Per-Epoch Real Validation Performance (n=854)", fontsize=11.2, fontweight="bold")
         ax1.set_xlabel("Epoch")
@@ -269,7 +269,12 @@ def plot_per_type_recall(out_path: Path) -> None:
                 ax.text(bar.get_x() + bar.get_width() / 2, v + 1.2, f"{v:.0f}%" if v >= 99.9 else f"{v:.1f}%",
                         ha="center", va="bottom", fontsize=8, fontweight="bold", color="#065F46")
 
-    ax.set_title("Per-Scam-Type Recall on Test Set (LoRA VLM Achieves 100% on 6/7 Categories)", fontsize=11.5, fontweight="bold")
+    n_100 = sum(1 for c in cats_present if float(loaded[-1][2].get(c, {}).get("recall", 0.0)) >= 0.999)
+    ax.set_title(
+        f"Per-Scam-Type Recall on Test Set (LoRA VLM: {n_100}/{len(cats_present)} Categories at 100%)",
+        fontsize=11.5,
+        fontweight="bold",
+    )
     ax.set_xticks(x)
     ax.set_xticklabels(cat_labels, fontsize=9)
     ax.set_ylabel("Recall (%)")

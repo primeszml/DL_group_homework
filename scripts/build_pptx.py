@@ -466,10 +466,10 @@ def build_slides() -> List[SlideBuilder]:
 
     # 4 KPI Cards on the right column
     kpis = [
-        ("95.28%", "LoRA VLM Test F1", "反超纯文本双基线，全场第一", EMERALD),
-        ("97.58%", "诈骗短信召回率", "248 条诈骗仅漏报 6 条", "38BDF8"),
-        ("94.74%", "OCR 漏报挽回率", "18 / 19 条畸变错例被端到端挽回", "A78BFA"),
-        ("6 / 7 类", "100% 零漏报覆盖", "银行/快递/亲友/中奖/投资/礼品卡", "FBBF24"),
+        ("94.09%", "v2 精简短语 LoRA F1", "FPR 低至 1.89% · v1 全文版 95.28%", EMERALD),
+        ("100.0%", "JSON 格式合规率", "884/884 零错 · 原生输出精简短语", "38BDF8"),
+        ("95.45%", "OCR 漏报挽回率", "21 / 22 条畸变错例被端到端挽回", "A78BFA"),
+        ("3× 提速", "精简短语推理加速", "854 张验证集从 18m15s 降至 6m16s", "FBBF24"),
     ]
     for idx, (num, label, desc, col) in enumerate(kpis):
         ky = 0.85 + idx * 1.48
@@ -540,7 +540,7 @@ def build_slides() -> List[SlideBuilder]:
             ["手机自带短信过滤\n(iOS / Android)", "智能手机用户", "端侧关键词规则 + 轻量统计分类器", "系统级集成、毫秒级延迟、隐私不出设备", "仅处理纯短信文本，无法识别微信等截图；误拦时无风险依据解释"],
             ["Truecaller 等\n海外工具", "海外手机用户", "全球众包标记 + 号码声誉数据库", "对已知骚扰号段与高频推销电话覆盖极广", "高度依赖号码库，面对一次性 VoIP 虚拟号或新短链极易漏报"],
             ["原开源 Check With Us\n(builtbyd3v)", "老年人与家属", "端侧 char n-gram + LR / DistilBERT + 家属审核看板", "切中老人-家属协同痛点；区分真实/合成集并重视 FPR 校准", "仅支持纯文本输入，无短信截图数据集，不具备 VLM 读图与原文高亮能力"],
-            ["本项目升级系统\n(Check With Us VLM)", "老年人与家属", "复现双文本基线 + 9,346 截图基准 + Qwen2.5-VL LoRA + 网页端", "截图端到端 F1 95.28% 反超纯文本；挽回 94.7% OCR 漏报；逐字高亮证据", "需 GPU/云端推理（已通过 Colab 一键部署与 HF Spaces 方案 B 解决）"],
+            ["本项目升级系统\n(Check With Us VLM)", "老年人与家属", "复现双文本基线 + 9,346 截图基准 + Qwen2.5-VL LoRA + 网页端", "v2 精简短语 F1 94.09% / FPR 1.89%（v1 95.28%）；挽回 95.5% OCR 漏报", "需 GPU 推理（已通过 HF ZeroGPU 免费永久上线 + Colab 一键备份解决）"],
         ],
         font_size=10.3, header_size=11.0,
         aligns=["l", "ctr", "l", "l", "l"],
@@ -630,7 +630,7 @@ def build_slides() -> List[SlideBuilder]:
         3.52, 3.05, 5.25, 1.58, "路线 B：两阶段截图流水线（OCR 误差归因对照）",
         _bullets([
             ("EasyOCR (GPU) → 状态栏清洗 → DistilBERT：", "与纯文本完全共享同一权重与阈值"),
-            ("关键诊断：", "Test F1 跌至 92.21%，52.78% 错误源自纯 OCR 字符畸变"),
+            ("关键诊断：", "Test F1 跌至 92.21%，52.38% 错误源自纯 OCR 字符畸变"),
         ], size_pt=10.8, accent_color=AMBER, space_after=4.0),
         accent=AMBER, bg=AMBER_BG, border=AMBER_BORDER, title_size=12.0
     )
@@ -638,7 +638,7 @@ def build_slides() -> List[SlideBuilder]:
         3.52, 4.85, 5.25, 1.75, "路线 C：端到端视觉语言模型（核心创新路线）",
         _bullets([
             ("Zero-shot Qwen2.5-VL-3B：", "100% 合规 JSON，但 FPR 高达 25.63%（F1 62.77%）"),
-            ("LoRA SFT (r=16, 0.98% 参数)：", "全量 7,608 × 5 轮早停择优 Epoch 2 → Test F1 95.28% 夺冠！"),
+            ("LoRA SFT (r=16, 0.98% 参数)：", "v2 精简短语 3 轮（F1 94.09%, FPR 1.89%, 3×提速）vs v1 全文 5 轮（95.28%）"),
         ], size_pt=10.8, accent_color=EMERALD, space_after=4.0),
         accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=12.0
     )
@@ -720,22 +720,22 @@ def build_slides() -> List[SlideBuilder]:
 
     # Left bottom: JSON prompt & verbatim evidence construction
     prompt_box = (
-        _para([("强制结构化 JSON 输出契约（src/vlm/prompts.py）：", 11.0, True, INK, FONT_MAIN)], space_after_pt=4)
-        + _para([('{"label": "scam" | "legit", "evidence": "exact quote from screenshot"}', 9.8, True, BLUE, FONT_MONO)], space_after_pt=6)
+        _para([("强制结构化精简 JSON 契约（src/vlm/prompts.py）：", 11.0, True, INK, FONT_MAIN)], space_after_pt=4)
+        + _para([('{"label": "scam"|"legit", "evidence": "2-4 concise verbatim phrases; ..."}', 9.3, True, BLUE, FONT_MONO)], space_after_pt=6)
         + _bullets([
-            ("防幻觉原文证据构造（build_vlm_dataset.py）：", "按欺诈线索（钓鱼 URL、紧迫威胁词、金额、银行/快递关键词）加权抽取原短信精确连续子串（≤160 字符），杜绝模型胡编解释。"),
-            ("容错解析统计：", "兼容剥离 Markdown 代码块并统计全测试集 JSON 格式合规率（ValidJSON）。"),
-        ], size_pt=10.8, accent_color=NAVY, space_after=4.5)
+            ("五级优先级精简短语构造（build_vlm_dataset.py）：", "按 URL → 金额 → 紧迫威胁 → 诱导操作 → 冒充实体抽取 2~4 条原文连续子串（均值 ~30 字符，100% 零幻觉），彻底杜绝短句整段照抄。"),
+            ("容错解析统计：", "兼容剥离 Markdown 代码块并统计全测试集 JSON 合规率（v2 达 100.0%）。"),
+        ], size_pt=10.7, accent_color=NAVY, space_after=4.5)
     )
-    s7.add_card(0.55, 3.88, 5.85, 2.98, "2. 结构化 JSON 提示词与防幻觉原文证据构造", prompt_box, accent=NAVY, bg=SKY_BG, border=SKY_BORDER, title_size=12.8)
+    s7.add_card(0.55, 3.88, 5.85, 2.98, "2. 精简短语 JSON 提示词与零幻觉证据重构", prompt_box, accent=NAVY, bg=SKY_BG, border=SKY_BORDER, title_size=12.8)
 
     # Right: LoRA / QLoRA single-pass masking
     lora_bullets = _bullets([
         ("参数高效 LoRA 注入：", "同时注入全部 7 类注意力与 MLP 线性层（q/k/v/o/gate/up/down_proj），秩 r = 16, alpha = 32, dropout = 0.05，仅训练 37.15M 参数（占总参数 0.9798%）。"),
         ("精确单通监督掩码（Single-Pass -100 Masking）：", "定位聊天模板中的 <|im_start|>assistant\\n 边界，将系统提示词、视觉 token 与用户问题全部掩码为 -100，交叉熵损失 100% 聚焦在目标 JSON 回答上。"),
-        ("全量 5-Epoch 训练与断点续训：", "在 Colab L4 (24GB, 原生 bf16) 完成全量 7,608 张截图 3 轮微调（等效 batch=16, lr=2e-4 余弦衰减），并在 T4 (4-bit QLoRA, 每 500 步自动云盘存档) 延续至 Epoch 4 与 Epoch 5。"),
-        ("严格验证集早停防泄漏：", "每轮结束均在全部 854 张 100% 真实 val 截图上盲测，按最高 Val F1 自动锁定 Best Epoch 2（96.00%），绝不窥探测试集。"),
-    ], size_pt=11.3, accent_color=EMERALD, space_after=8.0)
+        ("跨卡硬件精度优化与百步断点续训：", "按 SM80+ 自动区分 L4 原生 bf16 与 T4 硬件 fp16 + GradScaler（避免 SM75 软件模拟降速 5 倍），每 100 优化步自动写入 Drive 快照。"),
+        ("双配方对照 + 严格验证集早停：", "完整完成 v1 全文引用 5 轮与 v2 精简短语 3 轮微调，每轮全量 854 张真实 val 盲测，双配方均精准锁定 Best Epoch 2（96.00% / 95.91%）。"),
+    ], size_pt=11.2, accent_color=EMERALD, space_after=7.5)
     s7.add_card(6.65, 1.15, 6.13, 5.71, "3. 单通掩码多模态 LoRA 微调与早停机制", lora_bullets, accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=13.2)
     slides.append(s7)
 
@@ -743,56 +743,57 @@ def build_slides() -> List[SlideBuilder]:
     # SLIDE 8: MAIN 5-MODEL EVALUATION COMPARISON
     # =========================================================================
     s8 = SlideBuilder(8, total)
-    s8.add_chrome("07 · 主实验结果", "核心评测：五组方案统一测试集总对比（n = 884）", "端到端 LoRA VLM 在截图模态取得 F1 95.28%、Recall 97.58%、Acc 97.29%，直接反超纯文本双基线夺冠！")
+    s8.add_chrome("07 · 主实验结果", "核心评测：五组方案统一测试集总对比（n = 884）", "线上版 LoRA v2 精简短语达 F1 94.09%、FPR 1.89%、100% JSON 合规；对照版 v1 达 F1 95.28% 反超纯文本！")
 
     s8.add_table(
-        x=0.55, y=1.10, w=12.23, h=2.55,
-        col_widths=[2.55, 1.35, 1.35, 1.35, 1.35, 1.30, 1.30, 1.68],
+        x=0.55, y=1.08, w=12.23, h=2.65,
+        col_widths=[2.75, 1.25, 1.30, 1.30, 1.30, 1.25, 1.25, 1.83],
         headers=["模型方案", "输入模态", "Scam Recall ↑", "Legit FPR ↓", "Precision ↑", "F1 ↑", "Accuracy ↑", "输出支持文字"],
         rows=[
             ["n-gram + LR（传统对照）", "原始文本", "95.97%", "2.36%", "94.07%", "95.01%", "97.17%", "否"],
             ["DistilBERT（专用基线）", "原始文本", "93.15%", "1.26%", "96.65%", "94.87%", "97.17%", "否"],
             ["OCR + DistilBERT（两阶段）", "同一批截图", "85.89%", "0.16%", "99.53%", "92.21%", "95.93%", "否"],
             ["Zero-shot VLM（零样本）", "同一批截图", "75.81%", "25.63%", "53.56%", "62.77%", "74.77%", "是 (100.00%)"],
-            ["LoRA VLM（最优 Epoch 2）", "同一批截图", "97.58%", "2.83%", "93.08%", "95.28%", "97.29%", "是 (99.89%)"],
+            ["LoRA VLM v2（精简短语 Ep2·线上）", "同一批截图", "93.15%", "1.89%", "95.06%", "94.09%", "96.72%", "是 (100% 短语)"],
+            ["LoRA VLM v1（全文引用 Ep2·消融）", "同一批截图", "97.58%", "2.83%", "93.08%", "95.28%", "97.29%", "是 (99.9% 整句)"],
         ],
-        font_size=10.4, header_size=10.6,
+        font_size=10.0, header_size=10.4,
         aligns=["l", "ctr", "ctr", "ctr", "ctr", "ctr", "ctr", "ctr"],
         highlight_row=4, highlight_bg=EMERALD_BG, highlight_color=EMERALD,
     )
 
     # Bottom: High-res chart left + key takeaways right
-    s8.add_image_fit(FIG_DIR / "metrics_comparison.png", 0.55, 3.80, 8.35, 3.12, frame_border=BORDER, frame_bg=WHITE, pad=0.05)
+    s8.add_image_fit(FIG_DIR / "metrics_comparison.png", 0.55, 3.84, 8.35, 3.08, frame_border=BORDER, frame_bg=WHITE, pad=0.05)
 
     take_xml = _bullets([
-        ("零样本“过度预警”：", "FPR 达 25.63%（636 条正常短信误拦 163 条），同时漏报 60 条诈骗，F1 仅 62.77%。"),
-        ("LoRA 跨越式逆转：", "微调后误报率骤降近 9 倍至 2.83%，Recall 暴涨 +21.77% 至 97.58%（仅漏 6 条）。"),
-        ("截图反超纯文本：", "领先同截图 OCR 方案 +3.07% F1，同时反超纯文本 n-gram 与 DistilBERT 摘得第一！"),
-    ], size_pt=10.8, accent_color=EMERALD, space_after=6.5)
-    s8.add_card(9.08, 3.80, 3.70, 3.12, "核心实验发现", take_xml, accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=12.5)
+        ("零样本“过度预警”：", "FPR 达 25.63%（误拦 163 条正常短信），F1 仅 62.77%。"),
+        ("v2 精简短语（线上版）：", "误报率暴降 13.5 倍至 1.89%，100% JSON 合规，F1 94.09% 领先 OCR +1.88% 且推理提速 3×！"),
+        ("v1 全文引用（消融对照）：", "通过隐式视觉抄录达 F1 95.28%、Recall 97.58% 反超纯文本，揭示可解释性与召回权衡。"),
+    ], size_pt=10.5, accent_color=EMERALD, space_after=6.0)
+    s8.add_card(9.08, 3.84, 3.70, 3.08, "核心实验发现与双版权衡", take_xml, accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=12.2)
     slides.append(s8)
 
     # =========================================================================
     # SLIDE 9: OCR ERROR ATTRIBUTION & VLM RESCUE
     # =========================================================================
     s9 = SlideBuilder(9, total)
-    s9.add_chrome("08 · 误差深度归因", "原始文本 vs 截图：OCR 诱导错误解耦与 VLM 挽回率", "逐条对照 DistilBERT（25 错）与 OCR + DistilBERT（36 错），量化两阶段流水线的致命短板")
+    s9.add_chrome("08 · 误差深度归因", "原始文本 vs 截图：OCR 诱导错误解耦与 VLM 挽回率", "逐条对照 DistilBERT（29 错）与 OCR + DistilBERT（42 错），量化两阶段流水线的致命短板")
 
     # Left: Error attribution chart + big Emerald rescue banner
     s9.add_image_fit(FIG_DIR / "error_attribution.png", 0.55, 1.12, 5.45, 3.85, frame_border=BORDER, frame_bg=WHITE, pad=0.06)
 
     rescue_xml = (
-        _para([("18 / 19 条（94.74%）", 22.0, True, WHITE, FONT_MAIN)], align="l", space_after_pt=3, line_pct=105000)
+        _para([("21 / 22 条（95.45%）", 22.0, True, WHITE, FONT_MAIN)], align="l", space_after_pt=3, line_pct=105000)
         + _para([("OCR 诱导漏报被端到端 LoRA VLM 成功挽回！", 12.2, True, "D1FAE5", FONT_MAIN)], align="l", space_after_pt=5, line_pct=110000)
-        + _para([("端到端视觉读取直接保留气泡布局、字体形态与完整上下文语义，彻底绕过易碎的字符切分与正则清洗。", 10.4, False, "ECFDF5", FONT_MAIN)], align="l", space_after_pt=0, line_pct=118000)
+        + _para([("（零样本仅挽回 17/22 = 77.27%）端到端视觉读取直接保留气泡布局与完整上下文，绕过易碎字符切分。", 10.3, False, "ECFDF5", FONT_MAIN)], align="l", space_after_pt=0, line_pct=118000)
     )
     s9.add_rect(0.55, 5.15, 5.45, 1.72, fill=EMERALD, rounded=True, adj=4000, body_xml=rescue_xml, pad_lr=0.20, pad_tb=0.14, valign="ctr")
 
     # Right top: 3 KPI mini-cards
     mini_stats = [
-        ("52.78%", "19 / 36 源自纯 OCR 错", RED, RED_BG, RED_BORDER),
-        ("19 FN / 0 FP", "100% 转化为高危漏报", AMBER, AMBER_BG, AMBER_BORDER),
-        ("47.22%", "17 / 36 为分类器固有错", BLUE, SKY_BG, SKY_BORDER),
+        ("52.38%", "22 / 42 源自纯 OCR 错", RED, RED_BG, RED_BORDER),
+        ("22 FN / 0 FP", "100% 转化为高危漏报", AMBER, AMBER_BG, AMBER_BORDER),
+        ("47.62%", "20 / 42 为分类器固有错", BLUE, SKY_BG, SKY_BORDER),
     ]
     for idx, (mv, ml, mc, mbg, mbd) in enumerate(mini_stats):
         mx = 6.22 + idx * 2.24
@@ -820,29 +821,28 @@ def build_slides() -> List[SlideBuilder]:
     slides.append(s9)
 
     # =========================================================================
-    # SLIDE 10: 5-EPOCH ABLATION & PER-TYPE RECALL
+    # SLIDE 10: 3-EPOCH CONCISE & 5-EPOCH ABLATION + PER-TYPE RECALL
     # =========================================================================
     s10 = SlideBuilder(10, total)
-    s10.add_chrome("09 · 消融与细粒度分析", "5-Epoch 饱和消融验证 & 7 类诈骗子召回率剖析", "以真实 val 曲线严谨锁定 Best Epoch 2，并在原项目短板类别（delivery / prize）实现 100% 召回")
+    s10.add_chrome("09 · 消融与细粒度分析", "多轮早停饱和消融（v2 3轮 / v1 5轮）& 7 类诈骗子召回剖析", "双配方均稳定在 Epoch 2 锁定最优峰值；v2 精简短语提速 3× 且原生输出高危关键词")
 
-    # Top row: 5-epoch curve + explanation card
+    # Top row: 3-epoch curve + explanation card
     s10.add_image_fit(FIG_DIR / "lora_training_curve.png", 0.55, 1.08, 8.20, 2.82, frame_border=BORDER, frame_bg=WHITE, pad=0.05)
     ep_xml = _bullets([
-        ("Ep1→Ep2 跃升：", "Val F1 从 91.79% 暴涨至 96.00%（+4.21%），FPR 骤降至 2.36%。"),
-        ("Ep3 饱和平台：", "Loss 低至 0.0005，Val F1 走平（95.98%）。"),
-        ("Ep4→Ep5 过拟合：", "Val F1 回落至 95.58% / 95.71%，FN 从 3 条增至 7 条。"),
-        ("结论：", "早停锁定 Epoch 2 为最优拐点！"),
-    ], size_pt=10.3, accent_color=BLUE, space_after=4.5)
-    s10.add_card(8.92, 1.08, 3.86, 2.82, "5-Epoch 饱和与早停依据", ep_xml, accent=BLUE, bg=SKY_BG, border=SKY_BORDER, title_size=12.0)
+        ("v2 Ep1→Ep2 跃升：", "Val F1 从 94.58% 升至 95.91%，FPR 降至 1.57%，验证仅 6m16s（提速 3×）。"),
+        ("v2 Ep3 轻度回落：", "F1 降至 95.52%，与 v1 5-Epoch（Ep2 96.00% → Ep4/5 95.58%）高度一致。"),
+        ("原生精简示例：", "test_00010 仅输出 \"ANZ; please access; https://cancelrequest-anz.com/\"。"),
+    ], size_pt=10.1, accent_color=BLUE, space_after=4.5)
+    s10.add_card(8.92, 1.08, 3.86, 2.82, "早停拐点与监督形态权衡", ep_xml, accent=BLUE, bg=SKY_BG, border=SKY_BORDER, title_size=12.0)
 
     # Bottom row: per-type recall + explanation card
     s10.add_image_fit(FIG_DIR / "per_type_recall.png", 0.55, 4.06, 8.20, 2.85, frame_border=BORDER, frame_bg=WHITE, pad=0.05)
     pt_xml = _bullets([
-        ("6 / 7 类 100% 全召回：", "bank_alert (34)、delivery (35)、impostor (32)、prize (34)、investment (6)、gift_card (2) 零漏报！"),
-        ("攻克原项目短板：", "原报告最薄弱的 delivery 快递诈骗（DistilBERT 85.7% / OCR 80.0%）在 LoRA VLM 上跃升至 100.0%！"),
-        ("综合类 other (105)：", "召回率达 94.3%（领先 OCR 基线 +12.4%）。"),
-    ], size_pt=10.3, accent_color=EMERALD, space_after=5.0)
-    s10.add_card(8.92, 4.06, 3.86, 2.85, "7 类诈骗细粒度召回突破", pt_xml, accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=12.0)
+        ("v2 线上版 4/7 类 100%：", "bank_alert (34)、prize (34)、investment (6)、gift_card (2) 全召回！"),
+        ("impostor & other 稳压 OCR：", "达 96.9% / 91.4%（领先 OCR 基线 +6.3% / +9.5%）。"),
+        ("v1 全文对照版：", "delivery 类可达 100%（6/7 类全召回），揭示隐式视觉 CoT 增益。"),
+    ], size_pt=10.1, accent_color=EMERALD, space_after=5.0)
+    s10.add_card(8.92, 4.06, 3.86, 2.85, "7 类诈骗细粒度召回剖析", pt_xml, accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=12.0)
     slides.append(s10)
 
     # =========================================================================
@@ -909,18 +909,18 @@ def build_slides() -> List[SlideBuilder]:
             EMERALD, EMERALD_BG, EMERALD_BORDER,
             [
                 ("发布页标签：", "v1.0-artifacts（免 LFS 限额，永久直链稳定高速下载）。"),
-                ("vlm_lora_best_epoch2.zip：", "136.44 MB — 最优 Epoch 2 LoRA 适配器（Test F1 95.28%）。"),
-                ("distilbert_checkpoint.zip：", "236.22 MB — 微调 DistilBERT 权重 + 温度校准参数。"),
-                ("test_screenshots_884.zip：", "27.51 MB — 884 张像素级统一测试截图，免重复渲染即可盲测验证。"),
+                ("vlm_lora_best_epoch2.zip：", "135 MB — 最新 v2 精简短语最优 Epoch 2 LoRA（F1 94.09%, FPR 1.89%）。"),
+                ("distilbert_checkpoint.zip：", "236 MB — 微调 DistilBERT 权重 + 温度校准参数。"),
+                ("test_screenshots_884.zip：", "13 MB — 884 张像素级统一测试截图，免重复渲染即可盲测验证。"),
             ],
         ),
         (
             "3. 云端训练稳健性工程",
             BLUE, WHITE, BORDER,
             [
-                ("Drive 双向防断线持久化：", "每 500 步自动保存优化器/调度器快照至 Google Drive，从容应对免费 Colab 限额切换。"),
-                ("跨卡精度无缝续训：", "L4 原生 bf16（Ep1–3）衔接 T4 4-bit QLoRA（Ep4–5），完整跑通 5 轮消融。"),
-                ("自动化交付管线：", "scripts/build_report.py 与 scripts/build_pptx.py 保证报告/PPT 指标与实验 JSON 零偏差。"),
+                ("Drive 双向防断线持久化：", "每 100 优化步自动保存适配器/优化器/调度器快照至 Google Drive，T4 9 小时无断档。"),
+                ("跨卡精度无缝适配：", "SM80+ 自动启用原生 bf16，T4 自动走硬件 fp16 + GradScaler（提速 5 倍）。"),
+                ("双云同步交付：", "Hugging Face 权重仓 + ZeroGPU 永久空间 + 自动化报告/PPT 生成脚本零偏差。"),
             ],
         ),
     ]
@@ -944,8 +944,8 @@ def build_slides() -> List[SlideBuilder]:
 
     # Top 3 summary cards
     sum_cards = [
-        ("核心结论：端到端 VLM 夺冠", "LoRA 微调 Qwen2.5-VL-3B 在截图模态达到 Recall 97.58%、FPR 2.83%、F1 95.28%，反超纯文本双基线，6/7 诈骗类 100% 召回。", EMERALD, EMERALD_BG, EMERALD_BORDER),
-        ("机理洞察：消除 OCR 级联掉点", "定量证明两阶段流水线 52.78% 错误源自纯 OCR 字符畸变（全为漏报），端到端视觉微调成功挽回 18/19 条（94.74%）并逐字输出证据。", BLUE, SKY_BG, SKY_BORDER),
+        ("核心结论：双版 LoRA 全面领先", "线上 v2 精简短语版达 F1 94.09%、FPR 1.89%、100% JSON 合规且提速 3×；消融 v1 全文版达 95.28% 反超纯文本。", EMERALD, EMERALD_BG, EMERALD_BORDER),
+        ("机理洞察：消除 95.5% OCR 漏报", "定量证明两阶段流水线 52.38% 错误源自纯 OCR 字符畸变（全为漏报），端到端 LoRA 成功挽回 21/22 条（95.45%）。", BLUE, SKY_BG, SKY_BORDER),
         ("局限与未来展望", "当前数据以英文短信为主；后续可扩展至中文微信/支付宝真实聊天截图，并探索 AWQ/GGUF 4-bit 量化实现手机端侧离线实时运行。", NAVY, WHITE, BORDER),
     ]
     for idx, (st, sd, ac, bg, bd) in enumerate(sum_cards):
