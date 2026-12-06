@@ -10,7 +10,7 @@
 
 ![Qwen2.5-VL-3B + LoRA 网络结构图](../../docs/figures/arch_qwen25vl_lora.png)
 
-> 完整逐层官方 `config.json` 参数（32 层 ViT 含 28 层 Window + `[7, 15, 23, 31]` 4 层 Full Attention、2×2 Merger `5120→2048`、36 层 Qwen2.5-3B GQA `16Q/2KV` + `mRoPE [16,24,24]`）及网页部署改造详解见 [`docs/模型网络结构与训练部署改动详解.md`](../../docs/模型网络结构与训练部署改动详解.md)。
+> 完整逐层官方 `config.json` 参数（32 层 ViT 含 28 层 Window + `[7, 15, 23, 31]` 4 层 Full Attention、2×2 Merger `5120→2048`、36 层 Qwen2.5-3B GQA `16Q/2KV` + `mRoPE [16,24,24]`）及微调总览见 [`docs/模型网络结构与微调详解.md`](../../docs/模型网络结构与微调详解.md)。
 
 本项目选用 **`Qwen/Qwen2.5-VL-3B-Instruct`**（约 3.7B 总参数），其端到端多模态架构由三大组件构成：
 

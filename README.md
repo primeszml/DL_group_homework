@@ -18,7 +18,7 @@
 | 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 9 分 30 秒逐页讲稿节奏表 + 9 道高频评审答辩 Q&A |
 | ✅ **项目验收清单** | [task_checklist.md](docs/task_checklist.md) | 对齐课程题库要求的逐项完成度与产物索引 |
 | 🧩 **源码原理与微调文档** | [src/](src/README.md) · [数据构造](src/data/README.md) · [基线模型](src/baselines/README.md) · [VLM 微调](src/vlm/README.md) · [误差归因](src/eval/README.md) | 详述各方法原理、模型结构、LoRA 策略、工程改动与 `-100` 监督方式 |
-| 🏗️ **网络结构与部署改造图** | [模型网络结构与训练部署改动详解.md](docs/模型网络结构与训练部署改动详解.md) | 收录 Qwen2.5-VL 论文官方架构图 + 3 张高清标注图（DistilBERT / VLM / 网页部署五大改造） |
+| 🏗️ **模型结构与微调详解** | [模型网络结构与微调详解.md](docs/模型网络结构与微调详解.md) | 收录 Qwen2.5-VL 论文官方原图 + DistilBERT / Qwen2.5-VL+LoRA 极简网络结构图与微调参数总表 |
 
 ---
 
@@ -28,7 +28,7 @@
 2. **确定性多风格手机短信截图基准**：基于 `SHA-256(seed:sample_id)` 将全部 `9,346` 条样本渲染为 **iOS 浅色 / iOS 深色 / Android 浅色**手机聊天截图，顶部状态栏、虚拟号码与主题样式严格独立于标签采样，杜绝视觉元数据捷径泄漏。
 3. **两阶段 OCR 误差定量解耦与端到端挽回**：在同一批 884 张真实测试截图上，`EasyOCR + DistilBERT` 的错误数由纯文本的 `29` 条增至 `42` 条，其中 **52.38%（22/42）为纯 OCR 字符畸变引入（且 22/22 全部表现为高危诈骗漏报，0 误报）**；端到端 `LoRA VLM v2` 直接读取原始截图，成功挽回 **21/22（95.45%）** 的 OCR 漏报。
 4. **双版视觉证据监督消融（v1 全文引用 vs v2 精简短语）**：针对初版 v1 将短短信整段复述的产品痛点，设计五级优先级原文短语抽取器重构 7,608 条微调集并完成 3-Epoch 全量重训，使线上部署版 **v2 最优 Epoch 2** 将**正常信息误报率直降 33%（2.83% → 1.89%）**、**JSON 合规率达 100.00%（884/884）**、验证集推理提速 **3×**，且原生直接输出 2～4 条高危关键词短语供前端胶囊标红高亮。
-5. **适老化双端部署与显存复用**：Gradio 网页采用单底座共享 `PeftModel` + `disable_adapter()` 零额外显存热切换技术，同时支持 **Hugging Face ZeroGPU 永久在线体验**与 **Colab / 本地 3 步复现**。
+5. **适老化交互应用落地**：配套基于 Gradio 的多模态防诈网页系统，支持截图检测、三模型同图对比与文本检测，提供在线访问与本地一键复现。
 
 ---
 
@@ -124,11 +124,11 @@ DL_group_homework/
 │   ├── CheckWithUs_技术报告.docx          # 自包含嵌入图像的 Word 版技术报告
 │   ├── CheckWithUs_课堂汇报.pptx          # 13 页 16:9 可编辑汇报幻灯片
 │   └── CheckWithUs_课堂汇报.pdf           # 汇报幻灯片 PDF 预览版
-├── docs/                                  # 报告源码、汇报讲稿、架构详解与项目管理文档
+├── docs/                                  # 报告源码、汇报讲稿、模型结构详解与项目管理文档
 │   ├── CheckWithUs_技术报告.md            # 技术报告完整 Markdown 源码
 │   ├── CheckWithUs_10分钟汇报讲稿与QA.md  # 9 分 30 秒逐页讲稿与 9 道高频答辩 Q&A
-│   ├── 模型网络结构与训练部署改动详解.md   # DistilBERT & Qwen2.5-VL 架构图与训练/网页部署改造详解
-│   ├── figures/                           # 官方原版结构图 (official/) 与 3 张定制高清架构改造图
+│   ├── 模型网络结构与微调详解.md          # DistilBERT & Qwen2.5-VL 极简网络结构图与微调详解
+│   ├── figures/                           # 官方原版结构图 (official/) 与 DistilBERT / VLM 网络结构图
 │   ├── task_checklist.md                  # 项目验收清单（已同步各项最终状态）
 │   ├── project_plan.md                    # [归档] 前期实施方案与 5 人分工参考
 │   └── report_template.md                 # [归档] 课程大作业报告 6 章节原始骨架
@@ -171,14 +171,11 @@ DL_group_homework/
 │       ├── github_sync.py                 # Colab 到 GitHub 安全同步工具
 │       ├── metrics.py                     # 统一指标计算（Scam Recall / FPR / F1 / 分类型召回）
 │       └── paths.py                       # 统一管理代码目录与 Google Drive 存储路径
-├── web/                                   # 适老化多模态防诈 Web 系统
-│   ├── app.py                             # 本地 / Colab Gradio 主程序（共享单底座热切换）
-│   ├── README.md                          # 网页端功能说明与 3 种启动/部署指南
+├── web/                                   # 适老化多模态防诈 Web 应用
+│   ├── app.py                             # 本地 / Colab Gradio 主程序
+│   ├── README.md                          # 网页端使用与运行说明
 │   ├── examples/                          # 4 张来自测试集的真实一键体验截图
-│   └── hf_space/                          # Hugging Face ZeroGPU Space 独立部署目录
-│       ├── app.py                         # 适配 @spaces.GPU 顶层装饰器的线上运行入口
-│       ├── README.md                      # HF Space 卡片配置与说明
-│       └── requirements.txt               # HF Space 精简依赖清单
+│   └── hf_space/                          # Hugging Face Space 线上代码目录
 ├── results/                               # 全部轻量化实验数据与高清图表（已入 Git）
 │   ├── summary_table.md / .csv            # 5 组方案总对比表
 │   ├── metrics/                           # 10 份完整评测、训练日志、消融与误差归因 JSON

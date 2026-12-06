@@ -32,7 +32,7 @@
 
 ![DistilBERT 网络结构图](../../docs/figures/arch_distilbert_pipeline.png)
 
-> 完整逐层参数表与网页端 CPU/GPU 部署改造对比见专题文档：[`docs/模型网络结构与训练部署改动详解.md`](../../docs/模型网络结构与训练部署改动详解.md)。
+> 完整逐层参数表与微调对比见专题文档：[`docs/模型网络结构与微调详解.md`](../../docs/模型网络结构与微调详解.md)。
 
 ### 1. 模型结构
 基于 Hugging Face 预训练蒸馏模型 `distilbert-base-uncased`（约 **66M** 参数）：
