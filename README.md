@@ -142,7 +142,7 @@ DL_group_homework/
 ├── scripts/                               # 自动化文档、架构图与幻灯片构建脚本
 │   ├── build_report.py                    # Markdown -> 带内嵌图 HTML -> PDF / DOCX
 │   ├── build_pptx.py                      # OpenXML 编程生成 13 页高对比度汇报 PPTX
-│   └── build_arch_diagrams.py             # 自动生成 DistilBERT / Qwen2.5-VL / 网页部署 3 张高清架构图
+│   └── build_arch_diagrams.py             # 自动生成 DistilBERT 与 Qwen2.5-VL + LoRA 纯网络结构图
 ├── src/                                   # 模块化核心 Python 源码（含各子目录详细原理与微调 README）
 │   ├── README.md                          # 核心源码总览与端到端技术链路导航
 │   ├── data/
