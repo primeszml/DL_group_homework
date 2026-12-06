@@ -32,7 +32,7 @@ python -m src.utils.download_release_artifacts
 ```
 
 ### 2. 本地从零渲染全部 9,346 张截图并构建 v2 精简短语微调集
-借助 `SHA-256(seed:sample_id)` 确定性渲染器（覆盖 iOS 浅色、iOS 深色、Android 浅色三种主题，且主题/发件号/时间独立于真实标签采样），运行以下命令即可 100% 复现全部截图与 v2 微调 JSONL：
+借助 `SHA-256(seed:sample_id)` 确定性渲染器（覆盖 iOS 浅色、iOS 深色、Android 浅色三种主题，且主题/发件号/时间独立于真实标签采样）与五级优先级原文短语抽取器（详细算法与 v1 → v2 监督改造说明见 [`src/data/README.md`](../src/data/README.md)），运行以下命令即可 100% 复现全部截图与 v2 微调 JSONL：
 ```bash
 # （可选）重新拉取并核验上游 raw CSV
 python -m src.data.download_data

@@ -55,6 +55,6 @@ checkpoints/
     └── adapter_model.safetensors
 ```
 
-如需从零复现训练：
-- `ngram/` 与 `distilbert/`：运行 [`notebooks/02_baselines_and_ocr.ipynb`](../notebooks/02_baselines_and_ocr.ipynb)（或命令行 `python -m src.baselines.train_ngram` / `python -m src.baselines.train_distilbert`）。
-- `vlm_lora/`：运行 [`notebooks/04_vlm_lora_finetune.ipynb`](../notebooks/04_vlm_lora_finetune.ipynb)（或命令行 `python -m src.vlm.train_vlm_lora`）。
+如需从零复现训练或查看模型结构、微调策略与监督方式详解：
+- `ngram/` 与 `distilbert/`：详见 [`src/baselines/README.md`](../src/baselines/README.md)，运行 [`notebooks/02_baselines_and_ocr.ipynb`](../notebooks/02_baselines_and_ocr.ipynb)（或命令行 `python -m src.baselines.train_ngram` / `python -m src.baselines.train_distilbert`）。
+- `vlm_lora/`：详见 [`src/vlm/README.md`](../src/vlm/README.md)，运行 [`notebooks/04_vlm_lora_finetune.ipynb`](../notebooks/04_vlm_lora_finetune.ipynb)（或命令行 `python -m src.vlm.train_vlm_lora`）。

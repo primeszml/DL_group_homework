@@ -17,6 +17,7 @@
 | 🎞️ **课堂汇报幻灯片** | [PPTX（可编辑）](deliverables/CheckWithUs_课堂汇报.pptx) · [PDF 预览](deliverables/CheckWithUs_课堂汇报.pdf) | 13 页 16:9 宽屏演示文稿，涵盖数据、方法、误差归因、消融与网页演示 |
 | 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 9 分 30 秒逐页讲稿节奏表 + 9 道高频评审答辩 Q&A |
 | ✅ **项目验收清单** | [task_checklist.md](docs/task_checklist.md) | 对齐课程题库要求的逐项完成度与产物索引 |
+| 🧩 **源码原理与微调文档** | [src/](src/README.md) · [数据构造](src/data/README.md) · [基线模型](src/baselines/README.md) · [VLM 微调](src/vlm/README.md) · [误差归因](src/eval/README.md) | 详述各方法原理、模型结构、LoRA 策略、工程改动与 `-100` 监督方式 |
 
 ---
 
@@ -138,22 +139,27 @@ DL_group_homework/
 ├── scripts/                               # 自动化文档与幻灯片构建脚本
 │   ├── build_report.py                    # Markdown -> 带内嵌图 HTML -> PDF / DOCX
 │   └── build_pptx.py                      # OpenXML 编程生成 13 页高对比度汇报 PPTX
-├── src/                                   # 模块化核心 Python 源码
+├── src/                                   # 模块化核心 Python 源码（含各子目录详细原理与微调 README）
+│   ├── README.md                          # 核心源码总览与端到端技术链路导航
 │   ├── data/
+│   │   ├── README.md                      # 确定性防泄漏截图原理与 v1→v2 五级短语监督构造详解
 │   │   ├── download_data.py               # 拉取官方 train/val/test/probe.csv 并写入 sample_id
 │   │   ├── render_screenshots.py          # SHA-256 确定性多主题手机短信截图批量渲染
 │   │   └── build_vlm_dataset.py           # 五级优先级精简短语抽取器与 VLM JSONL 构建
 │   ├── baselines/
+│   │   ├── README.md                      # 哈希 n-gram、DistilBERT 全参微调/温度校准与 OCR 流水线原理
 │   │   ├── train_ngram.py                 # 复现 Char/Word n-gram + 逻辑回归
 │   │   ├── train_distilbert.py            # 复现 DistilBERT 二分类微调 + 温度缩放校准
 │   │   └── run_ocr_distilbert.py          # EasyOCR + DistilBERT 两阶段截图流水线
 │   ├── vlm/
+│   │   ├── README.md                      # Qwen2.5-VL 架构、LoRA 策略、单通 -100 监督与 5 项工程改动详解
 │   │   ├── prompts.py                     # 统一精简证据 Prompt 模板与稳健 JSON 解析器
 │   │   ├── infer_vlm.py                   # Qwen2.5-VL 零样本 / LoRA 推理（支持断点续跑）
 │   │   ├── train_vlm_lora.py              # 单通 -100 掩码 LoRA 微调（T4 fp16 / L4 bf16 自适应 + 断点续训）
 │   │   ├── eval_epoch_val.py              # 跨 Epoch 验证集统一盲测早停评估脚本
 │   │   └── train_epoch5_t4.py             # 5-Epoch 饱和消融续训脚本（v1 Epoch 4~5）
 │   ├── eval/
+│   │   ├── README.md                      # 统一评测口径、四象限 OCR 误差归因与 VLM 挽回率原理
 │   │   ├── error_attribution.py           # 原始文本 vs OCR 截图误差解耦与 VLM 挽回率统计
 │   │   └── summarize_all.py               # 汇总 5 组方案主表并绘制 6 张论文级对比图表
 │   └── utils/
