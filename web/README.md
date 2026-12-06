@@ -8,6 +8,12 @@
 
 > **显存优化技术**：`web/app.py` 与 `web/hf_space/app.py` 均采用**单底座共享 `PeftModel` + `with model.disable_adapter():` 零开销热切换**架构，在单张 15 GB T4 GPU 或 Hugging Face ZeroGPU 上同时运行零样本与微调双模型也不会显存溢出。
 
+### 系统部署架构与五大工程改造全景图
+
+![Check With Us 适老化多模态网页系统部署架构与五大工程改造](../docs/figures/arch_web_deployment.png)
+
+> 关于 DistilBERT 与 Qwen2.5-VL 在网页部署阶段的详细改造（顶层 `@spaces.GPU` 配额分层、Tab 3 锁定 CPU 免扣额、双源零冷启动引导、后台预热与原生短语胶囊渲染）见 [`docs/模型网络结构与训练部署改动详解.md`](../docs/模型网络结构与训练部署改动详解.md)。
+
 ---
 
 ## 方式一：永久在线体验链接（Hugging Face ZeroGPU Space — 已上线，首选）

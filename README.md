@@ -18,6 +18,7 @@
 | 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 9 分 30 秒逐页讲稿节奏表 + 9 道高频评审答辩 Q&A |
 | ✅ **项目验收清单** | [task_checklist.md](docs/task_checklist.md) | 对齐课程题库要求的逐项完成度与产物索引 |
 | 🧩 **源码原理与微调文档** | [src/](src/README.md) · [数据构造](src/data/README.md) · [基线模型](src/baselines/README.md) · [VLM 微调](src/vlm/README.md) · [误差归因](src/eval/README.md) | 详述各方法原理、模型结构、LoRA 策略、工程改动与 `-100` 监督方式 |
+| 🏗️ **网络结构与部署改造图** | [模型网络结构与训练部署改动详解.md](docs/模型网络结构与训练部署改动详解.md) | 收录 Qwen2.5-VL 论文官方架构图 + 3 张高清标注图（DistilBERT / VLM / 网页部署五大改造） |
 
 ---
 
@@ -123,9 +124,11 @@ DL_group_homework/
 │   ├── CheckWithUs_技术报告.docx          # 自包含嵌入图像的 Word 版技术报告
 │   ├── CheckWithUs_课堂汇报.pptx          # 13 页 16:9 可编辑汇报幻灯片
 │   └── CheckWithUs_课堂汇报.pdf           # 汇报幻灯片 PDF 预览版
-├── docs/                                  # 报告源码、汇报讲稿与项目管理文档
+├── docs/                                  # 报告源码、汇报讲稿、架构详解与项目管理文档
 │   ├── CheckWithUs_技术报告.md            # 技术报告完整 Markdown 源码
 │   ├── CheckWithUs_10分钟汇报讲稿与QA.md  # 9 分 30 秒逐页讲稿与 9 道高频答辩 Q&A
+│   ├── 模型网络结构与训练部署改动详解.md   # DistilBERT & Qwen2.5-VL 架构图与训练/网页部署改造详解
+│   ├── figures/                           # 官方原版结构图 (official/) 与 3 张定制高清架构改造图
 │   ├── task_checklist.md                  # 项目验收清单（已同步各项最终状态）
 │   ├── project_plan.md                    # [归档] 前期实施方案与 5 人分工参考
 │   └── report_template.md                 # [归档] 课程大作业报告 6 章节原始骨架
@@ -136,9 +139,10 @@ DL_group_homework/
 │   ├── 04_vlm_lora_finetune.ipynb
 │   ├── 05_eval_and_visualize.ipynb
 │   └── 06_web_demo.ipynb
-├── scripts/                               # 自动化文档与幻灯片构建脚本
+├── scripts/                               # 自动化文档、架构图与幻灯片构建脚本
 │   ├── build_report.py                    # Markdown -> 带内嵌图 HTML -> PDF / DOCX
-│   └── build_pptx.py                      # OpenXML 编程生成 13 页高对比度汇报 PPTX
+│   ├── build_pptx.py                      # OpenXML 编程生成 13 页高对比度汇报 PPTX
+│   └── build_arch_diagrams.py             # 自动生成 DistilBERT / Qwen2.5-VL / 网页部署 3 张高清架构图
 ├── src/                                   # 模块化核心 Python 源码（含各子目录详细原理与微调 README）
 │   ├── README.md                          # 核心源码总览与端到端技术链路导航
 │   ├── data/
