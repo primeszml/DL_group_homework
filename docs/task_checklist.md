@@ -45,6 +45,6 @@
 
 ## 七、 最终交付物撰写与课堂汇报
 - [x] **撰写并排版技术报告（6 大必填章节）**：完成完整 Markdown 源码（[`docs/CheckWithUs_技术报告.md`](CheckWithUs_技术报告.md)）及自动化生成的 12 页精排版 PDF（[`deliverables/CheckWithUs_技术报告.pdf`](../deliverables/CheckWithUs_技术报告.pdf)）与自包含嵌入图像的 DOCX（[`deliverables/CheckWithUs_技术报告.docx`](../deliverables/CheckWithUs_技术报告.docx)）。
-- [x] **制作 13 页课堂汇报 PPT 与逐字讲稿**：完成可编辑 OpenXML 幻灯片（[`deliverables/CheckWithUs_课堂汇报.pptx`](../deliverables/CheckWithUs_课堂汇报.pptx)）、PDF 预览版（[`deliverables/CheckWithUs_课堂汇报.pdf`](../deliverables/CheckWithUs_课堂汇报.pdf)）以及 9 分 30 秒讲稿与 9 道高频 Q&A（[`docs/CheckWithUs_10分钟汇报讲稿与QA.md`](CheckWithUs_10分钟汇报讲稿与QA.md)）。
-- [ ] **填写 5 位组员真实姓名与学号**：将报告与 PPT P1/P13 中的「成员 1～5（待填）」替换为真实成员信息后重新运行 `python scripts/build_report.py && python scripts/build_pptx.py` 导出终版。
+- [x] **制作 14 页课堂汇报 PPT 与逐字讲稿**：完成可编辑 OpenXML 幻灯片（[`deliverables/CheckWithUs_课堂汇报.pptx`](../deliverables/CheckWithUs_课堂汇报.pptx)）、PDF 预览版（[`deliverables/CheckWithUs_课堂汇报.pdf`](../deliverables/CheckWithUs_课堂汇报.pdf)）以及 9 分 30 秒讲稿与 9 道高频 Q&A（[`docs/CheckWithUs_10分钟汇报讲稿与QA.md`](CheckWithUs_10分钟汇报讲稿与QA.md)）。
+- [ ] **填写 5 位组员真实姓名与学号**：将报告与 PPT P1/P14 中的「成员 1～5（待填）」替换为真实成员信息后重新运行 `python scripts/build_report.py && python scripts/build_pptx.py` 导出终版。
 - [ ] **10 分钟课堂汇报演练与平台提交终检**：掐表试讲控制在 9 分 30 秒内；提交前核验课程平台已上传技术报告 PDF/DOCX 与 PPTX，且在线网页链接可正常打开。
