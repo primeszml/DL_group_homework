@@ -74,6 +74,11 @@ def md_to_html_body(md_text: str, base_dir: Path, for_docx: bool = False) -> str
             i += 1
             continue
 
+        # Skip Markdown HTML comments (e.g. member-section edit markers)
+        if stripped.startswith("<!--") and stripped.endswith("-->"):
+            i += 1
+            continue
+
         # Horizontal rule
         if stripped == "---":
             out.append("<hr/>")
