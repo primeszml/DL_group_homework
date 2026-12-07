@@ -501,16 +501,16 @@ def build_slides() -> List[SlideBuilder]:
 
     # Progression pills on cover
     step_pills = [
-        ("① n-gram + LR (1.1 MB)", "1D4ED8"),
+        ("① n-gram 轻量基线 (1.1 MB)", "1D4ED8"),
         ("② DistilBERT 校准微调", "0F766E"),
         ("③ EasyOCR 误差归因", "B45309"),
         ("④ Qwen2.5-VL-3B LoRA v2", EMERALD),
     ]
     px = 0.80
     for txt, col in step_pills:
-        pw = 1.98 if "LoRA" not in txt else 2.24
-        s1.add_pill(px, 4.68, pw, 0.36, txt, fill=col, text_color=WHITE, size_pt=9.6)
-        px += pw + 0.12
+        pw = 2.08 if "n-gram" in txt else (2.20 if "LoRA" in txt else 1.94)
+        s1.add_pill(px, 4.68, pw, 0.36, txt, fill=col, text_color=WHITE, size_pt=9.5)
+        px += pw + 0.11
 
     # Bottom info card on cover
     meta_xml = (
@@ -527,7 +527,7 @@ def build_slides() -> List[SlideBuilder]:
     )
     kpis_cover = [
         ("94.09%", "LoRA VLM v2 测试集 F1", "v1 全句证据版达 95.28%", EMERALD),
-        ("1.89%", "正常短信误报率 FPR", "较零样本 25.63% 压降 93%", BLUE),
+        ("1.89%", "正常短信误报率", "较零样本 25.63% 压降 93%", BLUE),
         ("95.45%", "OCR 漏报端到端挽救率", "21 / 22 条 OCR 错漏截屏被拦回", AMBER),
         ("0.98%", "LoRA 仅微调参数占比", "37.15M / 3.79B · 推理提速 3×", "38BDF8"),
     ]
@@ -728,7 +728,7 @@ def build_slides() -> List[SlideBuilder]:
         + _bullets(
             [
                 ("极致轻量 (~1.1 MB)：", "仅存 262,144 个 float32 权重 + 1 个偏置，远低于原 Check With Us 的 iOS 25 MB 端侧上限。"),
-                ("抗变形与无 OOV：", "字符 3/4/5-gram 天然捕获域名碎片（.biz/、anz-）与拼写变形（fr3e），新词永不越界。"),
+                ("抗变形与新词泛化：", "字符 3/4/5-gram 天然捕获域名碎片（.biz/、anz-）与拼写变形（fr3e），未见过的新词也不会越界。"),
                 ("前缀隔离防冲突：", "通过 c:/w:/b: 前缀区分字符串与单词，在 2¹⁸ 空间下将哈希碰撞率压至极低。"),
                 ("毫秒级 CPU 推理：", "单条短信前向 < 1 ms，适合作为低算力终端首道拦截闸门。"),
             ],
@@ -744,16 +744,16 @@ def build_slides() -> List[SlideBuilder]:
     s5 = SlideBuilder(5, total)
     s5.add_chrome(
         "03 · n-gram 基线（效果）",
-        "n-gram + LR 训练配置与纯文本评测效果分析",
+        "n-gram + 逻辑回归训练配置与纯文本评测效果分析",
         "7,608 条训练集 12 轮轻量训练，验证集锁定 97% 召回阈值后于 884 条真实测试集取得 F1 = 95.01%",
     )
 
     # Top 4 KPI boxes
     ng_kpis = [
-        ("95.01%", "测试集 F1-Score", "准确率 Acc = 97.17%", BLUE),
-        ("95.97%", "测试集诈骗召回率", "238 / 248（仅漏 10 条）", EMERALD),
-        ("2.36%", "测试集正常误报率 FPR", "15 / 636（精确率 94.07%）", AMBER),
-        ("~1.1 MB", "Checkpoint 权重体积", "2¹⁸ 哈希表 · CPU <1 ms", NAVY),
+        ("95.01%", "测试集 F1 值", "准确率 = 97.17%", BLUE),
+        ("95.97%", "测试集诈骗召回率", "238 / 248（仅漏报 10 条）", EMERALD),
+        ("2.36%", "测试集正常误报率", "15 / 636（精确率 94.07%）", AMBER),
+        ("~1.1 MB", "模型权重文件体积", "2¹⁸ 哈希表 · CPU <1 毫秒", NAVY),
     ]
     kx = 0.55
     for val, lbl, sub, acc in ng_kpis:
@@ -763,8 +763,8 @@ def build_slides() -> List[SlideBuilder]:
     # Bottom Left: Training config + Limitations
     s5_tr = _bullets(
         [
-            ("训练超参数：", "损失函数 BCEWithLogitsLoss；优化器 Adam (lr=0.05, weight_decay=1e-6)；batch_size=64，共训练 12 epochs（单次训练 < 10 秒）。"),
-            ("验证集阈值标定：", "在 854 条纯真实 val 集上以目标召回 ≥ 97% 自动寻优，锁定概率阈值 thr = 0.649732，随后冻结应用于 test，杜绝测试集泄露。"),
+            ("训练超参数：", "采用二元交叉熵损失；Adam 优化器（学习率 0.05，权重衰减 1e-6）；批大小 64，共训练 12 轮（单次训练 < 10 秒）。"),
+            ("验证集阈值标定：", "在 854 条纯真实验证集上按目标召回率 ≥ 97% 自动寻优，锁定概率阈值 0.649732，随后冻结应用于测试集，杜绝测试集泄露。"),
         ],
         size_pt=10.3, accent_color=NAVY, space_after=4.5,
     )
@@ -773,7 +773,7 @@ def build_slides() -> List[SlideBuilder]:
     s5_lim = _bullets(
         [
             ("显性模板诈骗极强：", "对含异常域名、金额、中奖词的短信极为敏锐，7 类诈骗中有 5 类达到 100% 召回。"),
-            ("语义盲区致误报偏高：", "词袋统计缺乏上下文组合推理，面对正常银行/快递通知易触发误报（FPR 2.36%，FP=15）。"),
+            ("语义盲区致误报偏高：", "词袋统计缺乏上下文组合推理，面对正常银行/快递通知易触发误报（误报率 2.36%，误报 15 条）。"),
             ("单模态局限：", "仅能输入纯文本，无法直接处理老年人发来的手机聊天截图——引出 DistilBERT 与多模态路线。"),
         ],
         size_pt=10.3, accent_color=RED, space_after=4.5,
@@ -783,17 +783,17 @@ def build_slides() -> List[SlideBuilder]:
     # Bottom Right: Val vs Test table + 7-type breakdown table
     s5.add_textbox(
         6.32, 2.34, 6.46, 0.26,
-        _para([("验证集（val=854）与测试集（test=884）整体指标", 11.2, True, NAVY, FONT_MAIN)], space_after_pt=0),
+        _para([("验证集（854 条）与测试集（884 条）整体指标", 11.2, True, NAVY, FONT_MAIN)], space_after_pt=0),
     )
     s5.add_table(
         6.32, 2.62, 6.46, 1.18,
-        col_widths=[1.05, 0.88, 0.82, 0.90, 0.85, 0.86, 1.10],
-        headers=["划分", "Recall", "FPR", "Precision", "F1", "Acc", "TP/FP/FN"],
+        col_widths=[1.05, 0.85, 0.82, 0.85, 0.80, 0.85, 1.24],
+        headers=["数据集", "召回率", "误报率", "精确率", "F1", "准确率", "命中/误报/漏报"],
         rows=[
-            ["val (854)", "97.26%", "2.20%", "93.83%", "95.52%", "97.66%", "213 / 14 / 6"],
-            ["test (884)", "95.97%", "2.36%", "94.07%", "95.01%", "97.17%", "238 / 15 / 10"],
+            ["验证集 (854)", "97.26%", "2.20%", "93.83%", "95.52%", "97.66%", "213 / 14 / 6"],
+            ["测试集 (884)", "95.97%", "2.36%", "94.07%", "95.01%", "97.17%", "238 / 15 / 10"],
         ],
-        font_size=9.3, header_size=9.6,
+        font_size=9.2, header_size=9.4,
         aligns=["ctr"] * 7,
         highlight_row=1, highlight_bg=SKY_BG, highlight_color=NAVY,
     )
@@ -807,12 +807,12 @@ def build_slides() -> List[SlideBuilder]:
         col_widths=[1.76, 0.68, 0.98, 3.04],
         headers=["诈骗子类型", "样本数", "测试召回率", "特征命中与失误观察"],
         rows=[
-            ["bank_alert (仿冒银行)", "34", "100.0%", "账户 / 冻结 / 银行域名子串高度稳定"],
-            ["delivery (虚假快递)", "35", "100.0%", "包裹号 / 关税链接模板特征清晰"],
-            ["prize (虚假中奖)", "34", "100.0%", "奖品 / 领奖短链 n-gram 权重极高"],
-            ["invest. / gift_card", "6 / 2", "100.0%", "长尾骗局受益于训练集合成语料补齐"],
-            ["impostor (仿冒亲友)", "32", "96.88%", "仅漏 1 条口语化无链接社工求助短信"],
-            ["other (综合/泛钓鱼)", "105", "91.43%", "漏报 9 条：多为无典型关键词的隐蔽引流"],
+            ["仿冒银行 (bank_alert)", "34", "100.0%", "账户 / 冻结 / 银行域名子串高度稳定"],
+            ["虚假快递 (delivery)", "35", "100.0%", "包裹号 / 关税链接模板特征清晰"],
+            ["虚假中奖 (prize)", "34", "100.0%", "奖品 / 领奖短链 n-gram 权重极高"],
+            ["投资 / 礼品卡诈骗", "6 / 2", "100.0%", "长尾骗局受益于训练集合成语料补齐"],
+            ["仿冒亲友 (impostor)", "32", "96.88%", "仅漏 1 条口语化无链接社工求助短信"],
+            ["综合钓鱼 (other)", "105", "91.43%", "漏报 9 条：多为无典型关键词的隐蔽引流"],
         ],
         font_size=8.9, header_size=9.4,
         aligns=["l", "ctr", "ctr", "l"],
@@ -841,7 +841,7 @@ def build_slides() -> List[SlideBuilder]:
     s6_bot = _para(
         [
             ("语义建模跃迁：", 10.8, True, NAVY, FONT_MAIN),
-            ("相比 n-gram 局部碎片计数，6 层 12 头多头自注意力（d=768, FFN=3072, GELU）显式建立跨词长距离语义关联，能区分「正常银行安全提醒」与「催促点击钓鱼域名的仿冒短信」，为大幅压低误报率奠定基础。", 10.4, False, BODY, FONT_MAIN),
+            ("相比 n-gram 局部碎片计数，6 层 12 头多头自注意力（隐藏维 768，前馈网络维 3072）显式建立跨词长距离语义关联，能区分「正常银行安全提醒」与「催促点击钓鱼域名的仿冒短信」，为大幅压低误报率奠定基础。", 10.4, False, BODY, FONT_MAIN),
         ],
         align="l", space_after_pt=0, line_pct=120000,
     )
@@ -851,16 +851,16 @@ def build_slides() -> List[SlideBuilder]:
     s6_r1 = _bullets(
         [
             ("隔层权重初始化：", "从 12 层 BERT-base 隔层抽取 6 层初始化，参数量由 110M 压缩至 66M。"),
-            ("三目标联合蒸馏：", "预训练融合 MLM 掩码语言损失 + 教师软分布 KL 散度 + 隐状态余弦对齐损失。"),
+            ("三目标联合蒸馏：", "预训练融合掩码语言建模损失 + 教师软分布 KL 散度 + 隐状态余弦对齐损失。"),
         ],
         size_pt=10.1, accent_color=BLUE, space_after=4.0,
     )
-    s6.add_card(9.05, 1.08, 3.73, 1.84, "① 三目标知识蒸馏（12L→6L）", s6_r1, accent=BLUE, bg=WHITE, border=BORDER, title_size=11.8)
+    s6.add_card(9.05, 1.08, 3.73, 1.84, "① 三目标知识蒸馏（12 层 → 6 层）", s6_r1, accent=BLUE, bg=WHITE, border=BORDER, title_size=11.6)
 
     s6_r2 = _bullets(
         [
-            ("精简嵌入与池化：", "删去 token_type_embeddings 与 tanh Pooler，仅保留 WordPiece 词嵌入 + 512 位置嵌入。"),
-            ("二分类头数据流：", "取顶层 [CLS] 向量 (768d) → Pre-Classifier(768→768) + ReLU + Dropout(0.2) → Linear(768→2)。"),
+            ("精简嵌入与池化：", "删去句段嵌入（token_type）与 tanh 池化层，仅保留词嵌入 + 512 位置嵌入。"),
+            ("二分类头数据流：", "取顶层 [CLS] 768 维句向量 → 全连接 (768→768) + ReLU + Dropout(0.2) → 线性分类层 (768→2)。"),
         ],
         size_pt=10.1, accent_color=INDIGO, space_after=4.0,
     )
@@ -883,36 +883,36 @@ def build_slides() -> List[SlideBuilder]:
     s7.add_chrome(
         "04 · DistilBERT 微调（文本效果）",
         "全量微调、温度缩放校准与纯文本评测效果",
-        "2 轮全参数微调 + 验证集 LBFGS 温度缩放（T = 1.4072），将测试集误报率 FPR 砍半至 1.26%（精确率 96.65%）",
+        "2 轮全参数微调 + 验证集温度缩放校准（T = 1.4072），将测试集误报率砍半至 1.26%（精确率 96.65%）",
     )
 
     # Left Top: Fine-tuning recipe
     s7_ft = _bullets(
         [
-            ("基座与输入长度：", "distilbert-base-uncased（66M 全参数解冻微调）；max_len = 128（完整覆盖 99%+ 短信文本）。"),
-            ("优化器与调度：", "AdamW (lr = 5e-5, weight_decay = 0.01) + 线性学习率衰减，batch_size = 32，CrossEntropyLoss。"),
-            ("为何 2 Epoch 足够：", "7,608 条样本 2 轮约 476 步；预训练语言语义已高度成熟，第 2 轮 Val F1 即达 96.16%（Acc 98.01%），再多训易记忆训练集短链模板导致测试集泛化下降。"),
+            ("基座与输入长度：", "distilbert-base-uncased（66M 全参数解冻微调）；最大序列长度 128（完整覆盖 99%+ 短信）。"),
+            ("优化器与调度：", "AdamW（学习率 5e-5，权重衰减 0.01）+ 线性学习率衰减，批大小 32，二分类交叉熵损失。"),
+            ("为何 2 轮微调足够：", "7,608 条样本 2 轮约 476 步；预训练语言语义已高度成熟，第 2 轮验证集 F1 即达 96.16%（准确率 98.01%），再多训易记忆训练集短链模板导致测试集泛化下降。"),
         ],
         size_pt=10.4, accent_color=BLUE, space_after=4.8,
     )
-    s7.add_card(0.55, 1.10, 5.65, 2.86, "二分类全量微调策略（2 Epochs 收敛分析）", s7_ft, accent=BLUE, bg=WHITE, border=BORDER)
+    s7.add_card(0.55, 1.10, 5.65, 2.86, "二分类全量微调策略（2 轮收敛分析）", s7_ft, accent=BLUE, bg=WHITE, border=BORDER)
 
     # Left Bottom: Temperature scaling & threshold
     s7_cal = _bullets(
         [
-            ("校准动机：", "微调后的 Transformer logits 往往过尖（置信度扎堆 0.99/0.01），不利于概率阈值设定与风险可信解释。"),
-            ("LBFGS 温度拟合：", "冻结微调权重，在 854 条真实 val 集上以 LBFGS 最小化负对数似然 NLL，求得标量温度 T = 1.4072。"),
-            ("概率校准效果：", "p_cal = softmax(z / T)[1]，测试集期望校准误差 ECE 降至 0.0160（验证集 0.0212），按 97% 验证召回锁定阈值 thr = 0.8436。"),
+            ("校准动机：", "微调后的深度模型输出 logits 往往过尖（置信度扎堆 0.99/0.01），不利于概率阈值设定与风险可信解释。"),
+            ("温度系数拟合：", "冻结微调权重，在 854 条真实验证集上用拟牛顿法（L-BFGS）最小化负对数似然，求得标量温度 T = 1.4072。"),
+            ("概率校准效果：", "校准概率 p = softmax(z / T)[1]，测试集期望校准误差降至 0.0160（验证集 0.0212），按 97% 验证召回锁定概率阈值 0.8436。"),
         ],
         size_pt=10.4, accent_color=EMERALD, space_after=4.8,
     )
-    s7.add_card(0.55, 4.10, 5.65, 2.82, "后处理温度缩放（Temperature Scaling）与阈值标定", s7_cal, accent=EMERALD, bg=WHITE, border=BORDER)
+    s7.add_card(0.55, 4.10, 5.65, 2.82, "后处理温度缩放校准与阈值标定", s7_cal, accent=EMERALD, bg=WHITE, border=BORDER)
 
     # Right Top: 3 KPI boxes
     db_kpis = [
-        ("94.87%", "测试集 F1-Score", "准确率 Acc = 97.17%", BLUE),
-        ("1.26%", "测试集误报率 FPR", "仅 8 / 636（降幅 46.6%）", EMERALD),
-        ("96.65%", "测试集精确率 Prec", "校准后 ECE = 0.0160", INDIGO),
+        ("94.87%", "测试集 F1 值", "准确率 = 97.17%", BLUE),
+        ("1.26%", "测试集正常误报率", "仅 8 / 636（降幅 46.6%）", EMERALD),
+        ("96.65%", "测试集精确率", "期望校准误差 0.0160", INDIGO),
     ]
     kx = 6.42
     for val, lbl, sub, acc in db_kpis:
@@ -926,14 +926,14 @@ def build_slides() -> List[SlideBuilder]:
     )
     s7.add_table(
         6.42, 2.72, 6.36, 1.88,
-        col_widths=[1.62, 0.84, 0.80, 0.90, 0.84, 1.36],
-        headers=["模型 / 划分", "Recall", "FPR", "Precision", "F1", "TP / FP / FN"],
+        col_widths=[1.76, 0.78, 0.78, 0.80, 0.78, 1.46],
+        headers=["模型 / 数据集", "召回率", "误报率", "精确率", "F1", "命中 / 误报 / 漏报"],
         rows=[
-            ["DistilBERT (val=854)", "97.26%", "1.73%", "95.09%", "96.16%", "213 / 11 / 6"],
-            ["n-gram + LR (test)", "95.97%", "2.36%", "94.07%", "95.01%", "238 / 15 / 10"],
-            ["DistilBERT (test ★)", "93.15%", "1.26%", "96.65%", "94.87%", "231 / 8 / 17"],
+            ["DistilBERT (验证集)", "97.26%", "1.73%", "95.09%", "96.16%", "213 / 11 / 6"],
+            ["n-gram 基线 (测试集)", "95.97%", "2.36%", "94.07%", "95.01%", "238 / 15 / 10"],
+            ["DistilBERT (测试集 ★)", "93.15%", "1.26%", "96.65%", "94.87%", "231 / 8 / 17"],
         ],
-        font_size=9.5, header_size=9.8,
+        font_size=9.3, header_size=9.5,
         aligns=["l", "ctr", "ctr", "ctr", "ctr", "ctr"],
         highlight_row=2, highlight_bg=EMERALD_BG, highlight_color=EMERALD,
     )
@@ -941,8 +941,8 @@ def build_slides() -> List[SlideBuilder]:
     # Right Bottom: Semantic Gain Insight Card
     s7_gain = _bullets(
         [
-            ("误报几乎砍半：", "相比 n-gram，正常短信误报由 15 条降至 8 条（FPR 2.36% → 1.26%），精确率提升 +2.58%。"),
-            ("社工伪装类满召回：", "高隐蔽亲友仿冒类（impostor, n=32）召回率从 96.88% 升至 100%，体现上下文语义理解优势。"),
+            ("误报几乎砍半：", "相比 n-gram，正常短信误报由 15 条降至 8 条（误报率 2.36% → 1.26%），精确率提升 +2.58%。"),
+            ("社工伪装类满召回：", "高隐蔽亲友仿冒类（impostor, 32 条）召回率从 96.88% 升至 100%，体现上下文语义理解优势。"),
             ("纯文本天花板确立：", "F1 稳定在 ~95% 区间，为接下来评测「手机截图两阶段流水线」确立了清晰上界参考。"),
         ],
         size_pt=10.3, accent_color=EMERALD, space_after=4.5,
@@ -970,9 +970,9 @@ def build_slides() -> List[SlideBuilder]:
     # Left Bottom: Quantitative Attribution Box
     attr_xml = _para(
         [
-            ("定量误差归因结论（test = 884）：", 10.8, True, RED, FONT_MAIN),
+            ("定量误差归因结论（884 条测试集）：", 10.8, True, RED, FONT_MAIN),
             ("原始纯文本 DistilBERT 共错 29 条，接入 EasyOCR 读图后总错跃升至 42 条！其中 ", 10.3, False, BODY, FONT_MAIN),
-            ("22 条（52.38%）为纯 OCR 引发的新增漏报（22 FN / 0 FP）", 10.5, True, RED, FONT_MAIN),
+            ("22 条（52.38%）为纯 OCR 引发的新增漏报（22 条漏报、0 条误报）", 10.5, True, RED, FONT_MAIN),
             ("，分类器自身固有误差 20 条（47.62%），另有 9 条因噪声巧合翻转。", 10.3, False, BODY, FONT_MAIN),
         ],
         align="l", space_after_pt=0, line_pct=122000,
@@ -986,14 +986,14 @@ def build_slides() -> List[SlideBuilder]:
     )
     s8.add_table(
         6.86, 1.34, 5.92, 1.60,
-        col_widths=[1.88, 0.90, 0.78, 0.88, 0.80, 0.68],
-        headers=["方案（均用同一模型）", "Recall", "FPR", "Prec", "F1", "FN"],
+        col_widths=[1.88, 0.86, 0.80, 0.84, 0.76, 0.78],
+        headers=["方案（均用同一模型）", "召回率", "误报率", "精确率", "F1", "漏报数"],
         rows=[
             ["DistilBERT (原始纯文本)", "93.15%", "1.26%", "96.65%", "94.87%", "17"],
             ["EasyOCR + DistilBERT", "85.89%", "0.16%", "99.53%", "92.21%", "35"],
             ["两阶段引入退化 Δ", "-7.26%", "-1.10%", "+2.88%", "-2.66%", "+18"],
         ],
-        font_size=9.4, header_size=9.6,
+        font_size=9.3, header_size=9.4,
         aligns=["l", "ctr", "ctr", "ctr", "ctr", "ctr"],
         highlight_row=2, highlight_bg=RED_BG, highlight_color=RED,
     )
@@ -1069,19 +1069,19 @@ def build_slides() -> List[SlideBuilder]:
 
     s9_r2 = _bullets(
         [
-            ("32L 混合注意力 ViT：", "d=1280, H=16, SwiGLU；28 层 112px 局部窗口 + 4 层全局注意力 [7,15,23,31]，兼顾效率与全局版面。"),
-            ("分辨率预算与对齐：", "锁定像素 64×28² ~ 200×28²，经 2×2 Merger 将视觉序列压缩 4 倍后对齐至 2048 维。"),
+            ("32 层混合注意力视觉编码器：", "隐藏维 1280、16 个注意力头；28 层 112px 局部窗口 + 4 层全局注意力，兼顾效率与整图版面。"),
+            ("分辨率预算与对齐：", "锁定像素 64×28² ~ 200×28²，经 2×2 空间合并层将视觉序列压缩 4 倍后对齐至 2048 维。"),
         ],
-        size_pt=10.0, accent_color=INDIGO, space_after=4.0,
+        size_pt=9.9, accent_color=INDIGO, space_after=4.0,
     )
-    s9.add_card(9.08, 3.06, 3.70, 1.86, "② 视觉编码器与 Merger", s9_r2, accent=INDIGO, bg=WHITE, border=BORDER, title_size=11.6)
+    s9.add_card(9.08, 3.06, 3.70, 1.86, "② 视觉编码器与特征对齐", s9_r2, accent=INDIGO, bg=WHITE, border=BORDER, title_size=11.6)
 
     s9_r3 = _bullets(
         [
-            ("36L GQA + 3D mRoPE：", "d=2048, SwiGLU 11008；分组查询注意力 16Q/2KV 压缩 KV Cache，mRoPE [16,24,24] 保留空间二维坐标。"),
+            ("36 层语言解码器：", "隐藏维 2048，采用分组查询注意力（16 查询头 / 2 键值头）节省显存，结合多模态旋转位置编码保留二维坐标。"),
             ("低秩并行微调：", "冻结全部视觉与底座参数，仅在解码器 7 类线性层注入 ΔW = (α/r)·B·A。"),
         ],
-        size_pt=10.0, accent_color=AMBER, space_after=4.0,
+        size_pt=9.9, accent_color=AMBER, space_after=4.0,
     )
     s9.add_card(9.08, 5.06, 3.70, 1.84, "③ 解码器与 LoRA 挂载", s9_r3, accent=AMBER, bg=WHITE, border=BORDER, title_size=11.6)
     slides.append(s9)
@@ -1181,13 +1181,13 @@ def build_slides() -> List[SlideBuilder]:
         col_widths=[1.85, 4.10],
         headers=["超参数项", "配置取值与设计依据"],
         rows=[
-            ["注入目标层", "36 层解码器全部 7 类线性投影\n(q/k/v/o_proj + gate/up/down_proj)"],
-            ["低秩秩与缩放", "rank r = 16, α = 32 (α/r = 2.0), dropout = 0.05"],
-            ["可训练参数量", "37.15M / 3.79B（仅占 0.98%），ViT/Merger 全冻结"],
-            ["优化器与学习率", "AdamW (lr = 2e-4, wd = 0.01) + 5% Warmup + Cosine"],
-            ["有效批大小", "micro_bs = 2 × grad_accum = 8 → eff_bs = 16"],
-            ["混合精度与显存", "T4: fp16 + GradScaler + fp32 LoRA / L4: bf16\n开启 Gradient Checkpointing，单卡 16 GB 可训"],
-            ["早停选模策略", "每轮结束在 854 条真实 val 集生成评测，取 Epoch 2 最优"],
+            ["注入目标层", "36 层解码器全部 7 类线性投影\n(q/k/v/o_proj 与 gate/up/down_proj)"],
+            ["低秩秩与缩放", "秩 r = 16，缩放系数 α = 32（α/r = 2.0），Dropout = 0.05"],
+            ["可训练参数量", "37.15M / 3.79B（仅占 0.98%），视觉与底座全冻结"],
+            ["优化器与学习率", "AdamW（学习率 2e-4，权重衰减 0.01）+ 5% 预热余弦衰减"],
+            ["等效批大小", "单步批大小 2 × 梯度累积 8 步 = 等效批大小 16"],
+            ["混合精度与显存", "T4 用半精度 FP16（LoRA 保持 FP32）/ L4 用 BF16\n开启梯度检查点，单卡 16 GB 显存可稳定训练"],
+            ["早停选模策略", "每轮结束在 854 条真实验证集评测，选第 2 轮最优权重"],
         ],
         font_size=9.4, header_size=9.8,
         aligns=["l", "l"],
@@ -1217,7 +1217,7 @@ def build_slides() -> List[SlideBuilder]:
         (["System", "指令"], ["label = -100", "(忽略)"], 1.08, SLATE_CHIP, MUTED, BODY),
         (["<image>", "视觉 Token"], ["label = -100", "(仅作条件)"], 1.44, SKY_BG, BLUE, NAVY),
         (["User", "任务提示"], ["label = -100", "(忽略)"], 1.08, SLATE_CHIP, MUTED, BODY),
-        (["Assistant JSON", "+ <|im_end|>"], ["label = y_t", "计入 CE Loss!"], 1.98, EMERALD_BG, EMERALD, EMERALD),
+        (["Assistant JSON", "+ <|im_end|>"], ["label = y_t", "计入交叉熵损失"], 1.98, EMERALD_BG, EMERALD, EMERALD),
     ]
     tx = 6.90
     for seg_top, seg_bot, seg_w, seg_bg, seg_bd, seg_fg in tok_segs:
@@ -1271,17 +1271,17 @@ def build_slides() -> List[SlideBuilder]:
     # Top Full-Width 6-row Benchmark Table
     s12.add_table(
         0.55, 1.04, 12.23, 2.48,
-        col_widths=[2.14, 1.12, 0.83, 0.83, 0.83, 0.83, 0.83, 4.82],
-        headers=["模型方案", "输入模态", "Recall", "FPR", "Prec", "F1", "Acc", "核心特征 / 截图专项表现"],
+        col_widths=[2.22, 1.12, 0.82, 0.82, 0.82, 0.78, 0.82, 4.83],
+        headers=["模型方案", "输入模态", "召回率", "误报率", "精确率", "F1", "准确率", "核心特征 / 截图专项表现"],
         rows=[
-            ["① n-gram + LR", "纯文本", "95.97%", "2.36%", "94.07%", "95.01%", "97.17%", "权重仅 ~1.1 MB · 5/7 诈骗类 100% 召回"],
-            ["② DistilBERT (T=1.41)", "纯文本", "93.15%", "1.26%", "96.65%", "94.87%", "97.17%", "ECE 0.0160 · 纯文本最低误报上界基准"],
-            ["③ EasyOCR + DistilBERT", "截图两阶段", "85.89%", "0.16%", "99.53%", "92.21%", "95.93%", "Recall 骤降 -7.26% · OCR 引发 22 条漏报 (52.4%)"],
+            ["① n-gram + 逻辑回归", "纯文本", "95.97%", "2.36%", "94.07%", "95.01%", "97.17%", "权重仅 ~1.1 MB · 5/7 诈骗类 100% 召回"],
+            ["② DistilBERT (T=1.41)", "纯文本", "93.15%", "1.26%", "96.65%", "94.87%", "97.17%", "期望校准误差 0.0160 · 纯文本最低误报基准"],
+            ["③ EasyOCR + DistilBERT", "截图两阶段", "85.89%", "0.16%", "99.53%", "92.21%", "95.93%", "召回率骤降 -7.26% · OCR 引发 22 条漏报 (52.4%)"],
             ["④ Zero-shot VLM (3B)", "截图端到端", "75.81%", "25.63%", "53.56%", "62.77%", "74.77%", "正常短信误报 163 条，过度预警不可直接上线"],
-            ["⑤ LoRA VLM v1 (整句)", "截图端到端", "97.58%", "2.83%", "93.08%", "95.28%", "97.29%", "全句抄录偏冗长 · 验证耗时 18m15s"],
-            ["⑥ LoRA VLM v2 (精简 ★)", "截图端到端", "93.15%", "1.89%", "95.06%", "94.09%", "96.72%", "FPR 较 v1 降 33% · 挽救 21/22 (95.45%) · 3× 提速"],
+            ["⑤ LoRA VLM v1 (整句)", "截图端到端", "97.58%", "2.83%", "93.08%", "95.28%", "97.29%", "全句抄录偏冗长 · 验证耗时 18 分 15 秒"],
+            ["⑥ LoRA VLM v2 (精简 ★)", "截图端到端", "93.15%", "1.89%", "95.06%", "94.09%", "96.72%", "误报率较 v1 降 33% · 挽救 21/22 (95.45%) · 3× 提速"],
         ],
-        font_size=8.9, header_size=9.5,
+        font_size=8.9, header_size=9.4,
         aligns=["l", "ctr", "ctr", "ctr", "ctr", "ctr", "ctr", "l"],
         highlight_row=5, highlight_bg=EMERALD_BG, highlight_color=EMERALD,
         row_weights=[0.90, 0.96, 0.96, 0.96, 0.96, 0.96, 1.02],
@@ -1294,14 +1294,14 @@ def build_slides() -> List[SlideBuilder]:
     # Bottom Ablation Takeaway Bar
     abl_xml = _para(
         [
-            ("Epoch 消融与版本演进结论：", 10.4, True, NAVY, FONT_MAIN),
-            ("V1（5 轮，Val F1: 91.79%→", 10.1, False, BODY, FONT_MAIN),
-            ("96.00% Ep2", 10.1, True, BLUE, FONT_MAIN),
+            ("多轮消融与版本演进结论：", 10.4, True, NAVY, FONT_MAIN),
+            ("V1（5 轮，验证 F1: 91.79%→", 10.1, False, BODY, FONT_MAIN),
+            ("96.00% 第 2 轮", 10.1, True, BLUE, FONT_MAIN),
             ("→95.98%→95.58%→95.71%）与 V2（3 轮，94.58%→", 10.1, False, BODY, FONT_MAIN),
-            ("95.91% Ep2", 10.1, True, EMERALD, FONT_MAIN),
+            ("95.91% 第 2 轮", 10.1, True, EMERALD, FONT_MAIN),
             ("→95.52%）均在 ", 10.1, False, BODY, FONT_MAIN),
-            ("Epoch 2", 10.2, True, NAVY, FONT_MAIN),
-            (" 触顶，第 3 轮起微幅过拟合；V2 在几乎持平纯文本 DistilBERT（94.87%）的同时，兼得端到端抗 OCR 畸变、低误报（1.89%）、3× 推理提速与精简原图短语输出。", 10.1, False, BODY, FONT_MAIN),
+            ("第 2 轮（Epoch 2）", 10.2, True, NAVY, FONT_MAIN),
+            (" 触顶，第 3 轮起微幅过拟合；V2 在几乎持平纯文本 DistilBERT（94.87%）的同时，兼得抗 OCR 畸变、低误报（1.89%）、3× 提速与精简原图短语输出。", 10.1, False, BODY, FONT_MAIN),
         ],
         align="l", space_after_pt=0, line_pct=118000,
     )
@@ -1367,9 +1367,9 @@ def build_slides() -> List[SlideBuilder]:
     # Top Left: Summary Card
     s14_sum = _bullets(
         [
-            ("文本双基线扎实：", "零词表 n-gram（1.1 MB, F1 95.01%）与校准 DistilBERT（FPR 1.26%, ECE 0.0160）确立清晰下界与上界。"),
-            ("定量定位 OCR 瓶颈：", "配对归因证明 EasyOCR 字符畸变贡献 52.38% 截图误差（Recall 骤降 7.26%）。"),
-            ("端到端 LoRA 破局：", "仅微调 0.98% 参数 + V2 精简短语监督，实现 F1 94.09%、FPR 1.89%、95.45% OCR 漏报挽救与 3× 推理提速。"),
+            ("文本双基线扎实：", "零词表 n-gram（1.1 MB, F1 95.01%）与校准 DistilBERT（误报率 1.26%、校准误差 0.0160）确立清晰下界与上界。"),
+            ("定量定位 OCR 瓶颈：", "配对归因证明 EasyOCR 字符畸变贡献 52.38% 截图误差（召回率骤降 7.26%）。"),
+            ("端到端 LoRA 破局：", "仅微调 0.98% 参数 + V2 精简短语监督，实现 F1 94.09%、误报率 1.89%、95.45% OCR 漏报挽救与 3× 推理提速。"),
         ],
         size_pt=10.2, accent_color=BLUE, space_after=4.5,
     )
@@ -1379,7 +1379,7 @@ def build_slides() -> List[SlideBuilder]:
     s14_fut = _bullets(
         [
             ("中文电诈与多应用扩展：", "扩充中文微信/支付宝/短信截图与二维码钓鱼样本，增强本土高频骗局泛化。"),
-            ("端侧轻量化与 4-bit 量化：", "探索 AWQ / GGUF 量化与蒸馏小模型，推动端到端多模态识别向手机本地离线部署演进。"),
+            ("端侧轻量化与 4-bit 量化：", "探索 4-bit 权重量化与小模型蒸馏，推动端到端多模态识别向手机本地离线部署演进。"),
             ("多轮对话上下文防诈：", "支持连续多张聊天长截图联合推理，防范「杀猪盘」等渐进式情绪诱导骗局。"),
         ],
         size_pt=10.2, accent_color=EMERALD, space_after=4.5,
@@ -1397,9 +1397,9 @@ def build_slides() -> List[SlideBuilder]:
         headers=["成员姓名", "占比", "核心负责模块与主要产出"],
         rows=[
             ["成员 1（待填）", "20%", "老年防诈需求与竞品调研；官方数据清洗、全局 sample_id 对齐与三主题防作弊手机截图渲染管线"],
-            ["成员 2（待填）", "20%", "n-gram + LR 基线全流程实现（零词表 FNV-1a 哈希特征、训练与阈值标定）及全组统评与对比图表"],
-            ["成员 3（待填）", "20%", "DistilBERT 模型全流程（2-Epoch 全量微调、LBFGS 温度校准、EasyOCR 两阶段流水线与误差归因）"],
-            ["成员 4（待填）", "20%", "Qwen2.5-VL-3B 模型全流程（选型、Zero-shot 基线、V1→V2 监督构造、LoRA 微调与 Epoch 消融）"],
+            ["成员 2（待填）", "20%", "n-gram + 逻辑回归基线全流程（零词表哈希特征、训练与阈值标定）及全组统一评测与对比图表"],
+            ["成员 3（待填）", "20%", "DistilBERT 模型全流程（2 轮全量微调、温度缩放校准、EasyOCR 两阶段流水线与误差归因）"],
+            ["成员 4（待填）", "20%", "Qwen2.5-VL-3B 模型全流程（选型、零样本基线、V1→V2 监督构造、LoRA 微调与多轮消融）"],
             ["成员 5（待填）", "20%", "Gradio 适老化交互网页集成与在线展示、技术报告统稿排版、14 页汇报 PPT 整合与课堂主讲"],
         ],
         font_size=9.2, header_size=9.6,
