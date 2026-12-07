@@ -14,7 +14,7 @@
 | 📦 **GitHub Release 资产包** | [releases/tag/v1.0-artifacts](https://github.com/primeszml/DL_group_homework/releases/tag/v1.0-artifacts) | 一键拉取最优 LoRA 权重、DistilBERT 权重与 884 张统一测试截图（免登录） |
 | 🤗 **HF 权重备份仓库** | [brightml/checkwithus-checkpoints](https://huggingface.co/brightml/checkwithus-checkpoints) | 托管 `ngram/`、`distilbert/` 与 `vlm_lora/`（v2 最优 Epoch 2）完整权重 |
 | 📄 **最终技术报告** | [PDF](deliverables/CheckWithUs_技术报告.pdf) · [DOCX](deliverables/CheckWithUs_技术报告.docx) · [Markdown 源码](docs/CheckWithUs_技术报告.md) | 覆盖全部 6 大必填章节，含 DistilBERT / VLM 网络结构图与 5 张实证图表（15 页精排版） |
-| 🎞️ **课堂汇报幻灯片** | [PPTX（可编辑）](deliverables/CheckWithUs_课堂汇报.pptx) · [PDF 预览](deliverables/CheckWithUs_课堂汇报.pdf) | 14 页 16:9 宽屏演示文稿（需求调研、数据、n-gram、DistilBERT+结构图、VLM LoRA+结构图与网页展示） |
+| 🎞️ **课堂汇报幻灯片** | [PPTX（可编辑）](deliverables/CheckWithUs_课堂汇报.pptx) · [PDF 预览](deliverables/CheckWithUs_课堂汇报.pdf) | 13 页 16:9 宽屏演示文稿（需求调研、数据、n-gram、DistilBERT+结构图、VLM LoRA+结构图与网页展示） |
 | 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 9 分 30 秒逐页讲稿节奏表 + 9 道高频评审答辩 Q&A |
 | ✅ **项目验收清单** | [task_checklist.md](docs/task_checklist.md) | 对齐课程题库要求的逐项完成度与产物索引 |
 | 🧩 **源码原理与微调文档** | [src/](src/README.md) · [数据构造](src/data/README.md) · [基线模型](src/baselines/README.md) · [VLM 微调](src/vlm/README.md) · [误差归因](src/eval/README.md) | 详述各方法原理、模型结构、LoRA 策略、工程改动与 `-100` 监督方式 |
@@ -106,7 +106,7 @@ python web/app.py --port 7860
 **一键重生成技术报告与汇报 PPT**：
 ```bash
 python scripts/build_report.py   # 由 docs/CheckWithUs_技术报告.md 与图表生成 PDF & DOCX
-python scripts/build_pptx.py     # 由 results/metrics/*.json 与图表生成 14 页可编辑 PPTX
+python scripts/build_pptx.py     # 由 results/metrics/*.json 与图表生成 13 页可编辑 PPTX
 ```
 
 ---
@@ -123,7 +123,7 @@ DL_group_homework/
 ├── deliverables/                          # 【最终提交物】可直接上传课程平台
 │   ├── CheckWithUs_技术报告.pdf           # 15 页精排版技术报告（含 2 张网络结构图 + 5 张实证图）
 │   ├── CheckWithUs_技术报告.docx          # 自包含嵌入图像的 Word 版技术报告
-│   ├── CheckWithUs_课堂汇报.pptx          # 14 页 16:9 可编辑汇报幻灯片
+│   ├── CheckWithUs_课堂汇报.pptx          # 13 页 16:9 可编辑汇报幻灯片
 │   └── CheckWithUs_课堂汇报.pdf           # 汇报幻灯片 PDF 预览版
 ├── docs/                                  # 报告源码、汇报讲稿、模型结构详解与项目管理文档
 │   ├── CheckWithUs_技术报告.md            # 技术报告完整 Markdown 源码
@@ -143,7 +143,7 @@ DL_group_homework/
 │   └── 06_web_demo.ipynb
 ├── scripts/                               # 自动化文档、架构图与幻灯片构建脚本
 │   ├── build_report.py                    # Markdown -> 带内嵌图 HTML -> PDF / DOCX
-│   ├── build_pptx.py                      # OpenXML 编程生成 14 页高对比度汇报 PPTX
+│   ├── build_pptx.py                      # OpenXML 编程生成 13 页高对比度汇报 PPTX
 │   └── build_arch_diagrams.py             # 自动生成 DistilBERT 与 Qwen2.5-VL + LoRA 纯网络结构图
 ├── src/                                   # 模块化核心 Python 源码（含各子目录详细原理与微调 README）
 │   ├── README.md                          # 核心源码总览与端到端技术链路导航

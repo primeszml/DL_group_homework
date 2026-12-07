@@ -1,6 +1,6 @@
-"""Build a 14-slide, 16:9 widescreen, natively editable OpenXML `.pptx` presentation.
+"""Build a 13-slide, 16:9 widescreen, natively editable OpenXML `.pptx` presentation.
 
-Matches the 8-part classroom presentation outline:
+Matches the classroom presentation outline:
   0. Cover (P01)
   1. Needs Research & Existing Products (P02)
   2. Traditional Methods: Data Split & Processing (P03)
@@ -8,7 +8,6 @@ Matches the 8-part classroom presentation outline:
   4. DistilBERT Fine-tuning: Architecture, Text Results & OCR Bottleneck (P06-P08)
   5. VLM LoRA Fine-tuning: Selection/Arch, SFT Data V1->V2, Strategy/Loss, Results (P09-P12)
   6. Web App Showcase (P13)
-  7. Closing / Summary / Division / Q&A (P14)
 
 Zero external pip dependencies (Python stdlib zipfile + XML + Pillow for exact
 image aspect ratios), ensuring full editability in PowerPoint, WPS, Keynote, and LibreOffice.
@@ -475,66 +474,50 @@ class SlideBuilder:
 
 
 def build_slides() -> List[SlideBuilder]:
-    total = 14
+    total = 13
     slides: List[SlideBuilder] = []
 
     # =========================================================================
-    # SLIDE 1: 0 · 开始页 (Cover)
+    # SLIDE 1: 0 · 开始页 (Cover — clean full-width layout without right KPI panel)
     # =========================================================================
     s1 = SlideBuilder(1, total, bg_color=NAVY_DARK)
-    s1.add_rect(0.0, 0.0, 0.20, 7.5, fill=BLUE)
-    s1.add_rect(0.20, 0.0, 9.35, 7.5, fill=NAVY)
-    s1.add_rect(9.55, 0.0, 3.783, 7.5, fill=NAVY_PANEL)
-    s1.add_rect(0.20, 0.0, 0.07, 7.5, fill=EMERALD)
+    s1.add_rect(0.0, 0.0, 0.22, 7.5, fill=BLUE)
+    s1.add_rect(0.22, 0.0, 13.113, 7.5, fill=NAVY)
+    s1.add_rect(0.22, 0.0, 0.075, 7.5, fill=EMERALD)
+    s1.add_rect(0.295, 5.18, 13.038, 2.32, fill=NAVY_PANEL)
 
-    s1.add_pill(0.80, 0.72, 4.35, 0.36, "研究生《深度学习基础》大作业 · 选题一", fill=BLUE, text_color=WHITE, size_pt=11.0)
+    s1.add_pill(1.05, 0.88, 4.45, 0.38, "研究生《深度学习基础》大作业 · 选题一", fill=BLUE, text_color=WHITE, size_pt=11.5)
 
     title_xml = (
-        _para([("Check With Us", 42.0, True, WHITE, FONT_MAIN)], space_after_pt=6, line_pct=105000)
-        + _para([("面向老年人与家属的多模态诈骗信息识别", 24.5, True, "DBEAFE", FONT_MAIN)], space_after_pt=14, line_pct=115000)
+        _para([("Check With Us", 48.0, True, WHITE, FONT_MAIN)], space_after_pt=8, line_pct=105000)
+        + _para([("面向老年人与家属的多模态诈骗信息识别", 28.0, True, "DBEAFE", FONT_MAIN)], space_after_pt=16, line_pct=115000)
         + _para(
-            [("从轻量文本基线（n-gram / DistilBERT）到两阶段（EasyOCR + DistilBERT）再到端到端 Qwen2.5-VL-3B LoRA 精简短语微调的完整实验闭环", 12.5, False, "BFDBFE", FONT_MAIN)],
+            [("从轻量文本基线（n-gram / DistilBERT）到两阶段（EasyOCR + DistilBERT）再到端到端 Qwen2.5-VL-3B LoRA 精简短语微调的完整实验闭环", 13.5, False, "BFDBFE", FONT_MAIN)],
             space_after_pt=0, line_pct=135000,
         )
     )
-    s1.add_textbox(0.80, 1.38, 8.30, 3.25, title_xml)
+    s1.add_textbox(1.05, 1.52, 11.20, 2.55, title_xml)
 
-    # Progression pills on cover
+    # 4 balanced progression pills spanning full width
     step_pills = [
         ("① n-gram 轻量基线 (1.1 MB)", "1D4ED8"),
         ("② DistilBERT 校准微调", "0F766E"),
         ("③ EasyOCR 误差归因", "B45309"),
         ("④ Qwen2.5-VL-3B LoRA v2", EMERALD),
     ]
-    px = 0.80
+    px = 1.05
     for txt, col in step_pills:
-        pw = 2.08 if "n-gram" in txt else (2.20 if "LoRA" in txt else 1.94)
-        s1.add_pill(px, 4.68, pw, 0.36, txt, fill=col, text_color=WHITE, size_pt=9.5)
-        px += pw + 0.11
+        pw = 2.66
+        s1.add_pill(px, 4.34, pw, 0.40, txt, fill=col, text_color=WHITE, size_pt=10.5)
+        px += pw + 0.19
 
-    # Bottom info card on cover
+    # Bottom full-width info card on cover
     meta_xml = (
-        _para([("汇报小组成员：", 11.5, True, "93C5FD", FONT_MAIN), ("成员 1 ～ 成员 5（待填）   ｜   5 人小组 · 各占 20%", 11.5, False, WHITE, FONT_MAIN)], space_after_pt=5, line_pct=120000)
-        + _para([("开源仓库：", 10.5, True, "93C5FD", FONT_MAIN), ("github.com/primeszml/DL_group_homework", 10.5, False, "E2E8F0", FONT_MONO)], space_after_pt=4, line_pct=118000)
-        + _para([("在线演示：", 10.5, True, "93C5FD", FONT_MAIN), ("huggingface.co/spaces/brightml/check-with-us", 10.5, False, "6EE7B7", FONT_MONO)], space_after_pt=0, line_pct=118000)
+        _para([("汇报小组成员：", 12.0, True, "93C5FD", FONT_MAIN), ("成员 1 ～ 成员 5（待填）     ｜     5 人小组 · 各占 20%", 12.0, False, WHITE, FONT_MAIN)], space_after_pt=6, line_pct=120000)
+        + _para([("开源仓库：", 11.0, True, "93C5FD", FONT_MAIN), ("github.com/primeszml/DL_group_homework", 11.0, False, "E2E8F0", FONT_MONO)], space_after_pt=4, line_pct=118000)
+        + _para([("在线演示：", 11.0, True, "93C5FD", FONT_MAIN), ("huggingface.co/spaces/brightml/check-with-us", 11.0, False, "6EE7B7", FONT_MONO)], space_after_pt=0, line_pct=118000)
     )
-    s1.add_rect(0.80, 5.42, 8.30, 1.32, fill="1E293B", line_color="334155", line_pt=1.0, rounded=True, adj=4000, body_xml=meta_xml, pad_lr=0.20, pad_tb=0.14, valign="ctr")
-
-    # Right dark panel: 4 KPI cards
-    s1.add_textbox(
-        9.88, 0.65, 3.15, 0.38,
-        _para([("884 条真实测试集核心结果", 12.0, True, "93C5FD", FONT_MAIN)], align="l", space_after_pt=0),
-    )
-    kpis_cover = [
-        ("94.09%", "LoRA VLM v2 测试集 F1", "v1 全句证据版达 95.28%", EMERALD),
-        ("1.89%", "正常短信误报率", "较零样本 25.63% 压降 93%", BLUE),
-        ("95.45%", "OCR 漏报端到端挽救率", "21 / 22 条 OCR 错漏截屏被拦回", AMBER),
-        ("0.98%", "LoRA 仅微调参数占比", "37.15M / 3.79B · 推理提速 3×", "38BDF8"),
-    ]
-    ky = 1.18
-    for val, lbl, sub, acc in kpis_cover:
-        s1.add_kpi_box(9.88, ky, 3.05, 1.30, val, lbl, sub, accent=acc, bg="1E293B", border="334155", dark=True)
-        ky += 1.46
+    s1.add_rect(1.05, 5.52, 11.21, 1.38, fill="1E293B", line_color="334155", line_pt=1.0, rounded=True, adj=3600, body_xml=meta_xml, pad_lr=0.24, pad_tb=0.14, valign="ctr")
     slides.append(s1)
 
     # =========================================================================
@@ -1353,75 +1336,6 @@ def build_slides() -> List[SlideBuilder]:
     )
     s13.add_card(8.48, 5.52, 4.30, 1.38, "在线体验与项目链接", s13_c3, accent=NAVY, bg=SKY_BG, border=SKY_BORDER, title_size=11.4, body_offset_y=0.38)
     slides.append(s13)
-
-    # =========================================================================
-    # SLIDE 14: 7 · 结束页 (Summary + Future Work + 5-Member Division + Q&A)
-    # =========================================================================
-    s14 = SlideBuilder(14, total)
-    s14.add_chrome(
-        "07 · 总结与致谢",
-        "项目总结、未来展望与团队分工",
-        "构建从 1.1 MB 轻量基线到端到端多模态 LoRA VLM 的完整反诈实验闭环与在线展示系统",
-    )
-
-    # Top Left: Summary Card
-    s14_sum = _bullets(
-        [
-            ("文本双基线扎实：", "零词表 n-gram（1.1 MB, F1 95.01%）与校准 DistilBERT（误报率 1.26%、校准误差 0.0160）确立清晰下界与上界。"),
-            ("定量定位 OCR 瓶颈：", "配对归因证明 EasyOCR 字符畸变贡献 52.38% 截图误差（召回率骤降 7.26%）。"),
-            ("端到端 LoRA 破局：", "仅微调 0.98% 参数 + V2 精简短语监督，实现 F1 94.09%、误报率 1.89%、95.45% OCR 漏报挽救与 3× 推理提速。"),
-        ],
-        size_pt=10.2, accent_color=BLUE, space_after=4.5,
-    )
-    s14.add_card(0.55, 1.08, 5.98, 2.24, "核心研究结论总结", s14_sum, accent=BLUE, bg=WHITE, border=BORDER)
-
-    # Top Right: Future Work Card
-    s14_fut = _bullets(
-        [
-            ("中文电诈与多应用扩展：", "扩充中文微信/支付宝/短信截图与二维码钓鱼样本，增强本土高频骗局泛化。"),
-            ("端侧轻量化与 4-bit 量化：", "探索 4-bit 权重量化与小模型蒸馏，推动端到端多模态识别向手机本地离线部署演进。"),
-            ("多轮对话上下文防诈：", "支持连续多张聊天长截图联合推理，防范「杀猪盘」等渐进式情绪诱导骗局。"),
-        ],
-        size_pt=10.2, accent_color=EMERALD, space_after=4.5,
-    )
-    s14.add_card(6.80, 1.08, 5.98, 2.24, "未来优化与落地展望", s14_fut, accent=EMERALD, bg=WHITE, border=BORDER)
-
-    # Middle: 5-Member Division Table
-    s14.add_textbox(
-        0.55, 3.44, 12.23, 0.26,
-        _para([("五人团队分工一览（各占 20% 贡献，成员姓名待填）", 11.2, True, NAVY, FONT_MAIN)], space_after_pt=0),
-    )
-    s14.add_table(
-        0.55, 3.74, 12.23, 1.92,
-        col_widths=[1.80, 0.90, 9.53],
-        headers=["成员姓名", "占比", "核心负责模块与主要产出"],
-        rows=[
-            ["成员 1（待填）", "20%", "老年防诈需求与竞品调研；官方数据清洗、全局 sample_id 对齐与三主题防作弊手机截图渲染管线"],
-            ["成员 2（待填）", "20%", "n-gram + 逻辑回归基线全流程（零词表哈希特征、训练与阈值标定）及全组统一评测与对比图表"],
-            ["成员 3（待填）", "20%", "DistilBERT 模型全流程（2 轮全量微调、温度缩放校准、EasyOCR 两阶段流水线与误差归因）"],
-            ["成员 4（待填）", "20%", "Qwen2.5-VL-3B 模型全流程（选型、零样本基线、V1→V2 监督构造、LoRA 微调与多轮消融）"],
-            ["成员 5（待填）", "20%", "Gradio 适老化交互网页集成与在线展示、技术报告统稿排版、14 页汇报 PPT 整合与课堂主讲"],
-        ],
-        font_size=9.2, header_size=9.6,
-        aligns=["ctr", "ctr", "l"],
-        row_weights=[0.85, 1.0, 1.0, 1.0, 1.0, 1.0],
-    )
-
-    # Bottom Dark Navy Thank-You Banner
-    ty_xml = (
-        _para([("感谢各位老师与同学聆听！欢迎批评指正与提问交流（Q & A）", 18.5, True, WHITE, FONT_MAIN)], align="ctr", space_after_pt=5, line_pct=110000)
-        + _para(
-            [
-                ("GitHub 仓库：", 10.2, True, "93C5FD", FONT_MAIN),
-                ("github.com/primeszml/DL_group_homework", 10.2, False, "E2E8F0", FONT_MONO),
-                ("     ｜     在线体验：", 10.2, True, "6EE7B7", FONT_MAIN),
-                ("huggingface.co/spaces/brightml/check-with-us", 10.2, False, "D1FAE5", FONT_MONO),
-            ],
-            align="ctr", space_after_pt=0, line_pct=110000,
-        )
-    )
-    s14.add_rect(0.55, 5.82, 12.23, 1.12, fill=NAVY, line_color=BLUE, line_pt=1.2, rounded=True, adj=4000, body_xml=ty_xml, pad_lr=0.20, pad_tb=0.10, valign="ctr")
-    slides.append(s14)
 
     return slides
 
