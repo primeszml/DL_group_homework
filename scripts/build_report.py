@@ -34,9 +34,10 @@ def _inline_md(text: str) -> str:
     # Links [label](url)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
     # Simple inline LaTeX math prettifier for our handful of formulas
-    s = s.replace("$2^{18} = 262{,}144$", "2<sup>18</sup> = 262,144")
-    s = s.replace("$10^{-6}$", "10<sup>-6</sup>")
-    s = s.replace("$T = 1.4072$", "<em>T</em> = 1.4072")
+    s = s.replace("$2^{18} = 262{,}144$", '<span style="white-space:nowrap;">2<sup>18</sup> = 262,144</span>')
+    s = s.replace("$10^{-6}$", '<span style="white-space:nowrap;">10<sup>-6</sup></span>')
+    s = s.replace("$T = 1.4072$", '<span style="white-space:nowrap;"><em>T</em> = 1.4072</span>')
+    s = s.replace("$1 / \\sqrt{|F(x)|}$", '<span style="white-space:nowrap;">1 / √|<em>F</em>(<em>x</em>)|</span>')
     s = s.replace("`256×28² ~ 512×28²`", "<code>256×28² ~ 512×28²</code>")
     return s
 
@@ -49,7 +50,8 @@ def _embed_img_tag(alt: str, rel_path: str, base_dir: Path, for_docx: bool = Fal
         src = f"file://{img_path}"
     else:
         b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
-        src = f"data:image/png;base64,{b64}"
+        mime = "image/jpeg" if img_path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+        src = f"data:{mime};base64,{b64}"
     return (
         f'<figure class="fig">'
         f'<img src="{src}" alt="{html.escape(alt)}"/>'
@@ -159,8 +161,10 @@ def md_to_html_body(md_text: str, base_dir: Path, for_docx: bool = False) -> str
             out.append("<ul>" + "".join(items) + "</ul>")
             continue
 
-        # Ordered list
-        if re.match(r"^\d+\.\s+", stripped):
+        # Ordered list (preserve starting number if list continues after a figure)
+        m_ol = re.match(r"^(\d+)\.\s+", stripped)
+        if m_ol:
+            start_num = int(m_ol.group(1))
             items = []
             while i < n and (re.match(r"^\s*\d+\.\s+", lines[i]) or re.match(r"^\s{2,}-\s+", lines[i])):
                 if re.match(r"^\s*\d+\.\s+", lines[i]):
@@ -171,7 +175,8 @@ def md_to_html_body(md_text: str, base_dir: Path, for_docx: bool = False) -> str
                     if items:
                         items[-1] = items[-1][:-5] + f'<div class="sub-li">• {_inline_md(sub_txt)}</div></li>'
                 i += 1
-            out.append("<ol>" + "".join(items) + "</ol>")
+            ol_open = f'<ol start="{start_num}">' if start_num != 1 else "<ol>"
+            out.append(ol_open + "".join(items) + "</ol>")
             continue
 
         # Paragraph
