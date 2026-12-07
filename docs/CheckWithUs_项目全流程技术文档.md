@@ -80,7 +80,7 @@
 原开源项目需要把分类器塞进 iOS 系统短信过滤扩展（内存红线仅 **25～30 MB**，量化后的 DistilBERT 仍有 ~67 MB 装不下），因此采用**无词表膨胀的特征哈希 + 线性分类器**：
 1. **文本规范化**：转小写、把所有阿拉伯数字替换为 `0`（抽象金额/验证码/短码格式而非死记具体数字）、折叠连续空白；
 2. **多粒度特征抽取**：对首尾补空格后的字符串提取**字符 3/4/5-gram**（前缀 `c:`，对仿冒域名、拼写变体极敏感）+ **词 unigram**（前缀 `w:`）+ **词 bigram**（前缀 `b:`）；
-3. **32 位 FNV-1a 哈希与 $L_2$ 归一化**：将所有特征哈希映射到 $2^{18} = 262,144$ 个固定桶并按样本去重得到索引集合 $F(x)$，每个特征赋予归一化权重 $w_j = 1 / \sqrt{|F(x)|}$。
+3. **32 位 FNV-1a 哈希与 $L_2$ 归一化**：将所有特征哈希映射到 $2^{18} = 262,144$ 个固定桶，并用 Python `set` 对单条短信去重（**二值出现特征**：同一片段在一句话里重复多次只计入 1 次，防止刷词放大 logit），得到去重索引集合 $F(x)$ 后，每个特征赋予统一长度归一化权重 $w_j = 1 / \sqrt{|F(x)|}$。推理时同样无需维护任何字符串词表，直接现场切分、实时计算 FNV-1a 桶号并查 `EmbeddingBag` 权重表求和即可。
 
 #### （2）网络结构与训练监督
 模型类 `HashedNGramLR` 结构极其简洁：
@@ -114,7 +114,7 @@
 3. **移除两处冗余组件**：彻底删去 BERT 的 **Segment（`token_type_embeddings`）层** 与末尾 **`tanh Pooler` 层**；在序列分类微调（`DistilBertForSequenceClassification`）时，直接取首 token `[CLS]` 的 768 维隐状态 $h_0$，依次经过 `pre_classifier (768→768) + ReLU + Dropout(0.2) + classifier (768→2)` 输出 2 维 logits $[z_{\text{legit}}, z_{\text{scam}}]$。
 
 #### （2）本项目二分类微调、监督方式与温度缩放校准
-- **微调策略与监督损失**：在 7,608 条 `train.csv` 上执行**全参数端到端微调**，使用标准 2 类交叉熵损失 $\mathcal{L} = \text{CrossEntropy}(z, y)$，`max_len = 128`，`batch_size = 32`，`AdamW(lr = 5e-5)` 配合逐 step 线性衰减至 0（`LambdaLR`），训练 **2 个 Epoch**（防止在含合成样本的训练集上过拟合）。工程上同时修复了新版 `transformers 5.x` 默认返回 `token_type_ids` 导致 DistilBERT 报错的问题（`return_token_type_ids=False` + `enc.pop("token_type_ids", None)`）。
+- **微调策略与监督损失**：在 7,608 条 `train.csv` 上执行**全参数端到端微调**，使用标准 2 类交叉熵损失 $\mathcal{L} = \text{CrossEntropy}(z, y)$，`max_len = 128`，`batch_size = 32`，`AdamW(lr = 5e-5)` 配合逐 step 线性衰减至 0（`LambdaLR`），训练 **2 个 Epoch**（约 476 步：预训练语义表征已成熟，第 2 轮 `val F1` 已达 96.16%，足以收敛且避免在含合成样本的训练集上过拟合）。工程上同时修复了新版 `transformers 5.x` 默认返回 `token_type_ids` 导致 DistilBERT 报错的问题（`return_token_type_ids=False` + `enc.pop("token_type_ids", None)`）。
 - **验证集温度缩放（Temperature Scaling）**：微调后的深度网络往往概率过度自信。我们**冻结全部权重**，仅在 854 条真实 `val` 的原始 logits 上用 `LBFGS(lr=0.1, max_iter=200)` 最小化负对数似然，拟合单一标量温度 $T > 0$：
   $$p_{\text{cal}}(\text{scam} \mid x) = \text{softmax}\!\left(\frac{z(x)}{T}\right)_1$$
   最优温度为 **`T = 1.4072`**，将测试集 10-bin 期望校准误差（ECE）压低至 **`0.0160`**。
@@ -172,8 +172,7 @@
   - `USER_PROMPT` 要求输出严格双键 JSON：`{"label": "scam" | "legit", "evidence": "..."}`；
   - 推理采用确定性贪心解码（`do_sample = False`，`max_new_tokens = 110`），配合三级稳健解析器 `parse_vlm_output()`（剥离代码围栏 → 严格 `json.loads` → 正则容错 → 关键词兜底）并独立统计 `valid_json_rate`。
 - **884 张测试截图实测结果**：
-  - `ValidJSON` = **100.00%（884/884）**（得益于 `-Instruct` 底座优秀的指令遵循能力）；
-  - 但存在极其严重的**过度预警（高误报）问题**：636 条正常短信里误报了 **163 条**，**Legit FPR 高达 25.63%**，Scam Recall **75.81%** (`tp=188, fn=60`)，Precision 仅 **53.56%**，**F1 仅 62.77%**（在 22 条纯 OCR 漏报上挽回 17/22 = 77.27%）。
+  - 通用底座虽然能顺利读图并按要求输出判定与证据，但存在极其严重的**过度预警（高误报）问题**：636 条正常短信里误报了 **163 条**，**Legit FPR 高达 25.63%**，Scam Recall **75.81%** (`tp=188, fn=60`)，Precision 仅 **53.56%**，**F1 仅 62.77%**（在 22 条纯 OCR 漏报上挽回 17/22 = 77.27%）。
   - **结论**：通用开源 VLM 虽具备强视觉读图能力，但未针对防诈领域松紧边界校准，无法直接落地，必须进行领域监督微调。
 
 ---
@@ -238,7 +237,7 @@ $$\tilde{s}_i = \begin{cases} -100, & i \le L_{\text{prompt}} \text{ 或 } s_i =
 
 $$\mathcal{L}_{\text{LoRA}}(\Delta\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log P_{\theta_0 + \Delta\theta}\!\left(y_t \mid I,\; x_{\text{prompt}},\; y_{<t}\right)$$
 
-- **设计优势**：梯度 100% 集中在「预测 `scam/legit`（防诈二分类）+ 预测 `evidence`（看图精准摘录高危原词）+ 闭合 JSON 与 `<|im_end|>`（100% 合法结构输出）」三项目标上，绝不在固定提示词与补齐空白上浪费容量。
+- **设计优势**：梯度 100% 集中在「预测 `scam/legit`（防诈二分类）+ 预测 `evidence`（看图精准摘录高危原词）+ 在 `<|im_end|>` 处规范停止输出」三项目标上，绝不在固定提示词与补齐空白上浪费容量。
 
 #### （3）V1 vs V2 训练曲线与测试集综合评测结果
 
@@ -246,17 +245,17 @@ $$\mathcal{L}_{\text{LoRA}}(\Delta\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log P_{
 
 ![LoRA 多轮训练与验证集饱和曲线](../results/figures/lora_training_curve.png)
 
-| 模型方法 | 输入模态 | Scam Recall ↑ | Legit FPR ↓ | Precision ↑ | F1 ↑ | Accuracy ↑ | ValidJSON | 854 Val 耗时 / OCR 挽回 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `n-gram + LR` | Raw Text | 95.97% | 2.36% | 94.07% | 95.01% | 97.17% | — | 权重 1.1 MB |
-| `DistilBERT` | Raw Text | 93.15% | 1.26% | 96.65% | 94.87% | 97.17% | — | `T=1.4072, ECE=0.0160` |
-| `EasyOCR + DistilBERT` | Screenshot | 85.89% | **0.16%** | **99.53%** | 92.21% | 95.93% | — | 52.38% (22/42) 纯 OCR 错 |
-| `Zero-shot VLM` | Screenshot | 75.81% | 25.63% | 53.56% | 62.77% | 74.77% | 100.00% | 挽回 17/22 (77.27%) |
-| **`LoRA VLM v2`（精简短语 Ep2）** | **Screenshot** | **93.15%** | **1.89%** | **95.06%** | **94.09%** | **96.72%** | **100.00%** | **Val 6m16s (3× 提速) · 挽回 21/22 (95.45%)** |
-| *`LoRA VLM v1`（全文引用 Ep2·对照）* | *Screenshot* | *97.58%* | *2.83%* | *93.08%* | *95.28%* | *97.29%* | *99.89%* | *Val 18m15s · 隐式视觉抄录 CoT* |
+| 模型方法 | 输入模态 | Scam Recall ↑ | Legit FPR ↓ | Precision ↑ | F1 ↑ | Accuracy ↑ | 854 Val 耗时 / 专项表现 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `n-gram + LR` | Raw Text | 95.97% | 2.36% | 94.07% | 95.01% | 97.17% | 权重 1.1 MB |
+| `DistilBERT` | Raw Text | 93.15% | 1.26% | 96.65% | 94.87% | 97.17% | `T=1.4072, ECE=0.0160` |
+| `EasyOCR + DistilBERT` | Screenshot | 85.89% | **0.16%** | **99.53%** | 92.21% | 95.93% | 52.38% (22/42) 纯 OCR 错 |
+| `Zero-shot VLM` | Screenshot | 75.81% | 25.63% | 53.56% | 62.77% | 74.77% | 挽回 17/22 (77.27%) |
+| **`LoRA VLM v2`（精简短语 Ep2）** | **Screenshot** | **93.15%** | **1.89%** | **95.06%** | **94.09%** | **96.72%** | **Val 6m16s (3× 提速) · 挽回 21/22 (95.45%)** |
+| *`LoRA VLM v1`（全文引用 Ep2·对照）* | *Screenshot* | *97.58%* | *2.83%* | *93.08%* | *95.28%* | *97.29%* | *Val 18m15s · 隐式视觉抄录 CoT* |
 
 - **早停饱和结论**：V1（5-Epoch：`91.79% → 96.00% → 95.98% → 95.58% → 95.71%`）与 V2（3-Epoch：`94.58% → 95.91% → 95.52%`）两条真实 `val` 曲线**一致在 Epoch 2 达到最优峰值**，继续训练会产生过拟合。
-- **V1 vs V2 权衡结论**：V1 强迫全文抄录（类似隐式视觉 CoT）换取了更高 Recall/F1；V2 将正常误报率直降 **33%（2.83% → 1.89%）**、JSON 合规率拉满至 **100%**、推理提速 **3 倍**并原生输出精炼高危短语（如 `test_00010` 盲测输出 `ANZ; please access; https://cancelrequest-anz.com/`），因此作为最终交付模型。
+- **V1 vs V2 权衡结论**：V1 强迫全文抄录（类似隐式视觉 CoT）换取了更高 Recall/F1；V2 将正常误报率直降 **33%（2.83% → 1.89%）**、推理提速 **3 倍**并原生输出精炼高危短语（如 `test_00010` 盲测输出 `ANZ; please access; https://cancelrequest-anz.com/`），因此作为最终交付模型。
 
 ---
 

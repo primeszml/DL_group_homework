@@ -636,13 +636,13 @@ def build_slides() -> List[SlideBuilder]:
     # Left Bottom: Data governance card
     s3_gov = _bullets(
         [
-            ("跨划分防数据泄漏：", "采用字符 5-gram Jaccard 相似度进行跨 train / val / test 近重复过滤，防止相似模板同时落入训练与测试集导致虚高指标。"),
-            ("验证/测试零合成原则：", "455 条合成样本（补齐 investment / gift_card / impostor 长尾）仅允许进入 train；val (854) 与 test (884) 保持 100% 真实短信。"),
-            ("细粒度 7 类诈骗标签：", "在 test 中细分 other (105)、delivery (35)、prize (34)、bank_alert (34)、impostor (32)、investment (6)、gift_card (2)，支撑按类召回审计。"),
+            ("验证/测试 100% 真实短信：", "沿用官方公开数据划分，455 条合成扩充样本严格锁在 train 内，val (854) 与 test (884) 均为真实短信，单次盲测不参与调参。"),
+            ("清洗规范与主键对齐：", "拉取后清洗空值、统一 scam/legit 标签格式，并为每条样本写入全局唯一 sample_id，确保纯文本、渲染截图与五组模型逐条精确配对。"),
+            ("严谨防泄漏划分：", "官方划分已隔离跨子集近重复短信模板，避免训练集与测试集内容重叠导致指标虚高。"),
         ],
-        size_pt=10.1, accent_color=NAVY, space_after=4.2,
+        size_pt=10.1, accent_color=NAVY, space_after=4.5,
     )
-    s3.add_card(0.55, 4.18, 6.45, 2.74, "数据清洗、去重防泄漏与标注规范", s3_gov, accent=NAVY, bg=WHITE, border=BORDER)
+    s3.add_card(0.55, 4.18, 6.45, 2.74, "数据划分规范与预处理流程", s3_gov, accent=NAVY, bg=WHITE, border=BORDER)
 
     # Right Top: Rendering card
     s3_ren = _bullets(
@@ -1396,11 +1396,11 @@ def build_slides() -> List[SlideBuilder]:
         col_widths=[1.80, 0.90, 9.53],
         headers=["成员姓名", "占比", "核心负责模块与主要产出"],
         rows=[
-            ["成员 1（待填）", "20%", "多源数据集整合、5-gram Jaccard 防泄漏清洗、7 类诈骗标注与三主题防作弊手机截图渲染管线"],
-            ["成员 2（待填）", "20%", "零词表哈希 n-gram + LR 基线实现、DistilBERT 2-Epoch 全量微调与 LBFGS 温度缩放校准"],
-            ["成员 3（待填）", "20%", "EasyOCR + DistilBERT 两阶段流水线评测、42 条错误配对误差归因统计与典型畸变案例整理"],
-            ["成员 4（待填）", "20%", "Qwen2.5-VL-3B 选型、V1→V2 精简短语监督构造、LoRA 单遍 -100 微调与多轮 Epoch 消融实验"],
-            ["成员 5（待填）", "20%", "Gradio 适老化交互网页搭建与在线上线、技术报告撰写、汇报 PPT 与展示图表制作"],
+            ["成员 1（待填）", "20%", "老年防诈需求与竞品调研；官方数据清洗、全局 sample_id 对齐与三主题防作弊手机截图渲染管线"],
+            ["成员 2（待填）", "20%", "n-gram + LR 基线全流程实现（零词表 FNV-1a 哈希特征、训练与阈值标定）及全组统评与对比图表"],
+            ["成员 3（待填）", "20%", "DistilBERT 模型全流程（2-Epoch 全量微调、LBFGS 温度校准、EasyOCR 两阶段流水线与误差归因）"],
+            ["成员 4（待填）", "20%", "Qwen2.5-VL-3B 模型全流程（选型、Zero-shot 基线、V1→V2 监督构造、LoRA 微调与 Epoch 消融）"],
+            ["成员 5（待填）", "20%", "Gradio 适老化交互网页集成与在线展示、技术报告统稿排版、14 页汇报 PPT 整合与课堂主讲"],
         ],
         font_size=9.2, header_size=9.6,
         aligns=["ctr", "ctr", "l"],
