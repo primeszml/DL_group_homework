@@ -1,22 +1,21 @@
 """Hugging Face Spaces (ZeroGPU / GPU / CPU) entry point for Check With Us.
 
 Features:
-  1. ZeroGPU (`@spaces.GPU`) native compatibility: keeps CUDA untouched at import time,
+  1. Modern, elder-friendly high-contrast UI shared with `web/app.py`.
+  2. ZeroGPU (`@spaces.GPU`) native compatibility: keeps CUDA untouched at import time,
      loads `Qwen2.5-VL-3B-Instruct` (+ LoRA adapter) cleanly on GPU inside the decorated
      inference path, and shares a single base model via `with model.disable_adapter():`.
-  2. Dual-source automatic checkpoint bootstrap (no broken cold starts):
+  3. Dual-source automatic checkpoint bootstrap:
      - Priority 1: Hugging Face Model Hub (`HF_CHECKPOINT_REPO`, default `brightml/checkwithus-checkpoints`)
-     - Priority 2: GitHub Release `v1.0-artifacts` (using optional `GITHUB_TOKEN` Space Secret)
-  3. Graceful degradation: even if private checkpoints are still being synced, `Zero-shot VLM`
-     works immediately and shows clear status badges for each checkpoint.
+     - Priority 2: GitHub Release `v1.0-artifacts`
 """
 
 from __future__ import annotations
 
-import html
 import inspect
 import os
 import sys
+import threading
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -69,11 +68,13 @@ def bootstrap_checkpoints(force: bool = False) -> Dict[str, bool]:
     ckpt_root = STORAGE_DIR / "checkpoints"
     ckpt_root.mkdir(parents=True, exist_ok=True)
 
-    # Priority 1: Hugging Face Model Hub (`brightml/checkwithus-checkpoints`)
     need_any = force or not (
         _has_file(ckpt_root / "vlm_lora", "adapter_config.json")
         and _has_file(ckpt_root / "distilbert", "config.json")
-        and (_has_file(ckpt_root / "ngram", "ngram_model.pt") or _has_file(REPO_ROOT / "checkpoints" / "ngram", "ngram_model.pt"))
+        and (
+            _has_file(ckpt_root / "ngram", "ngram_model.pt")
+            or _has_file(REPO_ROOT / "checkpoints" / "ngram", "ngram_model.pt")
+        )
     )
     if need_any and HF_CHECKPOINT_REPO:
         try:
@@ -90,7 +91,6 @@ def bootstrap_checkpoints(force: bool = False) -> Dict[str, bool]:
         except Exception as exc:
             print(f"[HF Bootstrap Note] HF Hub sync skipped/partial: {exc}", flush=True)
 
-    # Priority 2: GitHub Release v1.0-artifacts fallback
     missing_gh = {k: v for k, v in ASSET_TARGETS.items() if not v.exists() or not any(v.iterdir())}
     if missing_gh:
         token = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -137,7 +137,16 @@ def bootstrap_checkpoints(force: bool = False) -> Dict[str, bool]:
 CKPT_STATUS = bootstrap_checkpoints()
 
 from src.utils.paths import checkpoint_dir, load_config  # noqa: E402
-from web.app import CUSTOM_CSS, PRESET_TEXTS, _render_result_card  # noqa: E402
+from web.app import (  # noqa: E402
+    CUSTOM_CSS,
+    PRESET_TEXTS,
+    _render_empty_state,
+    _render_footer_html,
+    _render_hero_html,
+    _render_notice_card,
+    _render_result_card,
+    build_theme,
+)
 
 
 def _precache_vlm_in_background() -> None:
@@ -152,8 +161,6 @@ def _precache_vlm_in_background() -> None:
     except Exception as exc:
         print(f"[HF Precache Note] {exc}", flush=True)
 
-
-import threading  # noqa: E402
 
 threading.Thread(target=_precache_vlm_in_background, daemon=True).start()
 
@@ -206,7 +213,7 @@ def _get_ocr():
 
 
 def _load_shared_vlm_on_device(require_lora: bool = False):
-    """ZeroGPU-safe lazy loader: uses native bf16 on GPU (H200/A10G/T4), no bitsandbytes."""
+    """ZeroGPU-safe lazy loader: uses native bf16 on GPU, no bitsandbytes."""
     _ensure_ckpt("vlm_lora")
     cfg = load_config()
     base_model = str(cfg["vlm"]["base_model"])
@@ -219,7 +226,11 @@ def _load_shared_vlm_on_device(require_lora: bool = False):
         )
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else (torch.float16 if device == "cuda" else torch.bfloat16)
+    dtype = (
+        torch.bfloat16
+        if (device == "cuda" and torch.cuda.is_bf16_supported())
+        else (torch.float16 if device == "cuda" else torch.bfloat16)
+    )
 
     cached = _CACHE.get("vlm_shared")
     if cached is not None:
@@ -285,7 +296,7 @@ def _run_ocr_distilbert(image: Image.Image) -> Tuple[bool, float, float, str]:
 
 def check_text_hf(sms_text: str, model_choice: str) -> str:
     if not sms_text or not sms_text.strip():
-        return '<div style="font-size:18px;padding:16px;">请先输入或粘贴需要检查的短信内容。</div>'
+        return _render_notice_card("请先输入或粘贴需要检查的短信内容。")
     try:
         if model_choice == "DistilBERT (专用深度学习)":
             from src.baselines.train_distilbert import predict_logits
@@ -295,51 +306,79 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
             logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device="cpu")
             prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
             thr = float(meta["threshold"])
-            return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
+            return _render_result_card(
+                prob >= thr,
+                "DistilBERT 文本语义模型",
+                "纯文本模式 · 经验证集温度校准",
+                evidence=sms_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="温度缩放校准",
+            )
 
         from src.baselines.train_ngram import predict_probs
 
         model, meta = _get_ngram()
         prob = float(predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0])
         thr = float(meta["threshold"])
-        return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
+        return _render_result_card(
+            prob >= thr,
+            "n-gram + 逻辑回归（轻量基线）",
+            "模型权重约 1.1 MB · 毫秒级推理",
+            evidence=sms_text,
+            prob=prob,
+            threshold=thr,
+            mode_badge="端侧轻量模型",
+        )
     except Exception as exc:
-        return f'<div style="color:#B91C1C;font-size:16px;padding:14px;">模型加载或推理失败：{html.escape(str(exc))}</div>'
+        return _render_notice_card(f"模型加载或推理失败：{exc}", is_error=True)
 
 
 @gpu_decorator(duration=45)
 def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[str, str]:
     if image is None:
-        return '<div style="font-size:18px;padding:16px;">请先上传一张短信或聊天截图。</div>', ""
+        return _render_notice_card("请先上传一张短信或聊天截图，或点击下方样例图快速体验。"), ""
     try:
         if model_choice == "OCR + DistilBERT (两阶段基线)":
             is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image)
             card = _render_result_card(
                 is_scam,
-                model_choice,
-                f"诈骗概率={prob:.2%} (阈值={thr:.2%})",
+                "OCR + DistilBERT（两阶段基线）",
+                "先识别文字再分类，易受截屏字符畸变影响",
                 evidence=ocr_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="两阶段流水线",
             )
             return card, f"[OCR 提取文本]\n{ocr_text}"
 
         mode = "lora" if "LoRA" in model_choice else "zeroshot"
-        label, evidence, is_valid, raw_reply = _infer_vlm_inner(image, mode)
-        card = _render_result_card(
-            label == "scam",
-            model_choice,
-            f"JSON 格式合规={'是' if is_valid else '兜底解析'}",
-            evidence=evidence,
-        )
+        label, evidence, _is_valid, raw_reply = _infer_vlm_inner(image, mode)
+        if mode == "lora":
+            card = _render_result_card(
+                label == "scam",
+                "端到端 LoRA VLM v2（Qwen2.5-VL-3B）",
+                "测试集 F1 = 94.09% · 误报率 1.89%",
+                evidence=evidence,
+                mode_badge="端到端视觉直读",
+            )
+        else:
+            card = _render_result_card(
+                label == "scam",
+                "零样本 VLM（Qwen2.5-VL-3B）",
+                "未经领域微调，正常短信易偏严格预警",
+                evidence=evidence,
+                mode_badge="零样本基线",
+            )
         return card, raw_reply
     except Exception as exc:
-        err = f'<div style="color:#B91C1C;font-size:16px;padding:14px;">推理提示：{html.escape(str(exc))}</div>'
-        return err, str(exc)
+        return _render_notice_card(f"推理提示：{exc}", is_error=True), str(exc)
 
 
 @gpu_decorator(duration=75)
 def compare_three_models_hf(image: Image.Image | None) -> str:
     if image is None:
-        return '<div style="font-size:18px;padding:16px;">请先上传或点击下方样例截图开始三模型对比。</div>'
+        return _render_notice_card("请先上传或点击下方样例截图开始三模型对比。")
 
     cards = []
     try:
@@ -347,67 +386,73 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
         cards.append(
             _render_result_card(
                 is_scam,
-                "① OCR + DistilBERT (两阶段基线)",
-                f"诈骗概率={prob:.2%} (阈值={thr:.2%})",
+                "① OCR + DistilBERT（两阶段基线）",
+                "字符畸变易导致诈骗漏报",
                 evidence=ocr_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="两阶段流水线",
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">① OCR+DistilBERT 提示：{html.escape(str(exc))}</div>')
+        cards.append(_render_notice_card(f"① OCR + DistilBERT 提示：{exc}", is_error=True))
 
     try:
-        zs_lbl, zs_ev, zs_ok, _ = _infer_vlm_inner(image, "zeroshot")
+        zs_lbl, zs_ev, _zs_ok, _ = _infer_vlm_inner(image, "zeroshot")
         cards.append(
             _render_result_card(
                 zs_lbl == "scam",
-                "② Zero-shot VLM (Qwen2.5-VL-3B 零样本)",
-                f"JSON 合规={'是' if zs_ok else '兜底'}",
+                "② Zero-shot VLM（Qwen2.5-VL-3B 零样本）",
+                "全量测试集正常误报率 25.63%（偏敏感）",
                 evidence=zs_ev,
+                mode_badge="零样本对照",
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">② Zero-shot VLM 提示：{html.escape(str(exc))}</div>')
+        cards.append(_render_notice_card(f"② Zero-shot VLM 提示：{exc}", is_error=True))
 
     try:
-        lora_lbl, lora_ev, lora_ok, _ = _infer_vlm_inner(image, "lora")
+        lora_lbl, lora_ev, _lora_ok, _ = _infer_vlm_inner(image, "lora")
         cards.append(
             _render_result_card(
                 lora_lbl == "scam",
-                "③ LoRA VLM (Qwen2.5-VL-3B 精简短语最优 Epoch 2)",
-                f"JSON 合规={'是' if lora_ok else '兜底'} ｜ Test F1=94.09% · FPR=1.89%",
+                "③ 端到端 LoRA VLM v2（推荐模型）",
+                "测试集 F1 = 94.09% · 误报率 1.89% · 挽救 95.45% OCR 漏报",
                 evidence=lora_ev,
+                mode_badge="端到端微调最优",
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">③ LoRA VLM 提示：{html.escape(str(exc))}</div>')
+        cards.append(_render_notice_card(f"③ LoRA VLM 提示：{exc}", is_error=True))
 
     return '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
 
 
 def build_space_demo() -> gr.Blocks:
-    blocks_kwargs: Dict[str, Any] = {"title": "Check With Us — 老年人防诈信息识别助手"}
-    if "css" in inspect.signature(gr.Blocks.__init__).parameters:
+    init_params = inspect.signature(gr.Blocks.__init__).parameters
+    blocks_kwargs: Dict[str, Any] = {"title": "Check With Us · 安心反诈助手"}
+    if "css" in init_params:
         blocks_kwargs["css"] = CUSTOM_CSS
+    theme = build_theme()
+    if theme is not None and "theme" in init_params:
+        blocks_kwargs["theme"] = theme
 
     preset_imgs = _preset_screenshot_examples()
-    hw_badge = "ZeroGPU 按需加速 (A10G / H200)" if HAS_ZEROGPU else ("CUDA GPU" if torch.cuda.is_available() else "CPU 运行模式")
+    hw_label = "ZeroGPU 云端加速" if HAS_ZEROGPU else ("GPU 加速" if torch.cuda.is_available() else "CPU 运行")
+    status_pills = [
+        (hw_label, True),
+        ("LoRA VLM 已就绪" if CKPT_STATUS.get("vlm_lora") else "LoRA 同步中", bool(CKPT_STATUS.get("vlm_lora"))),
+        ("DistilBERT 已就绪" if CKPT_STATUS.get("distilbert") else "DistilBERT 同步中", bool(CKPT_STATUS.get("distilbert"))),
+    ]
     default_vlm = "LoRA 微调 VLM (Qwen2.5-VL-3B)" if CKPT_STATUS.get("vlm_lora") else "零样本 VLM (Qwen2.5-VL-3B)"
 
     with gr.Blocks(**blocks_kwargs) as demo:
-        gr.Markdown(
-            f"# 🛡️ Check With Us — 老年人短信/聊天防诈识别助手\n"
-            f"面向老年人及协助核实的家属，支持**上传短信/聊天截图**、**三模型同图横向对比**与**粘贴短信文本**，"
-            f"快速给出高对比度风险警示并高亮标出图中支持判断的关键依据文字。\n\n"
-            f"> **运行环境**：`{hw_badge}` ｜ **最优权重状态**："
-            f"`LoRA VLM: {'已就绪' if CKPT_STATUS.get('vlm_lora') else '等待同步'}` · "
-            f"`DistilBERT: {'已就绪' if CKPT_STATUS.get('distilbert') else '等待同步'}` · "
-            f"`n-gram: {'已就绪' if CKPT_STATUS.get('ngram') else '等待同步'}`"
-        )
+        gr.HTML(_render_hero_html(status_pills=status_pills))
 
-        with gr.Tab("📸 短信/聊天截图检测（推荐）"):
-            with gr.Row():
-                with gr.Column(scale=1):
-                    img_input = gr.Image(type="pil", label="上传短信或聊天截图")
+        with gr.Tab("截图防诈检测"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                    img_input = gr.Image(type="pil", label="上传短信或聊天截图", height=320)
                     vlm_choice = gr.Radio(
                         choices=[
                             "LoRA 微调 VLM (Qwen2.5-VL-3B)",
@@ -415,50 +460,62 @@ def build_space_demo() -> gr.Blocks:
                             "OCR + DistilBERT (两阶段基线)",
                         ],
                         value=default_vlm,
-                        label="选择截图检测模型",
+                        label="选择识别模型",
+                        elem_classes=["cwu-radio"],
                     )
-                    btn_img = gr.Button("🔍 开始识别截图", variant="primary")
-                with gr.Column(scale=1):
-                    img_result_html = gr.HTML(label="风险判断结果")
-                    raw_out_box = gr.Textbox(label="模型原始输出 / OCR 识别文字（供家属复核）", lines=5)
+                    btn_img = gr.Button("开始识别截图", variant="primary", elem_classes=["cwu-primary-btn"])
+                    if preset_imgs:
+                        gr.Examples(
+                            examples=preset_imgs,
+                            inputs=[img_input],
+                            label="测试集真实样例（银行诈骗 / 冒充政府 / OCR漏报挽回 / 正常聊天）",
+                        )
 
-            if preset_imgs:
-                gr.Examples(
-                    examples=preset_imgs,
-                    inputs=[img_input],
-                    label="点击一键体验测试集真实截图（银行诈骗 / 冒充政府 / OCR漏报挽回案例 / 正常聊天）",
-                )
+                with gr.Column(scale=7):
+                    img_result_html = gr.HTML(value=_render_empty_state("screenshot"))
+                    with gr.Accordion("查看模型原始输出 / OCR 识别文字（供家属复核）", open=False, elem_classes=["cwu-accordion"]):
+                        raw_out_box = gr.Textbox(show_label=False, lines=5, interactive=False)
 
             btn_img.click(fn=check_screenshot_hf, inputs=[img_input, vlm_choice], outputs=[img_result_html, raw_out_box])
 
-        with gr.Tab("⚖️ 三模型同图横向对比（OCR vs 零样本 vs LoRA）"):
-            with gr.Row():
-                with gr.Column(scale=1):
-                    cmp_img = gr.Image(type="pil", label="上传或选择对比截图")
-                    btn_cmp = gr.Button("⚡ 一键对比三大截图方案", variant="primary")
+        with gr.Tab("三模型同图对比"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                    cmp_img = gr.Image(type="pil", label="上传或选择对比截图", height=320)
+                    btn_cmp = gr.Button("一键对比三大截图方案", variant="primary", elem_classes=["cwu-primary-btn"])
                     if preset_imgs:
-                        gr.Examples(examples=preset_imgs, inputs=[cmp_img], label="推荐点击第 3 张体验 OCR 漏报被 LoRA VLM 挽回")
-                with gr.Column(scale=1):
-                    cmp_html = gr.HTML(label="三模型横向对比结果")
+                        gr.Examples(
+                            examples=preset_imgs,
+                            inputs=[cmp_img],
+                            label="推荐点击第 3 张，直观对比 OCR 漏报被端到端 LoRA VLM 挽回",
+                        )
+                with gr.Column(scale=7):
+                    cmp_html = gr.HTML(value=_render_empty_state("compare"))
 
             btn_cmp.click(fn=compare_three_models_hf, inputs=[cmp_img], outputs=[cmp_html])
 
-        with gr.Tab("💬 粘贴短信文本检测"):
-            txt_input = gr.Textbox(
-                label="粘贴收到的短信内容",
-                placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
-                lines=4,
-            )
-            txt_choice = gr.Radio(
-                choices=["DistilBERT (专用深度学习)", "n-gram + 逻辑回归 (传统对照)"],
-                value="DistilBERT (专用深度学习)",
-                label="选择文本检测模型",
-            )
-            btn_txt = gr.Button("🔍 开始检查短信", variant="primary")
-            txt_result_html = gr.HTML(label="风险判断结果")
+        with gr.Tab("短信文本检测"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                    txt_input = gr.Textbox(
+                        label="粘贴收到的短信内容",
+                        placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
+                        lines=5,
+                    )
+                    txt_choice = gr.Radio(
+                        choices=["DistilBERT (专用深度学习)", "n-gram + 逻辑回归 (传统对照)"],
+                        value="DistilBERT (专用深度学习)",
+                        label="选择文本检测模型",
+                        elem_classes=["cwu-radio"],
+                    )
+                    btn_txt = gr.Button("开始检查短信", variant="primary", elem_classes=["cwu-primary-btn"])
+                    gr.Examples(examples=PRESET_TEXTS, inputs=[txt_input], label="点击一键体验真实测试短信")
+                with gr.Column(scale=7):
+                    txt_result_html = gr.HTML(value=_render_empty_state("text"))
 
-            gr.Examples(examples=PRESET_TEXTS, inputs=[txt_input], label="点击一键体验测试短信")
             btn_txt.click(fn=check_text_hf, inputs=[txt_input, txt_choice], outputs=[txt_result_html])
+
+        gr.HTML(_render_footer_html())
 
     return demo
 
@@ -466,7 +523,9 @@ def build_space_demo() -> gr.Blocks:
 demo = build_space_demo()
 
 if __name__ == "__main__":
+    launch_params = inspect.signature(demo.launch).parameters
+    blocks_params = inspect.signature(gr.Blocks.__init__).parameters
     launch_kwargs: Dict[str, Any] = {}
-    if "css" in inspect.signature(demo.launch).parameters and "css" not in inspect.signature(gr.Blocks.__init__).parameters:
+    if "css" in launch_params and "css" not in blocks_params:
         launch_kwargs["css"] = CUSTOM_CSS
     demo.launch(**launch_kwargs)

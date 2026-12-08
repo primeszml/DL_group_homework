@@ -1,12 +1,12 @@
 """Check With Us — Elder-friendly Gradio Web App (Text, Screenshot & 3-Model Comparison).
 
-Upgrades over v1:
+Modern, warm, high-contrast anti-scam interface tailored for older adults and their families:
+  - Bespoke deep-navy hero header, clean segmented tabs, welcoming empty states,
+    visual probability gauges (for discriminative baselines), and color-coded risk phrase chips.
   - Single shared Qwen2.5-VL-3B base model + PEFT `disable_adapter()` toggle so switching
-    between Zero-shot VLM and LoRA VLM uses half the VRAM (zero OOM on 15GB T4) and 0ms latency!
+    between Zero-shot VLM and LoRA VLM uses half the VRAM with zero reload overhead.
   - Pre-bundled 4 deterministic test screenshots (`web/examples/`) including the exact
     OCR-failed-but-VLM-rescued scam (`test_00105`).
-  - Tab 3: One-click side-by-side comparison (`OCR + DistilBERT` vs `Zero-shot VLM` vs `LoRA VLM`).
-  - Safe Gradio 4/5/6 CSS launching + clear Release weight download hints.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import inspect
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import gradio as gr
 from PIL import Image
@@ -63,9 +63,10 @@ def _preset_screenshot_examples() -> List[List[str]]:
     return [[str(EXAMPLES_DIR / n)] for n in names if (EXAMPLES_DIR / n).exists()]
 
 
+# Risk category patterns: (category_name, regex, priority)
 _RISK_PATTERNS: List[Tuple[str, re.Pattern[str], int]] = [
     (
-        "🔗 可疑链接",
+        "可疑链接",
         re.compile(
             r"(?:https?://\S+|www\.\S+|(?<!\w)(?!gov\.uk\b)(?:[a-z0-9-]+\.)+(?:com|net|org|biz|me|ly|vc|click|top|xyz|info|cn|cc)(?:/[^\s,;!?\"']*)?|(?<!\w)(?:[a-z0-9-]+\.)+(?:uk|co)/[^\s,;!?\"']+)",
             re.I,
@@ -73,7 +74,7 @@ _RISK_PATTERNS: List[Tuple[str, re.Pattern[str], int]] = [
         1,
     ),
     (
-        "💰 异常金额",
+        "异常金额",
         re.compile(
             r"(?:[$£€¥₹]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?[$£€¥₹]|\d[\d,]*(?:\.\d+)?\s?(?:元|万元|美元|英镑|欧元|USD|GBP|EUR))",
             re.I,
@@ -81,15 +82,15 @@ _RISK_PATTERNS: List[Tuple[str, re.Pattern[str], int]] = [
         2,
     ),
     (
-        "⏱️ 紧迫/威胁",
+        "紧迫威胁",
         re.compile(
-            r"(?:\b(?:urgent|immediately|final\s+chance|final\s+notice|last\s+\d+\s*h(?:ours?)?|24\s*hours?|suspended|locked|frozen|blocked|fined|formal\s+warning|taken\s+automatically|overdue|expire[sd]?|unusually\s+large)\b|紧急|立即|24小时|冻结|停用|罚款|逾期|自动扣款|注销|停机)",
+            r"(?:\b(?:urgent|immediately|final\s+chance|final\s+notice|last\s+\d+\s*h(?:ours?)?|24\s*hours?|suspended|locked|frozen|blocked|fined|formal\s+warning|taken\s+automatically|overdue|expire[sd]?|unusually\s+large|arrest)\b|紧急|立即|24小时|冻结|停用|罚款|逾期|自动扣款|注销|停机)",
             re.I,
         ),
         3,
     ),
     (
-        "🎯 诱导操作",
+        "诱导操作",
         re.compile(
             r"(?:\b(?:please\s+access|click\s+(?:here|now|the\s+link)?|apply\s+here|claim\s+(?:ur|your|now)?|verify|confirm|redeem|unlock|reactivate|text\s+yes\s+to\s+\d+|call\s+\+?[\d\s-]{6,}|reply\s+(?:yes|now))\b|点击链接|验证码|转账|汇款|安全账户|屏幕共享|联系客服|退税|申领)",
             re.I,
@@ -97,7 +98,7 @@ _RISK_PATTERNS: List[Tuple[str, re.Pattern[str], int]] = [
         4,
     ),
     (
-        "🏛️ 涉资/冒充",
+        "涉资冒充",
         re.compile(
             r"(?:\b(?:GOV\.UK|GOV:|ANZ|HSBC|Chase|Volksbank|PostNord|Royal\s*Mail|USPS|DHL|FedEx|UPS|IRS|HMRC|payouts?|transaction|your\s+account|bank\s+account|discount\s+vouchers?|energy\s+bill|support\s+scheme|prize|winner|lottery|gift\s*card|investing\s+summit|insider\s+secrets)\b|冒充|银行账户|异常扣款|百万保障|快递滞留|包裹|补贴|中奖)",
             re.I,
@@ -105,6 +106,16 @@ _RISK_PATTERNS: List[Tuple[str, re.Pattern[str], int]] = [
         5,
     ),
 ]
+
+# Soft pastel badge styles per category: (bg, text, border, dot)
+_CHIP_STYLES: Dict[str, Tuple[str, str, str, str]] = {
+    "可疑链接": ("#FEF2F2", "#B91C1C", "#FECACA", "#EF4444"),
+    "异常金额": ("#FFFBEB", "#B45309", "#FDE68A", "#F59E0B"),
+    "紧迫威胁": ("#FFF7ED", "#C2410C", "#FED7AA", "#F97316"),
+    "诱导操作": ("#F5F3FF", "#6D28D9", "#DDD6FE", "#8B5CF6"),
+    "涉资冒充": ("#EFF6FF", "#1D4ED8", "#BFDBFE", "#3B82F6"),
+    "关键线索": ("#FDF2F8", "#BE185D", "#FBCFE8", "#EC4899"),
+}
 
 
 def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]:
@@ -122,7 +133,6 @@ def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]
             e = s + len(matched)
             raw_spans.append((s, e, prio, cat, matched))
 
-    # Keep non-overlapping spans, preferring higher-priority (lower prio) and longer matches
     raw_spans.sort(key=lambda x: (x[2], -(x[1] - x[0]), x[0]))
     accepted: List[Tuple[int, int, int, str, str]] = []
     for cand in raw_spans:
@@ -131,7 +141,6 @@ def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]
             continue
         accepted.append(cand)
 
-    # Deduplicated chips ordered by priority then appearance
     chips: List[Tuple[str, str]] = []
     seen: set[str] = set()
     for _, _, _, cat, matched in sorted(accepted, key=lambda x: (x[2], x[0])):
@@ -142,7 +151,6 @@ def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]
         if len(chips) >= 6:
             break
 
-    # Build inline-highlighted HTML sorted by character offset
     accepted.sort(key=lambda x: x[0])
     parts: List[str] = []
     cursor = 0
@@ -151,7 +159,7 @@ def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]
             parts.append(html.escape(text[cursor:s]))
         parts.append(
             '<mark style="background:#FEE2E2;color:#991B1B;font-weight:700;'
-            'padding:1px 5px;border-radius:4px;">'
+            'padding:2px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px #FCA5A5;">'
             f"{html.escape(text[s:e])}</mark>"
         )
         cursor = e
@@ -162,26 +170,275 @@ def _extract_and_highlight_risks(text: str) -> Tuple[List[Tuple[str, str]], str]
 
 
 def _classify_phrase(phrase: str) -> str:
-    """Assign a concise risk category badge to a VLM-extracted diagnostic phrase."""
+    """Assign a concise risk category label to a VLM-extracted diagnostic phrase."""
     for cat, pat, _ in _RISK_PATTERNS:
         if pat.search(phrase):
             return cat
-    return "⚠️ 关键线索"
+    return "关键线索"
 
 
-def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: str = "") -> str:
-    if is_scam:
-        bg, border, badge_bg, title = "#FEF2F2", "#DC2626", "#DC2626", "高风险 · 疑似诈骗信息 (SCAM)"
-        advice = "建议：切勿点击短信中的任何链接、切勿提供验证码或转账，请先致电官方客服或与家人核实！"
+# ---------------------------------------------------------------------------
+# Modern UI HTML builders (Hero Banner, Empty States, Risk Cards, Footer)
+# ---------------------------------------------------------------------------
+
+_SVG_SHIELD_LOGO = (
+    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+    '<path d="m9 12 2 2 4-4"/>'
+    "</svg>"
+)
+
+_SVG_ALERT = (
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>'
+    '<line x1="12" y1="9" x2="12" y2="13"/>'
+    '<line x1="12" y1="17" x2="12.01" y2="17"/>'
+    "</svg>"
+)
+
+_SVG_SAFE = (
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+    '<path d="m9 12 2 2 4-4"/>'
+    "</svg>"
+)
+
+_SVG_SCAN = (
+    '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2563EB" '
+    'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M3 7V5a2 2 0 0 1 2-2h2"/>'
+    '<path d="M17 3h2a2 2 0 0 1 2 2v2"/>'
+    '<path d="M21 17v2a2 2 0 0 1-2 2h-2"/>'
+    '<path d="M7 21H5a2 2 0 0 1-2-2v-2"/>'
+    '<path d="M12 17s4-2 4-5V8.5L12 7 8 8.5V12c0 3 4 5 4 5z"/>'
+    "</svg>"
+)
+
+
+def _render_hero_html(status_pills: Optional[Sequence[Tuple[str, bool]]] = None) -> str:
+    """Render a sleek, elder-friendly deep-navy hero header banner."""
+    feature_chips = [
+        ("端到端视觉直读", True),
+        ("原图高危短语标红", True),
+        ("大字高对比提示", True),
+    ]
+    pills = list(status_pills) if status_pills else feature_chips
+    pill_html = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:7px;padding:6px 13px;'
+        f'border-radius:999px;background:rgba(255,255,255,0.13);backdrop-filter:blur(6px);'
+        f'border:1px solid rgba(255,255,255,0.22);color:#F8FAFC;font-size:13.5px;font-weight:600;">'
+        f'<span style="width:8px;height:8px;border-radius:50%;background:{"#34D399" if ok else "#FBBF24"};'
+        f'box-shadow:0 0 0 3px {"rgba(52,211,153,0.25)" if ok else "rgba(251,191,36,0.25)"};"></span>'
+        f"{html.escape(label)}</span>"
+        for label, ok in pills
+    )
+
+    return f"""
+    <div class="cwu-hero" style="position:relative;overflow:hidden;border-radius:22px;
+        padding:26px 30px 24px;margin-bottom:6px;
+        background:linear-gradient(135deg,#0B1E47 0%,#183D8F 58%,#0F69BE 100%);
+        box-shadow:0 14px 36px rgba(15,37,87,0.18);color:#FFFFFF;">
+      <div style="position:absolute;top:-64px;right:-40px;width:240px;height:240px;border-radius:50%;
+          background:radial-gradient(circle,rgba(56,189,248,0.26) 0%,rgba(56,189,248,0) 70%);
+          pointer-events:none;"></div>
+      <div style="position:absolute;bottom:-80px;left:38%;width:280px;height:200px;border-radius:50%;
+          background:radial-gradient(circle,rgba(16,185,129,0.18) 0%,rgba(16,185,129,0) 72%);
+          pointer-events:none;"></div>
+
+      <div style="position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;">
+        <div style="display:flex;align-items:center;gap:16px;min-width:280px;">
+          <div style="width:54px;height:54px;border-radius:16px;flex-shrink:0;
+              background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);
+              display:flex;align-items:center;justify-content:center;color:#FFFFFF;
+              box-shadow:0 6px 16px rgba(0,0,0,0.14);">
+            {_SVG_SHIELD_LOGO}
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 style="margin:0;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.01em;color:#FFFFFF;">
+                Check With Us · 安心反诈助手
+              </h1>
+              <span style="padding:3px 10px;border-radius:999px;background:rgba(52,211,153,0.22);
+                  border:1px solid rgba(110,231,183,0.45);color:#D1FAE5;font-size:12px;font-weight:700;">
+                多模态视觉防诈
+              </span>
+            </div>
+            <p style="margin:6px 0 0;font-size:15.5px;line-height:1.5;color:#DBEAFE;font-weight:400;">
+              面向老年人与家属的短信 / 聊天防诈核验工具——上传手机截屏或粘贴短信，一键识别风险并标红高危原词
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          {pill_html}
+        </div>
+      </div>
+    </div>
+    """
+
+
+def _render_empty_state(kind: str = "screenshot") -> str:
+    """Welcoming placeholder shown before the user runs an inference."""
+    if kind == "compare":
+        title = "上传或任选一张截图，一键对比三大方案"
+        desc = "系统将同屏对比「OCR + DistilBERT 两阶段」、「零样本 VLM」与「端到端 LoRA VLM v2」，直观展示防误报与抗 OCR 错字能力。"
+        steps = ["选择或上传短信截图", "点击一键对比按钮", "并排查看三模型风险卡片"]
+    elif kind == "text":
+        title = "粘贴可疑短信，立即核查诈骗风险"
+        desc = "支持专用深度语义模型 DistilBERT 与轻量 n-gram 逻辑回归模型，毫秒级返回校准诈骗概率与高危风险词标红。"
+        steps = ["粘贴或点击样例短信", "选择文本检测模型", "查看校准概率与风险词"]
     else:
-        bg, border, badge_bg, title = "#ECFDF5", "#059669", "#059669", "低风险 · 正常通知/聊天 (LEGIT)"
-        advice = "提示：暂未发现明显诈骗特征，如涉及转账汇款仍请通过电话与本人确认。"
+        title = "上传短信或聊天截图，立即开始防诈核验"
+        desc = "推荐默认「端到端 LoRA VLM」，无需容易出错的 OCR 识字环节，直接读图给出风险结论并标红高危原图短语。"
+        steps = ["上传或点击下方样例图", "点击开始识别截图", "查看大字警告与高危短语"]
 
+    step_items = "".join(
+        f'<div style="flex:1;min-width:130px;padding:10px 12px;border-radius:12px;'
+        f'background:#F8FAFC;border:1px solid #E2E8F0;text-align:center;">'
+        f'<div style="width:24px;height:24px;border-radius:999px;margin:0 auto 6px;'
+        f'background:#DBEAFE;color:#1D4ED8;font-size:13px;font-weight:800;'
+        f'display:flex;align-items:center;justify-content:center;">{idx}</div>'
+        f'<div style="font-size:13.5px;font-weight:600;color:#334155;line-height:1.4;">{html.escape(st)}</div>'
+        f"</div>"
+        for idx, st in enumerate(steps, start=1)
+    )
+
+    return f"""
+    <div style="padding:30px 26px;border-radius:18px;background:#FFFFFF;
+        border:1.5px dashed #CBD5E1;text-align:center;
+        box-shadow:0 4px 16px rgba(15,23,42,0.03);">
+      <div style="width:64px;height:64px;border-radius:18px;margin:0 auto 14px;
+          background:#EFF6FF;border:1px solid #BFDBFE;
+          display:flex;align-items:center;justify-content:center;">
+        {_SVG_SCAN}
+      </div>
+      <div style="font-size:19px;font-weight:800;color:#0F172A;margin-bottom:8px;">
+        {html.escape(title)}
+      </div>
+      <div style="font-size:14.5px;color:#475569;line-height:1.6;max-width:520px;margin:0 auto 20px;">
+        {html.escape(desc)}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+        {step_items}
+      </div>
+    </div>
+    """
+
+
+def _render_notice_card(message: str, is_error: bool = False) -> str:
+    bg = "#FEF2F2" if is_error else "#EFF6FF"
+    bd = "#FECACA" if is_error else "#BFDBFE"
+    fg = "#991B1B" if is_error else "#1E40AF"
+    return (
+        f'<div style="padding:18px 20px;border-radius:14px;background:{bg};'
+        f'border:1px solid {bd};color:{fg};font-size:16px;font-weight:600;line-height:1.55;">'
+        f"{html.escape(message)}</div>"
+    )
+
+
+def _render_footer_html() -> str:
+    return """
+    <div style="margin-top:18px;padding:14px 20px;border-radius:14px;
+        background:#FFFFFF;border:1px solid #E2E8F0;
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+        font-size:13.5px;color:#64748B;">
+      <div>
+        <strong style="color:#334155;">安全提示：</strong>
+        本工具辅助识别常见钓鱼与诈骗特征；凡涉及转账汇款、验证码或账户解锁，请务必直接致电官方客服或与家人电话核实。
+      </div>
+      <div style="font-weight:600;color:#475569;">
+        Check With Us · 多模态防诈识别系统
+      </div>
+    </div>
+    """
+
+
+def _render_result_card(
+    is_scam: bool,
+    model_name: str,
+    detail: str,
+    evidence: str = "",
+    prob: Optional[float] = None,
+    threshold: Optional[float] = None,
+    mode_badge: Optional[str] = None,
+) -> str:
+    """Render a polished, high-contrast risk card with optional probability gauge & risk chips."""
+    if is_scam:
+        card_bd = "#FCA5A5"
+        hdr_bg = "linear-gradient(135deg,#FEF2F2 0%,#FFF1F2 100%)"
+        hdr_bd = "#FECACA"
+        icon_bg = "#DC2626"
+        icon_svg = _SVG_ALERT
+        verdict = "高风险 · 疑似诈骗信息"
+        verdict_color = "#991B1B"
+        pill_bg = "#DC2626"
+        pill_txt = "建议立即核实"
+        advice_bg = "#FFF5F5"
+        advice_bd = "#FECACA"
+        advice_bar = "#DC2626"
+        advice_fg = "#7F1D1D"
+        advice = "切勿点击短信中的任何链接、切勿提供验证码或转账，请先致电官方客服或与家人电话核实！"
+        ev_bar = "#DC2626"
+    else:
+        card_bd = "#6EE7B7"
+        hdr_bg = "linear-gradient(135deg,#ECFDF5 0%,#F0FDFA 100%)"
+        hdr_bd = "#A7F3D0"
+        icon_bg = "#059669"
+        icon_svg = _SVG_SAFE
+        verdict = "低风险 · 暂未发现明显诈骗"
+        verdict_color = "#065F46"
+        pill_bg = "#059669"
+        pill_txt = "正常通信参考"
+        advice_bg = "#F0FDF4"
+        advice_bd = "#A7F3D0"
+        advice_bar = "#059669"
+        advice_fg = "#064E3B"
+        advice = "当前未发现明显钓鱼或诈骗特征；如对方后续提及转账、汇款或索要验证码，仍请务必电话本人确认。"
+        ev_bar = "#059669"
+
+    # Optional visual probability gauge ONLY for discriminative models (n-gram / DistilBERT / OCR+DistilBERT)
+    gauge_html = ""
+    if prob is not None:
+        pct = max(0.0, min(100.0, float(prob) * 100.0))
+        bar_grad = (
+            "linear-gradient(90deg,#F97316 0%,#DC2626 100%)"
+            if is_scam
+            else "linear-gradient(90deg,#34D399 0%,#059669 100%)"
+        )
+        score_color = "#DC2626" if is_scam else "#059669"
+        thr_marker = ""
+        thr_text = ""
+        if threshold is not None:
+            thr_pct = max(2.0, min(98.0, float(threshold) * 100.0))
+            thr_marker = (
+                f'<div title="判定阈值 {thr_pct:.2f}%" style="position:absolute;top:-3px;bottom:-3px;'
+                f'left:{thr_pct:.2f}%;width:2.5px;background:#0F172A;border-radius:2px;"></div>'
+            )
+            thr_text = f'<span style="font-size:13px;color:#475569;font-weight:600;">判定阈值 {thr_pct:.2f}%</span>'
+        gauge_html = f"""
+        <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;">
+            <span style="font-size:14px;font-weight:700;color:#334155;">校准诈骗概率评分</span>
+            <div style="display:flex;align-items:baseline;gap:10px;">
+              {thr_text}
+              <span style="font-size:20px;font-weight:800;color:{score_color};">{pct:.2f}%</span>
+            </div>
+          </div>
+          <div style="position:relative;height:10px;border-radius:999px;background:#E2E8F0;">
+            <div style="height:100%;width:{pct:.2f}%;border-radius:999px;background:{bar_grad};"></div>
+            {thr_marker}
+          </div>
+        </div>
+        """
+
+    # Evidence section
     ev_block = ""
     clean_ev = evidence.strip()
     if clean_ev:
         if is_scam:
-            # If the VLM natively emitted concise `; `-separated diagnostic phrases, display them directly as chips!
             raw_parts = [p.strip() for p in clean_ev.split(";") if p.strip()]
             is_native_concise = (len(raw_parts) >= 2 and all(len(p) <= 68 for p in raw_parts)) or (
                 "VLM" in model_name and len(clean_ev) <= 85 and ";" in clean_ev
@@ -189,61 +446,275 @@ def _render_result_card(is_scam: bool, model_name: str, detail: str, evidence: s
             if is_native_concise:
                 chips = [(_classify_phrase(p), p) for p in raw_parts[:6]]
                 _, highlighted = _extract_and_highlight_risks(clean_ev)
-                chips_title = "🚨 VLM 模型原生抽取的高危诊断短语："
-                box_title = "📄 模型输出的精简原文依据："
+                chips_title = "模型原生抽取的高危风险短语"
+                box_title = "原图精简依据"
             else:
                 chips, highlighted = _extract_and_highlight_risks(clean_ev)
-                chips_title = "🚨 诊断定位到的高危关键词 / 短语："
-                box_title = "📄 图中/文中原文证据（风险词已标红）："
+                chips_title = "自动标出的高危关键词 / 短语"
+                box_title = "识别原文依据（风险词已标红）"
 
             chips_html = ""
             if chips:
-                chip_items = "".join(
-                    '<span style="display:inline-block;margin:4px 6px 2px 0;padding:4px 10px;'
-                    'background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:999px;'
-                    'font-size:15px;font-weight:700;">'
-                    f"{html.escape(cat)}：{html.escape(kw)}</span>"
-                    for cat, kw in chips
-                )
+                chip_items = []
+                for cat, kw in chips:
+                    c_bg, c_fg, c_bd, c_dot = _CHIP_STYLES.get(cat, _CHIP_STYLES["关键线索"])
+                    chip_items.append(
+                        f'<span style="display:inline-flex;align-items:center;gap:6px;margin:4px 6px 2px 0;'
+                        f'padding:5px 11px;background:{c_bg};color:{c_fg};border:1px solid {c_bd};'
+                        f'border-radius:999px;font-size:14px;font-weight:700;line-height:1.3;">'
+                        f'<span style="width:7px;height:7px;border-radius:50%;background:{c_dot};flex-shrink:0;"></span>'
+                        f'{html.escape(cat)}：{html.escape(kw)}</span>'
+                    )
                 chips_html = (
                     f'<div style="margin-top:12px;">'
-                    f'<div style="font-size:15px;font-weight:700;color:#991B1B;margin-bottom:4px;">'
+                    f'<div style="font-size:13.5px;font-weight:700;color:#64748B;margin-bottom:4px;">'
                     f"{chips_title}</div>"
-                    f"<div>{chip_items}</div></div>"
+                    f'<div style="display:flex;flex-wrap:wrap;">{"".join(chip_items)}</div></div>'
                 )
             ev_block = (
                 f"{chips_html}"
-                f'<div style="margin-top:10px;padding:12px 14px;background:#FFFFFF;'
-                f'border-left:5px solid {border};border-radius:8px;font-size:16px;line-height:1.6;">'
-                f"<strong>{box_title}</strong><br/>"
-                f"<span>{highlighted}</span></div>"
+                f'<div style="margin-top:10px;padding:12px 15px;background:#F8FAFC;'
+                f'border:1px solid #E2E8F0;border-left:4px solid {ev_bar};border-radius:10px;'
+                f'font-size:15.5px;line-height:1.65;color:#1E293B;">'
+                f'<div style="font-size:13px;font-weight:700;color:#64748B;margin-bottom:4px;">{box_title}</div>'
+                f"<div>{highlighted}</div></div>"
             )
         else:
             ev_block = (
-                f'<div style="margin-top:12px;padding:12px 14px;background:#FFFFFF;'
-                f'border-left:5px solid {border};border-radius:8px;font-size:16px;line-height:1.6;">'
-                f'<strong>📄 图中/文中识别片段（未命中高危钓鱼特征）：</strong><br/>'
-                f"<span>{html.escape(clean_ev)}</span></div>"
+                f'<div style="margin-top:12px;padding:12px 15px;background:#F8FAFC;'
+                f'border:1px solid #E2E8F0;border-left:4px solid {ev_bar};border-radius:10px;'
+                f'font-size:15px;line-height:1.6;color:#334155;">'
+                f'<div style="font-size:13px;font-weight:700;color:#64748B;margin-bottom:4px;">图中 / 文中识别片段（未命中高危特征）</div>'
+                f"<div>{html.escape(clean_ev)}</div></div>"
             )
 
-    return (
-        f'<div style="padding:20px;border-radius:14px;background:{bg};border:2px solid {border};'
-        f'font-family:system-ui,-apple-system,sans-serif;color:#111827;">'
-        f'<div style="display:inline-block;padding:6px 14px;border-radius:999px;background:{badge_bg};'
-        f'color:#FFFFFF;font-weight:700;font-size:19px;">{title}</div>'
-        f'<div style="margin-top:12px;font-size:18px;font-weight:600;">{advice}</div>'
-        f"{ev_block}"
-        f'<div style="margin-top:12px;font-size:14px;color:#4B5563;">'
-        f"检测模型：{html.escape(model_name)} ｜ {html.escape(detail)}</div>"
-        f"</div>"
+    badge_html = ""
+    if mode_badge:
+        badge_html = (
+            f'<span style="padding:3px 9px;border-radius:6px;background:#EFF6FF;color:#1D4ED8;'
+            f'border:1px solid #BFDBFE;font-size:12.5px;font-weight:700;">{html.escape(mode_badge)}</span>'
+        )
+    detail_span = (
+        f'<span style="color:#475569;">{html.escape(detail)}</span>' if detail and detail.strip() else ""
     )
 
+    return f"""
+    <div style="border-radius:18px;overflow:hidden;background:#FFFFFF;
+        border:1.5px solid {card_bd};box-shadow:0 8px 26px rgba(15,23,42,0.06);
+        font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;color:#0F172A;">
+      <div style="padding:15px 18px;background:{hdr_bg};border-bottom:1px solid {hdr_bd};
+          display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:12px;background:{icon_bg};color:#FFFFFF;
+              display:flex;align-items:center;justify-content:center;flex-shrink:0;
+              box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+            {icon_svg}
+          </div>
+          <div style="font-size:20px;font-weight:800;color:{verdict_color};letter-spacing:-0.01em;">
+            {verdict}
+          </div>
+        </div>
+        <span style="padding:5px 12px;border-radius:999px;background:{pill_bg};color:#FFFFFF;
+            font-size:13px;font-weight:700;">{pill_txt}</span>
+      </div>
+
+      <div style="padding:16px 18px 14px;">
+        <div style="padding:10px 14px;border-radius:10px;background:{advice_bg};
+            border:1px solid {advice_bd};border-left:4px solid {advice_bar};font-size:15.5px;font-weight:600;
+            line-height:1.55;color:{advice_fg};">
+          {advice}
+        </div>
+        {gauge_html}
+        {ev_block}
+        <div style="margin-top:13px;padding-top:10px;border-top:1px solid #F1F5F9;
+            display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+            font-size:13.5px;color:#64748B;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:#334155;">{html.escape(model_name)}</strong>
+            {badge_html}
+          </div>
+          {detail_span}
+        </div>
+      </div>
+    </div>
+    """
+
+
+def build_theme() -> Any:
+    """Create a calm, modern, elder-friendly Soft theme (compatible with Gradio 4 & 5)."""
+    try:
+        return gr.themes.Soft(
+            primary_hue=gr.themes.colors.blue,
+            secondary_hue=gr.themes.colors.emerald,
+            neutral_hue=gr.themes.colors.slate,
+            radius_size=gr.themes.sizes.radius_lg,
+            spacing_size=gr.themes.sizes.spacing_md,
+            font=[
+                gr.themes.GoogleFont("Noto Sans SC"),
+                "PingFang SC",
+                "Microsoft YaHei",
+                "system-ui",
+                "sans-serif",
+            ],
+        ).set(
+            body_background_fill="#F3F6FB",
+            block_background_fill="#FFFFFF",
+            block_border_color="#E2E8F0",
+            block_border_width="1px",
+            block_radius="18px",
+            block_shadow="0 6px 22px rgba(15, 23, 42, 0.045)",
+            block_label_background_fill="transparent",
+            block_label_text_color="#1E3A8A",
+            block_label_text_weight="700",
+            button_primary_background_fill="linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)",
+            button_primary_background_fill_hover="linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%)",
+            button_primary_text_color="#FFFFFF",
+            button_primary_shadow="0 8px 20px rgba(37, 99, 235, 0.24)",
+            input_background_fill="#F8FAFC",
+            input_border_color="#CBD5E1",
+            input_radius="12px",
+        )
+    except Exception:
+        try:
+            return gr.themes.Soft()
+        except Exception:
+            return None
+
+
+CUSTOM_CSS = """
+body, .gradio-container {
+    background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.065) 0%, transparent 42%),
+        radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.055) 0%, transparent 38%),
+        #F3F6FB !important;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif !important;
+}
+.gradio-container {
+    max-width: 1180px !important;
+    margin: 0 auto !important;
+    padding: 18px 22px 34px !important;
+}
+
+/* Segmented pill tabs */
+.tabs > .tab-nav {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    gap: 6px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+    margin: 12px 0 18px !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+}
+.tabs > .tab-nav > button {
+    border-radius: 12px !important;
+    padding: 11px 20px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    border: none !important;
+    transition: all 0.18s ease !important;
+}
+.tabs > .tab-nav > button:hover {
+    background: #EFF6FF !important;
+    color: #1D4ED8 !important;
+}
+.tabs > .tab-nav > button.selected {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* Clean panel card for left input column */
+.cwu-panel {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 20px !important;
+    padding: 18px !important;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Clickable card-style radio choices */
+.cwu-radio .wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+.cwu-radio .wrap label {
+    background: #F8FAFC !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 11px 14px !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    color: #1E293B !important;
+    transition: all 0.15s ease !important;
+    cursor: pointer !important;
+}
+.cwu-radio .wrap label:hover {
+    border-color: #93C5FD !important;
+    background: #EFF6FF !important;
+}
+.cwu-radio .wrap label.selected {
+    background: #EFF6FF !important;
+    border-color: #2563EB !important;
+    color: #1E3A8A !important;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12) !important;
+}
+
+/* Primary action buttons */
+button.primary, .cwu-primary-btn {
+    min-height: 50px !important;
+    font-size: 17.5px !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+    letter-spacing: 0.02em !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+button.primary:hover, .cwu-primary-btn:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.30) !important;
+}
+
+/* Text inputs & labels */
+label, .prose { font-size: 16px !important; }
+textarea { font-size: 16px !important; line-height: 1.6 !important; }
+
+/* Examples strip */
+.gr-samples-gallery, .examples {
+    margin-top: 12px !important;
+}
+.gr-sample-textbox, .gallery-item {
+    border-radius: 12px !important;
+    border: 1px solid #CBD5E1 !important;
+    transition: border-color 0.15s ease, transform 0.15s ease !important;
+}
+.gallery-item:hover {
+    border-color: #2563EB !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Accordion polish */
+.cwu-accordion {
+    margin-top: 12px !important;
+    border-radius: 14px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #FFFFFF !important;
+}
+
+/* Hide noisy default Gradio bottom badge clutter gracefully */
+footer { opacity: 0.55; margin-top: 10px !important; }
+"""
+
+
+# ---------------------------------------------------------------------------
+# Lazy Model Loaders & Inference Handlers
+# ---------------------------------------------------------------------------
 
 def _get_ngram(storage_dir: str | None):
     if "ngram" not in _CACHE:
         from src.baselines.train_ngram import load_ngram_checkpoint
 
-        # Prefer storage_dir, gracefully fall back to repo checkpoints/ngram/
         try:
             _CACHE["ngram"] = load_ngram_checkpoint(storage_dir)
         except FileNotFoundError:
@@ -269,31 +740,53 @@ def _get_ocr():
 
 
 def _get_shared_vlm(storage_dir: str | None, require_lora: bool = False):
-    """Load Qwen2.5-VL-3B ONCE with LoRA adapter if available; toggle zero-shot via disable_adapter()."""
-    if "vlm_shared" not in _CACHE:
-        from src.vlm.infer_vlm import load_vlm_model
-        import torch
+    """Load ONE shared Qwen2.5-VL-3B base model (and wrap with LoRA if present)."""
+    import torch
+    from transformers import AutoProcessor
+    from src.vlm.infer_vlm import _load_vlm_class
 
-        cfg = load_config()
-        base_model = str(cfg["vlm"]["base_model"])
-        lora_dir = checkpoint_dir("vlm_lora", storage_dir)
-        has_lora = (lora_dir / "adapter_config.json").exists()
-        if require_lora and not has_lora:
-            raise FileNotFoundError(
-                f"未找到 LoRA 权重：{lora_dir}。请先运行 `python -m src.utils.download_release_artifacts` "
-                "或设置 DL_STORAGE_DIR 指向 Google Drive 权重目录。"
-            )
-        use_4bit = bool(cfg["vlm"]["load_in_4bit"]) and torch.cuda.is_available()
-        model, processor = load_vlm_model(
-            base_model=base_model,
-            lora_path=lora_dir if has_lora else None,
-            load_in_4bit=use_4bit,
-            max_pixels=int(cfg["vlm"]["lora"]["max_pixels"]),
-        )
-        _CACHE["vlm_shared"] = (model, processor, has_lora)
-    model, processor, has_lora = _CACHE["vlm_shared"]
+    cfg = load_config()
+    base_model = str(cfg["vlm"]["base_model"])
+    lora_dir = checkpoint_dir("vlm_lora", storage_dir)
+    has_lora = (lora_dir / "adapter_config.json").exists()
     if require_lora and not has_lora:
-        raise FileNotFoundError("当前仅加载了零样本底座，未检测到 LoRA 适配器权重。")
+        raise FileNotFoundError(
+            f"未检测到 LoRA 权重目录：{lora_dir}\n"
+            "请先运行 `python -m src.utils.download_release_artifacts` 一键从 GitHub Release 拉取最优权重，"
+            "或运行 04_vlm_lora_finetune.ipynb。"
+        )
+
+    if "vlm_shared" in _CACHE:
+        model, processor, cached_has_lora = _CACHE["vlm_shared"]
+        if has_lora and not cached_has_lora:
+            from peft import PeftModel
+
+            model = PeftModel.from_pretrained(model, str(lora_dir))
+            model.eval()
+            _CACHE["vlm_shared"] = (model, processor, True)
+            return model, processor, True
+        return model, processor, cached_has_lora
+
+    model_cls = _load_vlm_class()
+    max_pixels = int(cfg["vlm"]["lora"]["max_pixels"])
+    processor = AutoProcessor.from_pretrained(
+        base_model, min_pixels=64 * 28 * 28, max_pixels=min(max_pixels, 200 * 28 * 28)
+    )
+    processor.tokenizer.padding_side = "left"
+
+    use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    dtype = torch.bfloat16 if use_bf16 else (torch.float16 if torch.cuda.is_available() else torch.float32)
+    load_kwargs: Dict[str, Any] = {"torch_dtype": dtype}
+    if torch.cuda.is_available():
+        load_kwargs["device_map"] = "auto"
+
+    model = model_cls.from_pretrained(base_model, **load_kwargs)
+    if has_lora:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, str(lora_dir))
+    model.eval()
+    _CACHE["vlm_shared"] = (model, processor, has_lora)
     return model, processor, has_lora
 
 
@@ -307,32 +800,6 @@ def _infer_vlm_mode(image: Image.Image, mode: str, storage_dir: str | None) -> T
     return infer_single_image(model, processor, image)
 
 
-def check_text(sms_text: str, model_choice: str, storage_dir: str | None) -> str:
-    if not sms_text or not sms_text.strip():
-        return '<div style="font-size:18px;padding:16px;">请先输入或粘贴需要检查的短信内容。</div>'
-
-    try:
-        if model_choice == "DistilBERT (专用深度学习)":
-            from src.baselines.train_distilbert import predict_logits
-
-            model, tokenizer, meta, device = _get_distilbert(storage_dir)
-            logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device=device)
-            prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
-            thr = float(meta["threshold"])
-            return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
-
-        from src.baselines.train_ngram import predict_probs
-
-        model, meta = _get_ngram(storage_dir)
-        prob = float(
-            predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0]
-        )
-        thr = float(meta["threshold"])
-        return _render_result_card(prob >= thr, model_choice, f"诈骗概率={prob:.2%} (阈值={thr:.2%})", evidence=sms_text)
-    except Exception as exc:
-        return f'<div style="color:#B91C1C;font-size:16px;padding:14px;">模型加载或推理失败：{html.escape(str(exc))}</div>'
-
-
 def _run_ocr_distilbert(image: Image.Image, storage_dir: str | None) -> Tuple[bool, float, float, str]:
     import numpy as np
     from src.baselines.run_ocr_distilbert import _clean_ocr_lines
@@ -341,118 +808,165 @@ def _run_ocr_distilbert(image: Image.Image, storage_dir: str | None) -> Tuple[bo
     reader = _get_ocr()
     raw_lines = reader.readtext(np.array(image.convert("RGB")), detail=0, paragraph=False)
     ocr_text = _clean_ocr_lines([str(x) for x in raw_lines], strip_chrome=True)
-    model, tokenizer, meta, device = _get_distilbert(storage_dir)
-    logits = predict_logits(model, tokenizer, [ocr_text], max_len=int(meta["max_len"]), device=device)
+    model, tokenizer, meta, dev = _get_distilbert(storage_dir)
+    logits = predict_logits(model, tokenizer, [ocr_text], max_len=int(meta["max_len"]), device=dev)
     prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
     thr = float(meta["threshold"])
     return prob >= thr, prob, thr, ocr_text
 
 
+def check_text(sms_text: str, model_choice: str, storage_dir: str | None) -> str:
+    if not sms_text or not sms_text.strip():
+        return _render_notice_card("请先输入或粘贴需要检查的短信内容。")
+
+    try:
+        if model_choice == "DistilBERT (专用深度学习)":
+            from src.baselines.train_distilbert import predict_logits
+
+            model, tokenizer, meta, dev = _get_distilbert(storage_dir)
+            logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device=dev)
+            prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
+            thr = float(meta["threshold"])
+            return _render_result_card(
+                prob >= thr,
+                "DistilBERT 文本语义模型",
+                "纯文本模式 · 经验证集温度校准",
+                evidence=sms_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="温度缩放校准",
+            )
+
+        from src.baselines.train_ngram import predict_probs
+
+        model, meta = _get_ngram(storage_dir)
+        prob = float(predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0])
+        thr = float(meta["threshold"])
+        return _render_result_card(
+            prob >= thr,
+            "n-gram + 逻辑回归（轻量基线）",
+            "模型权重约 1.1 MB · 毫秒级推理",
+            evidence=sms_text,
+            prob=prob,
+            threshold=thr,
+            mode_badge="端侧轻量模型",
+        )
+    except Exception as exc:
+        return _render_notice_card(f"模型加载或推理失败：{exc}", is_error=True)
+
+
 def check_screenshot(image: Image.Image | None, model_choice: str, storage_dir: str | None) -> Tuple[str, str]:
     if image is None:
-        return '<div style="font-size:18px;padding:16px;">请先上传一张短信或聊天截图。</div>', ""
+        return _render_notice_card("请先上传一张短信或聊天截图，或点击下方样例图快速体验。"), ""
 
     try:
         if model_choice == "OCR + DistilBERT (两阶段基线)":
             is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image, storage_dir)
             card = _render_result_card(
                 is_scam,
-                model_choice,
-                f"诈骗概率={prob:.2%} (阈值={thr:.2%})",
+                "OCR + DistilBERT（两阶段基线）",
+                "先识别文字再分类，易受截屏字符畸变影响",
                 evidence=ocr_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="两阶段流水线",
             )
             return card, f"[OCR 提取文本]\n{ocr_text}"
 
         mode = "lora" if "LoRA" in model_choice else "zeroshot"
-        label, evidence, is_valid, raw_reply = _infer_vlm_mode(image, mode, storage_dir)
-        card = _render_result_card(
-            label == "scam",
-            model_choice,
-            f"JSON 格式合规={'是' if is_valid else '兜底解析'}",
-            evidence=evidence,
-        )
+        label, evidence, _is_valid, raw_reply = _infer_vlm_mode(image, mode, storage_dir)
+        if mode == "lora":
+            card = _render_result_card(
+                label == "scam",
+                "端到端 LoRA VLM v2（Qwen2.5-VL-3B）",
+                "测试集 F1 = 94.09% · 误报率 1.89%",
+                evidence=evidence,
+                mode_badge="端到端视觉直读",
+            )
+        else:
+            card = _render_result_card(
+                label == "scam",
+                "零样本 VLM（Qwen2.5-VL-3B）",
+                "未经领域微调，正常短信易偏严格预警",
+                evidence=evidence,
+                mode_badge="零样本基线",
+            )
         return card, raw_reply
     except Exception as exc:
-        err = f'<div style="color:#B91C1C;font-size:16px;padding:14px;">推理失败：{html.escape(str(exc))}</div>'
-        return err, str(exc)
+        return _render_notice_card(f"推理失败：{exc}", is_error=True), str(exc)
 
 
 def compare_three_models(image: Image.Image | None, storage_dir: str | None) -> str:
     """Side-by-side comparison of OCR+DistilBERT vs Zero-shot VLM vs LoRA VLM on the same screenshot."""
     if image is None:
-        return '<div style="font-size:18px;padding:16px;">请先上传或点击下方样例截图开始三模型对比。</div>'
+        return _render_notice_card("请先上传或点击下方样例截图开始三模型对比。")
 
     cards = []
-    # 1. OCR + DistilBERT
     try:
         is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image, storage_dir)
         cards.append(
             _render_result_card(
                 is_scam,
-                "① OCR + DistilBERT (两阶段基线)",
-                f"诈骗概率={prob:.2%} (阈值={thr:.2%})",
+                "① OCR + DistilBERT（两阶段基线）",
+                "字符畸变易导致诈骗漏报",
                 evidence=ocr_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="两阶段流水线",
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">① OCR+DistilBERT 失败：{html.escape(str(exc))}</div>')
+        cards.append(_render_notice_card(f"① OCR + DistilBERT 失败：{exc}", is_error=True))
 
-    # 2. Zero-shot VLM
     try:
-        lbl, ev, ok, _ = _infer_vlm_mode(image, "zeroshot", storage_dir)
+        lbl, ev, _ok, _ = _infer_vlm_mode(image, "zeroshot", storage_dir)
         cards.append(
             _render_result_card(
                 lbl == "scam",
-                "② Zero-shot VLM (Qwen2.5-VL-3B 零样本)",
-                f"JSON 合规={'是' if ok else '兜底'}",
+                "② Zero-shot VLM（Qwen2.5-VL-3B 零样本）",
+                "全量测试集正常误报率 25.63%（偏敏感）",
                 evidence=ev,
+                mode_badge="零样本对照",
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">② Zero-shot VLM 失败：{html.escape(str(exc))}</div>')
+        cards.append(_render_notice_card(f"② Zero-shot VLM 失败：{exc}", is_error=True))
 
-    # 3. LoRA VLM
     try:
-        lbl, ev, ok, _ = _infer_vlm_mode(image, "lora", storage_dir)
+        lbl, ev, _ok, _ = _infer_vlm_mode(image, "lora", storage_dir)
         cards.append(
             _render_result_card(
                 lbl == "scam",
-                "③ LoRA VLM (Qwen2.5-VL-3B 精简短语最优 Epoch 2)",
-                f"JSON 合规={'是' if ok else '兜底'} ｜ Test F1=94.09% · FPR=1.89%",
+                "③ 端到端 LoRA VLM v2（推荐模型）",
+                "测试集 F1 = 94.09% · 误报率 1.89% · 挽救 95.45% OCR 漏报",
                 evidence=ev,
+                mode_badge="端到端微调最优",
             )
         )
     except Exception as exc:
-        cards.append(f'<div style="color:#B91C1C;padding:12px;">③ LoRA VLM 失败：{html.escape(str(exc))}</div>')
+        cards.append(_render_notice_card(f"③ LoRA VLM 失败：{exc}", is_error=True))
 
     return '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
 
 
-CUSTOM_CSS = """
-.gradio-container { max-width: 1020px !important; margin: auto; }
-label, .prose { font-size: 17px !important; }
-button.primary { font-size: 19px !important; padding: 12px 20px !important; }
-"""
-
-
 def build_demo(storage_dir: str | None = None) -> gr.Blocks:
-    blocks_kwargs: Dict[str, Any] = {"title": "Check With Us — 老年人防诈信息识别助手"}
-    if "css" in inspect.signature(gr.Blocks.__init__).parameters:
+    init_params = inspect.signature(gr.Blocks.__init__).parameters
+    blocks_kwargs: Dict[str, Any] = {"title": "Check With Us · 安心反诈助手"}
+    if "css" in init_params:
         blocks_kwargs["css"] = CUSTOM_CSS
+    theme = build_theme()
+    if theme is not None and "theme" in init_params:
+        blocks_kwargs["theme"] = theme
 
     preset_imgs = _preset_screenshot_examples()
 
     with gr.Blocks(**blocks_kwargs) as demo:
-        gr.Markdown(
-            "# 🛡️ Check With Us — 老年人短信/聊天防诈识别助手\n"
-            "面向老年人及协助核实的家属，支持**上传短信/聊天截图**、**三模型同图横向对比**与**粘贴短信文本**，"
-            "快速给出高对比度风险警示并高亮标出图中支持判断的关键依据文字。"
-        )
+        gr.HTML(_render_hero_html())
 
-        with gr.Tab("📸 短信/聊天截图检测（推荐）"):
-            with gr.Row():
-                with gr.Column(scale=1):
-                    img_input = gr.Image(type="pil", label="上传短信或聊天截图")
+        with gr.Tab("截图防诈检测"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                    img_input = gr.Image(type="pil", label="上传短信或聊天截图", height=320)
                     vlm_choice = gr.Radio(
                         choices=[
                             "LoRA 微调 VLM (Qwen2.5-VL-3B)",
@@ -460,19 +974,21 @@ def build_demo(storage_dir: str | None = None) -> gr.Blocks:
                             "OCR + DistilBERT (两阶段基线)",
                         ],
                         value="LoRA 微调 VLM (Qwen2.5-VL-3B)",
-                        label="选择截图检测模型",
+                        label="选择识别模型",
+                        elem_classes=["cwu-radio"],
                     )
-                    btn_img = gr.Button("🔍 开始识别截图", variant="primary")
-                with gr.Column(scale=1):
-                    img_result_html = gr.HTML(label="风险判断结果")
-                    raw_out_box = gr.Textbox(label="模型原始输出 / OCR 识别文字（供家属复核）", lines=5)
+                    btn_img = gr.Button("开始识别截图", variant="primary", elem_classes=["cwu-primary-btn"])
+                    if preset_imgs:
+                        gr.Examples(
+                            examples=preset_imgs,
+                            inputs=[img_input],
+                            label="测试集真实样例（银行诈骗 / 冒充政府 / OCR漏报挽回 / 正常聊天）",
+                        )
 
-            if preset_imgs:
-                gr.Examples(
-                    examples=preset_imgs,
-                    inputs=[img_input],
-                    label="点击一键体验测试集真实截图（银行诈骗 / 冒充政府 / OCR漏报挽回案例 / 正常聊天）",
-                )
+                with gr.Column(scale=7):
+                    img_result_html = gr.HTML(value=_render_empty_state("screenshot"))
+                    with gr.Accordion("查看模型原始输出 / OCR 识别文字（供家属复核）", open=False, elem_classes=["cwu-accordion"]):
+                        raw_out_box = gr.Textbox(show_label=False, lines=5, interactive=False)
 
             btn_img.click(
                 fn=lambda im, mc: check_screenshot(im, mc, storage_dir),
@@ -480,15 +996,19 @@ def build_demo(storage_dir: str | None = None) -> gr.Blocks:
                 outputs=[img_result_html, raw_out_box],
             )
 
-        with gr.Tab("⚖️ 三模型同图横向对比（OCR vs 零样本 vs LoRA）"):
-            with gr.Row():
-                with gr.Column(scale=1):
-                    cmp_img = gr.Image(type="pil", label="上传或选择对比截图")
-                    btn_cmp = gr.Button("⚡ 一键对比三大截图方案", variant="primary")
+        with gr.Tab("三模型同图对比"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                    cmp_img = gr.Image(type="pil", label="上传或选择对比截图", height=320)
+                    btn_cmp = gr.Button("一键对比三大截图方案", variant="primary", elem_classes=["cwu-primary-btn"])
                     if preset_imgs:
-                        gr.Examples(examples=preset_imgs, inputs=[cmp_img], label="推荐点击第 3 张体验 OCR 漏报被 LoRA VLM 挽回")
-                with gr.Column(scale=1):
-                    cmp_html = gr.HTML(label="三模型横向对比结果")
+                        gr.Examples(
+                            examples=preset_imgs,
+                            inputs=[cmp_img],
+                            label="推荐点击第 3 张，直观对比 OCR 漏报被端到端 LoRA VLM 挽回",
+                        )
+                with gr.Column(scale=7):
+                    cmp_html = gr.HTML(value=_render_empty_state("compare"))
 
             btn_cmp.click(
                 fn=lambda im: compare_three_models(im, storage_dir),
@@ -496,26 +1016,32 @@ def build_demo(storage_dir: str | None = None) -> gr.Blocks:
                 outputs=[cmp_html],
             )
 
-        with gr.Tab("💬 粘贴短信文本检测"):
-            txt_input = gr.Textbox(
-                label="粘贴收到的短信内容",
-                placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
-                lines=4,
-            )
-            txt_choice = gr.Radio(
-                choices=["DistilBERT (专用深度学习)", "n-gram + 逻辑回归 (传统对照)"],
-                value="DistilBERT (专用深度学习)",
-                label="选择文本检测模型",
-            )
-            btn_txt = gr.Button("🔍 开始检查短信", variant="primary")
-            txt_result_html = gr.HTML(label="风险判断结果")
+        with gr.Tab("短信文本检测"):
+            with gr.Row(equal_height=False):
+                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                    txt_input = gr.Textbox(
+                        label="粘贴收到的短信内容",
+                        placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
+                        lines=5,
+                    )
+                    txt_choice = gr.Radio(
+                        choices=["DistilBERT (专用深度学习)", "n-gram + 逻辑回归 (传统对照)"],
+                        value="DistilBERT (专用深度学习)",
+                        label="选择文本检测模型",
+                        elem_classes=["cwu-radio"],
+                    )
+                    btn_txt = gr.Button("开始检查短信", variant="primary", elem_classes=["cwu-primary-btn"])
+                    gr.Examples(examples=PRESET_TEXTS, inputs=[txt_input], label="点击一键体验真实测试短信")
+                with gr.Column(scale=7):
+                    txt_result_html = gr.HTML(value=_render_empty_state("text"))
 
-            gr.Examples(examples=PRESET_TEXTS, inputs=[txt_input], label="点击一键体验测试短信")
             btn_txt.click(
                 fn=lambda t, mc: check_text(t, mc, storage_dir),
                 inputs=[txt_input, txt_choice],
                 outputs=[txt_result_html],
             )
+
+        gr.HTML(_render_footer_html())
 
     return demo
 
@@ -528,8 +1054,10 @@ def main() -> None:
     args = parser.parse_args()
 
     demo = build_demo(storage_dir=args.storage_dir)
+    launch_params = inspect.signature(demo.launch).parameters
+    blocks_params = inspect.signature(gr.Blocks.__init__).parameters
     launch_kwargs: Dict[str, Any] = {"server_name": "0.0.0.0", "server_port": args.port, "share": args.share}
-    if "css" in inspect.signature(demo.launch).parameters and "css" not in inspect.signature(gr.Blocks.__init__).parameters:
+    if "css" in launch_params and "css" not in blocks_params:
         launch_kwargs["css"] = CUSTOM_CSS
     demo.launch(**launch_kwargs)
 
