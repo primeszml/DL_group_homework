@@ -1298,10 +1298,10 @@ def build_slides() -> List[SlideBuilder]:
     s13.add_chrome(
         "06 · 网页展示效果",
         "Check With Us 交互式防诈识别网页展示效果",
-        "面向老年人与家属的大字适老化界面，支持截图单测、三模型同图横向对比与纯文本快检（已上线在线体验）",
+        "面向老年人与家属的大字适老化界面，支持截图单测、四模型同图对比、纯文本双模型快检与原始输出展示",
     )
 
-    # Left Large Unclipped v2 Web Demo Screenshot (7.74 x 5.82 => ar=1.330 vs image ar=1.318 -> 99% exact fit!)
+    # Left Large Unclipped v2 Web Demo Screenshot (7.74 x 5.82 => ar=1.330 vs image ar~1.30 -> 98% exact fit!)
     s13.add_image_fit(
         FIG_DIR / "web_demo_compare.png",
         0.55, 1.08, 7.74, 5.82,
@@ -1311,20 +1311,20 @@ def build_slides() -> List[SlideBuilder]:
     # Right 3 concise showcase cards
     s13_c1 = _bullets(
         [
-            ("Tab 1 · 截图单测：", "上传短信/聊天截图，一键输出大字红/绿风险卡、行动建议与 VLM 原生抽取的高危短语胶囊。"),
-            ("Tab 2 · 三模型同图对比：", "如左图 test_00105 所示，直观对比 OCR+DistilBERT（漏报 12.38%）与端到端 LoRA VLM v2（精准拦截并高亮 $6000 payouts / last 24h / ope7z.biz/y4dc7）。"),
-            ("Tab 3 · 纯文本快检：", "粘贴可疑短信，并行展示 n-gram 与 DistilBERT 两个基线结果。"),
+            ("Tab 1 · 截图单测：", "支持 LoRA VLM、零样本 VLM、OCR+DistilBERT 与 OCR+n-gram 四类模型单测，附样例标答自动核验。"),
+            ("Tab 2 · 四模型同图对比：", "如左图 test_00105 所示，OCR+n-gram（28.12%）与 OCR+DistilBERT（12.38%）均漏报，端到端 LoRA VLM v2 精准拦截。"),
+            ("Tab 3 · 纯文本快检：", "粘贴可疑短信，默认并行展示 n-gram 与 DistilBERT 两个基线结果及标答核验。"),
         ],
-        size_pt=10.1, accent_color=BLUE, space_after=4.5,
+        size_pt=10.0, accent_color=BLUE, space_after=4.2,
     )
     s13.add_card(8.48, 1.08, 4.30, 2.66, "三大交互展示功能", s13_c1, accent=BLUE, bg=WHITE, border=BORDER, title_size=12.0)
 
     s13_c2 = _bullets(
         [
-            ("文本 / OCR 模型：", "输出校准后的诈骗概率与判定阈值（例如 12.38% vs 84.36%）。"),
-            ("端到端 LoRA VLM：", "直接输出离散风控判定与原图精简短语依据，无需额外阈值，老人与家属一眼看懂。"),
+            ("全模型原始输出：", "每张卡片均直接展示未经修饰的原始输出（n-gram logit/正向特征、DistilBERT logits、VLM 原始 JSON）。"),
+            ("适老化风险解读：", "同步提供红/绿大字警报、标答一致/漏报核验徽章与原图高危短语高亮，兼顾学术透明与老人易读。"),
         ],
-        size_pt=10.0, accent_color=EMERALD, space_after=4.0,
+        size_pt=9.9, accent_color=EMERALD, space_after=3.8,
     )
     s13.add_card(8.48, 3.88, 4.30, 1.50, "结果呈现与可解释性设计", s13_c2, accent=EMERALD, bg=EMERALD_BG, border=EMERALD_BORDER, title_size=11.8)
 

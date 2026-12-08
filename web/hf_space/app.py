@@ -141,6 +141,8 @@ from web.app import (  # noqa: E402
     CUSTOM_CSS,
     PRESET_TEXTS,
     PRESET_TEXT_LABELS,
+    _format_distilbert_raw,
+    _inspect_ngram_prediction,
     _make_examples,
     _match_preset_image,
     _match_preset_text,
@@ -276,21 +278,27 @@ def _infer_vlm_inner(image: Image.Image, mode: str) -> Tuple[str, str, bool, str
     return infer_single_image(model, processor, image)
 
 
-def _run_ocr_distilbert(image: Image.Image) -> Tuple[bool, float, float, str]:
+def _run_ocr_text_hf(image: Image.Image) -> str:
     import numpy as np
     from src.baselines.run_ocr_distilbert import _clean_ocr_lines
-    from src.baselines.train_distilbert import predict_logits
 
     reader = _get_ocr()
     raw_lines = reader.readtext(np.array(image.convert("RGB")), detail=0, paragraph=False)
-    ocr_text = _clean_ocr_lines([str(x) for x in raw_lines], strip_chrome=True)
+    return _clean_ocr_lines([str(x) for x in raw_lines], strip_chrome=True)
+
+
+def _run_distilbert_hf(text: str, device: str = "cpu", ocr_prefix: bool = False) -> Tuple[bool, float, float, str]:
+    from src.baselines.train_distilbert import predict_logits
+
     model, tokenizer, meta, _ = _get_distilbert()
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
-    model.to(dev)
-    logits = predict_logits(model, tokenizer, [ocr_text], max_len=int(meta["max_len"]), device=dev)
-    prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
+    model.to(device)
+    logits = predict_logits(model, tokenizer, [text], max_len=int(meta["max_len"]), device=device)
+    temp = float(meta["temperature"])
+    prob = float((logits / temp).softmax(dim=1)[0, 1].item())
     thr = float(meta["threshold"])
-    return prob >= thr, prob, thr, ocr_text
+    logits_pair = [float(logits[0, 0].item()), float(logits[0, 1].item())]
+    raw_out = _format_distilbert_raw(logits_pair, temp, prob, thr, ocr_text=(text if ocr_prefix else None))
+    return prob >= thr, prob, thr, raw_out
 
 
 def check_text_hf(sms_text: str, model_choice: str) -> str:
@@ -299,43 +307,57 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
     gt = _match_preset_text(sms_text)
     gt_flag = bool(gt["is_scam"]) if gt else None
     banner = _render_gt_banner(gt)
-    try:
-        if model_choice == "DistilBERT (专用深度学习)":
-            from src.baselines.train_distilbert import predict_logits
 
-            model, tokenizer, meta, _ = _get_distilbert()
-            model.to("cpu")
-            logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device="cpu")
-            prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
-            thr = float(meta["threshold"])
-            return banner + _render_result_card(
-                prob >= thr,
-                "DistilBERT 文本语义模型",
-                "纯文本模式 · 经验证集温度校准",
-                evidence=sms_text,
-                prob=prob,
-                threshold=thr,
-                mode_badge="温度缩放校准",
-                gt_is_scam=gt_flag,
+    run_both = "并行" in model_choice
+    run_ngram = run_both or ("n-gram" in model_choice)
+    run_distil = run_both or ("DistilBERT" in model_choice)
+
+    cards: List[str] = []
+    if run_ngram:
+        try:
+            ng_model, ng_meta = _get_ngram()
+            is_scam, prob, thr, raw_out = _inspect_ngram_prediction(ng_model, ng_meta, sms_text, ocr_prefix=False)
+            cards.append(
+                _render_result_card(
+                    is_scam,
+                    "① n-gram + 逻辑回归（轻量传统基线）" if run_both else "n-gram + 逻辑回归（轻量传统基线）",
+                    "纯文本测试集 F1 = 95.01% · 权重约 1.1 MB · 毫秒级推理",
+                    evidence=sms_text,
+                    prob=prob,
+                    threshold=thr,
+                    mode_badge="端侧轻量模型",
+                    gt_is_scam=gt_flag,
+                    raw_output=raw_out,
+                )
             )
+        except Exception as exc:
+            cards.append(_render_notice_card(f"n-gram 加载或推理失败：{exc}", is_error=True))
 
-        from src.baselines.train_ngram import predict_probs
+    if run_distil:
+        try:
+            is_scam, prob, thr, raw_out = _run_distilbert_hf(sms_text, device="cpu", ocr_prefix=False)
+            cards.append(
+                _render_result_card(
+                    is_scam,
+                    "② DistilBERT 文本语义模型（专用深度学习）" if run_both else "DistilBERT 文本语义模型",
+                    "纯文本测试集 F1 = 94.87% · 经验证集温度缩放校准",
+                    evidence=sms_text,
+                    prob=prob,
+                    threshold=thr,
+                    mode_badge="温度缩放校准",
+                    gt_is_scam=gt_flag,
+                    raw_output=raw_out,
+                )
+            )
+        except Exception as exc:
+            cards.append(_render_notice_card(f"DistilBERT 加载或推理失败：{exc}", is_error=True))
 
-        model, meta = _get_ngram()
-        prob = float(predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0])
-        thr = float(meta["threshold"])
-        return banner + _render_result_card(
-            prob >= thr,
-            "n-gram + 逻辑回归（轻量基线）",
-            "模型权重约 1.1 MB · 毫秒级推理",
-            evidence=sms_text,
-            prob=prob,
-            threshold=thr,
-            mode_badge="端侧轻量模型",
-            gt_is_scam=gt_flag,
-        )
-    except Exception as exc:
-        return _render_notice_card(f"模型加载或推理失败：{exc}", is_error=True)
+    grid_style = (
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start;"
+        if len(cards) > 1
+        else "display:flex;flex-direction:column;gap:14px;"
+    )
+    return banner + f'<div style="{grid_style}">' + "".join(cards) + "</div>"
 
 
 @gpu_decorator(duration=45)
@@ -346,19 +368,39 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
     gt_flag = bool(gt["is_scam"]) if gt else None
     banner = _render_gt_banner(gt)
     try:
-        if model_choice == "OCR + DistilBERT (两阶段基线)":
-            is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image)
+        if "n-gram" in model_choice:
+            ocr_text = _run_ocr_text_hf(image)
+            ng_model, ng_meta = _get_ngram()
+            is_scam, prob, thr, raw_out = _inspect_ngram_prediction(ng_model, ng_meta, ocr_text, ocr_prefix=False)
             card = banner + _render_result_card(
                 is_scam,
-                "OCR + DistilBERT（两阶段基线）",
+                "OCR + n-gram 逻辑回归（轻量两阶段对照）",
+                "先经 EasyOCR 识字再用 1.1 MB n-gram 分类，易受字符畸变影响",
+                evidence=ocr_text,
+                prob=prob,
+                threshold=thr,
+                mode_badge="轻量两阶段",
+                gt_is_scam=gt_flag,
+                raw_output=raw_out,
+            )
+            return card, f"[EasyOCR 原始文本]\n{ocr_text}\n\n[n-gram 原始输出]\n{raw_out}"
+
+        if "DistilBERT" in model_choice:
+            ocr_text = _run_ocr_text_hf(image)
+            dev = "cuda" if torch.cuda.is_available() else "cpu"
+            is_scam, prob, thr, raw_out = _run_distilbert_hf(ocr_text, device=dev, ocr_prefix=False)
+            card = banner + _render_result_card(
+                is_scam,
+                "OCR + DistilBERT（深度两阶段基线）",
                 "先识别文字再分类，易受截屏字符畸变影响",
                 evidence=ocr_text,
                 prob=prob,
                 threshold=thr,
                 mode_badge="两阶段流水线",
                 gt_is_scam=gt_flag,
+                raw_output=raw_out,
             )
-            return card, f"[OCR 提取文本]\n{ocr_text}"
+            return card, f"[EasyOCR 原始文本]\n{ocr_text}\n\n[DistilBERT 原始输出]\n{raw_out}"
 
         mode = "lora" if "LoRA" in model_choice else "zeroshot"
         label, evidence, _is_valid, raw_reply = _infer_vlm_inner(image, mode)
@@ -370,6 +412,7 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
                 evidence=evidence,
                 mode_badge="端到端视觉直读",
                 gt_is_scam=gt_flag,
+                raw_output=raw_reply,
             )
         else:
             card = banner + _render_result_card(
@@ -379,6 +422,7 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
                 evidence=evidence,
                 mode_badge="零样本基线",
                 gt_is_scam=gt_flag,
+                raw_output=raw_reply,
             )
         return card, raw_reply
     except Exception as exc:
@@ -386,63 +430,101 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
 
 
 @gpu_decorator(duration=75)
-def compare_three_models_hf(image: Image.Image | None) -> str:
+def compare_four_models_hf(image: Image.Image | None) -> str:
     if image is None:
-        return _render_notice_card("请先上传或点击下方样例截图开始三模型对比。")
+        return _render_notice_card("请先上传或点击下方样例截图开始四模型对比。")
 
     gt = _match_preset_image(image)
     gt_flag = bool(gt["is_scam"]) if gt else None
     banner = _render_gt_banner(gt)
 
-    cards = []
+    cards: List[str] = []
+    ocr_text: str | None = None
+    ocr_err: str | None = None
     try:
-        is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image)
-        cards.append(
-            _render_result_card(
-                is_scam,
-                "① OCR + DistilBERT（两阶段基线）",
-                "字符畸变易导致诈骗漏报",
-                evidence=ocr_text,
-                prob=prob,
-                threshold=thr,
-                mode_badge="两阶段流水线",
-                gt_is_scam=gt_flag,
-            )
-        )
+        ocr_text = _run_ocr_text_hf(image)
     except Exception as exc:
-        cards.append(_render_notice_card(f"① OCR + DistilBERT 提示：{exc}", is_error=True))
+        ocr_err = str(exc)
+
+    if ocr_text is not None:
+        try:
+            ng_model, ng_meta = _get_ngram()
+            ng_scam, ng_prob, ng_thr, ng_raw = _inspect_ngram_prediction(ng_model, ng_meta, ocr_text, ocr_prefix=False)
+            cards.append(
+                _render_result_card(
+                    ng_scam,
+                    "① OCR + n-gram 逻辑回归（轻量两阶段对照）",
+                    "权重仅 1.1 MB · OCR 字符畸变易破坏货币/域名 n-gram 特征",
+                    evidence=ocr_text,
+                    prob=ng_prob,
+                    threshold=ng_thr,
+                    mode_badge="轻量两阶段",
+                    gt_is_scam=gt_flag,
+                    raw_output=ng_raw,
+                )
+            )
+        except Exception as exc:
+            cards.append(_render_notice_card(f"① OCR + n-gram 提示：{exc}", is_error=True))
+
+        try:
+            dev = "cuda" if torch.cuda.is_available() else "cpu"
+            db_scam, db_prob, db_thr, db_raw = _run_distilbert_hf(ocr_text, device=dev, ocr_prefix=False)
+            cards.append(
+                _render_result_card(
+                    db_scam,
+                    "② OCR + DistilBERT（深度两阶段基线）",
+                    "字符畸变易导致诈骗漏报",
+                    evidence=ocr_text,
+                    prob=db_prob,
+                    threshold=db_thr,
+                    mode_badge="两阶段流水线",
+                    gt_is_scam=gt_flag,
+                    raw_output=db_raw,
+                )
+            )
+        except Exception as exc:
+            cards.append(_render_notice_card(f"② OCR + DistilBERT 提示：{exc}", is_error=True))
+    else:
+        cards.append(_render_notice_card(f"①/② EasyOCR 文本提取提示：{ocr_err}", is_error=True))
 
     try:
-        zs_lbl, zs_ev, _zs_ok, _ = _infer_vlm_inner(image, "zeroshot")
+        zs_lbl, zs_ev, _zs_ok, zs_raw = _infer_vlm_inner(image, "zeroshot")
         cards.append(
             _render_result_card(
                 zs_lbl == "scam",
-                "② Zero-shot VLM（Qwen2.5-VL-3B 零样本）",
+                "③ Zero-shot VLM（Qwen2.5-VL-3B 零样本）",
                 "全量测试集正常误报率 25.63%（偏敏感）",
                 evidence=zs_ev,
                 mode_badge="零样本对照",
                 gt_is_scam=gt_flag,
+                raw_output=zs_raw,
             )
         )
     except Exception as exc:
-        cards.append(_render_notice_card(f"② Zero-shot VLM 提示：{exc}", is_error=True))
+        cards.append(_render_notice_card(f"③ Zero-shot VLM 提示：{exc}", is_error=True))
 
     try:
-        lora_lbl, lora_ev, _lora_ok, _ = _infer_vlm_inner(image, "lora")
+        lora_lbl, lora_ev, _lora_ok, lora_raw = _infer_vlm_inner(image, "lora")
         cards.append(
             _render_result_card(
                 lora_lbl == "scam",
-                "③ 端到端 LoRA VLM v2（推荐模型）",
+                "④ 端到端 LoRA VLM v2（推荐模型）",
                 "测试集 F1 = 94.09% · 误报率 1.89% · 挽救 95.45% OCR 漏报",
                 evidence=lora_ev,
                 mode_badge="端到端微调最优",
                 gt_is_scam=gt_flag,
+                raw_output=lora_raw,
             )
         )
     except Exception as exc:
-        cards.append(_render_notice_card(f"③ LoRA VLM 提示：{exc}", is_error=True))
+        cards.append(_render_notice_card(f"④ LoRA VLM 提示：{exc}", is_error=True))
 
-    return banner + '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
+    grid_style = (
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start;"
+        if len(cards) > 1
+        else "display:flex;flex-direction:column;gap:14px;"
+    )
+    return banner + f'<div style="{grid_style}">' + "".join(cards) + "</div>"
 
 
 def build_space_demo() -> gr.Blocks:
@@ -458,8 +540,9 @@ def build_space_demo() -> gr.Blocks:
     hw_label = "ZeroGPU 云端加速" if HAS_ZEROGPU else ("GPU 加速" if torch.cuda.is_available() else "CPU 运行")
     status_pills = [
         (hw_label, True),
-        ("LoRA VLM 已就绪" if CKPT_STATUS.get("vlm_lora") else "LoRA 同步中", bool(CKPT_STATUS.get("vlm_lora"))),
+        ("n-gram 已就绪" if CKPT_STATUS.get("ngram") else "n-gram 同步中", bool(CKPT_STATUS.get("ngram"))),
         ("DistilBERT 已就绪" if CKPT_STATUS.get("distilbert") else "DistilBERT 同步中", bool(CKPT_STATUS.get("distilbert"))),
+        ("LoRA VLM 已就绪" if CKPT_STATUS.get("vlm_lora") else "LoRA 同步中", bool(CKPT_STATUS.get("vlm_lora"))),
     ]
     default_vlm = "LoRA 微调 VLM (Qwen2.5-VL-3B)" if CKPT_STATUS.get("vlm_lora") else "零样本 VLM (Qwen2.5-VL-3B)"
 
@@ -475,7 +558,8 @@ def build_space_demo() -> gr.Blocks:
                         choices=[
                             "LoRA 微调 VLM (Qwen2.5-VL-3B)",
                             "零样本 VLM (Qwen2.5-VL-3B)",
-                            "OCR + DistilBERT (两阶段基线)",
+                            "OCR + DistilBERT (深度两阶段基线)",
+                            "OCR + n-gram 逻辑回归 (轻量两阶段对照)",
                         ],
                         value=default_vlm,
                         label="选择识别模型",
@@ -492,18 +576,18 @@ def build_space_demo() -> gr.Blocks:
 
                 with gr.Column(scale=7):
                     img_result_html = gr.HTML(value=_render_empty_state("screenshot"))
-                    with gr.Accordion("查看模型原始输出 / OCR 识别文字（供家属复核）", open=False, elem_classes=["cwu-accordion"]):
+                    with gr.Accordion("复制纯文本原始输出（方便复制核验）", open=False, elem_classes=["cwu-accordion"]):
                         raw_out_box = gr.Textbox(show_label=False, lines=5, interactive=False)
 
             img_input.change(fn=_preview_image_gt, inputs=[img_input], outputs=[img_gt_preview])
             btn_img.click(fn=check_screenshot_hf, inputs=[img_input, vlm_choice], outputs=[img_result_html, raw_out_box])
 
-        with gr.Tab("三模型同图对比"):
+        with gr.Tab("四模型同图对比"):
             with gr.Row(equal_height=False):
-                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                with gr.Column(scale=4, elem_classes=["cwu-panel"]):
                     cmp_img = gr.Image(type="pil", label="上传或选择对比截图", height=320)
                     cmp_gt_preview = gr.HTML(value="")
-                    btn_cmp = gr.Button("一键对比三大截图方案", variant="primary", elem_classes=["cwu-primary-btn"])
+                    btn_cmp = gr.Button("一键对比四大截图模型", variant="primary", elem_classes=["cwu-primary-btn"])
                     if preset_imgs:
                         _make_examples(
                             examples=preset_imgs,
@@ -511,15 +595,15 @@ def build_space_demo() -> gr.Blocks:
                             label="推荐点击第 ③ 张（标答：诈骗），直观对比 OCR 漏报被 LoRA 挽回",
                         )
                         gr.HTML(_render_example_legend_html("screenshot"))
-                with gr.Column(scale=7):
+                with gr.Column(scale=8):
                     cmp_html = gr.HTML(value=_render_empty_state("compare"))
 
             cmp_img.change(fn=_preview_image_gt, inputs=[cmp_img], outputs=[cmp_gt_preview])
-            btn_cmp.click(fn=compare_three_models_hf, inputs=[cmp_img], outputs=[cmp_html])
+            btn_cmp.click(fn=compare_four_models_hf, inputs=[cmp_img], outputs=[cmp_html])
 
         with gr.Tab("短信文本检测"):
             with gr.Row(equal_height=False):
-                with gr.Column(scale=5, elem_classes=["cwu-panel"]):
+                with gr.Column(scale=4, elem_classes=["cwu-panel"]):
                     txt_input = gr.Textbox(
                         label="粘贴收到的短信内容",
                         placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
@@ -527,8 +611,12 @@ def build_space_demo() -> gr.Blocks:
                     )
                     txt_gt_preview = gr.HTML(value="")
                     txt_choice = gr.Radio(
-                        choices=["DistilBERT (专用深度学习)", "n-gram + 逻辑回归 (传统对照)"],
-                        value="DistilBERT (专用深度学习)",
+                        choices=[
+                            "双模型并行对比（n-gram + DistilBERT）",
+                            "仅 DistilBERT（专用深度学习）",
+                            "仅 n-gram + 逻辑回归（轻量传统基线）",
+                        ],
+                        value="双模型并行对比（n-gram + DistilBERT）",
                         label="选择文本检测模型",
                         elem_classes=["cwu-radio"],
                     )
@@ -539,7 +627,7 @@ def build_space_demo() -> gr.Blocks:
                         label="点击一键体验真实测试短信（已标注真实标答）",
                         example_labels=PRESET_TEXT_LABELS,
                     )
-                with gr.Column(scale=7):
+                with gr.Column(scale=8):
                     txt_result_html = gr.HTML(value=_render_empty_state("text"))
 
             txt_input.change(fn=_preview_text_gt, inputs=[txt_input], outputs=[txt_gt_preview])
