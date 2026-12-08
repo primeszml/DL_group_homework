@@ -140,8 +140,17 @@ from src.utils.paths import checkpoint_dir, load_config  # noqa: E402
 from web.app import (  # noqa: E402
     CUSTOM_CSS,
     PRESET_TEXTS,
+    PRESET_TEXT_LABELS,
+    _make_examples,
+    _match_preset_image,
+    _match_preset_text,
+    _preset_screenshot_examples,
+    _preview_image_gt,
+    _preview_text_gt,
     _render_empty_state,
+    _render_example_legend_html,
     _render_footer_html,
+    _render_gt_banner,
     _render_hero_html,
     _render_notice_card,
     _render_result_card,
@@ -166,16 +175,6 @@ threading.Thread(target=_precache_vlm_in_background, daemon=True).start()
 
 EXAMPLES_DIR = REPO_ROOT / "web" / "examples"
 _CACHE: Dict[str, Any] = {}
-
-
-def _preset_screenshot_examples() -> List[List[str]]:
-    names = [
-        "scam_bank_test_00010.png",
-        "scam_impostor_test_00005.png",
-        "scam_ocr_rescued_test_00105.png",
-        "legit_chat_test_00001.png",
-    ]
-    return [[str(EXAMPLES_DIR / n)] for n in names if (EXAMPLES_DIR / n).exists()]
 
 
 def _ensure_ckpt(kind: str) -> None:
@@ -297,6 +296,9 @@ def _run_ocr_distilbert(image: Image.Image) -> Tuple[bool, float, float, str]:
 def check_text_hf(sms_text: str, model_choice: str) -> str:
     if not sms_text or not sms_text.strip():
         return _render_notice_card("请先输入或粘贴需要检查的短信内容。")
+    gt = _match_preset_text(sms_text)
+    gt_flag = bool(gt["is_scam"]) if gt else None
+    banner = _render_gt_banner(gt)
     try:
         if model_choice == "DistilBERT (专用深度学习)":
             from src.baselines.train_distilbert import predict_logits
@@ -306,7 +308,7 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
             logits = predict_logits(model, tokenizer, [sms_text], max_len=int(meta["max_len"]), device="cpu")
             prob = float((logits / float(meta["temperature"])).softmax(dim=1)[0, 1].item())
             thr = float(meta["threshold"])
-            return _render_result_card(
+            return banner + _render_result_card(
                 prob >= thr,
                 "DistilBERT 文本语义模型",
                 "纯文本模式 · 经验证集温度校准",
@@ -314,6 +316,7 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
                 prob=prob,
                 threshold=thr,
                 mode_badge="温度缩放校准",
+                gt_is_scam=gt_flag,
             )
 
         from src.baselines.train_ngram import predict_probs
@@ -321,7 +324,7 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
         model, meta = _get_ngram()
         prob = float(predict_probs(model, [sms_text], bits=int(meta["bits"]), char_ns=tuple(meta["char_ns"]))[0])
         thr = float(meta["threshold"])
-        return _render_result_card(
+        return banner + _render_result_card(
             prob >= thr,
             "n-gram + 逻辑回归（轻量基线）",
             "模型权重约 1.1 MB · 毫秒级推理",
@@ -329,6 +332,7 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
             prob=prob,
             threshold=thr,
             mode_badge="端侧轻量模型",
+            gt_is_scam=gt_flag,
         )
     except Exception as exc:
         return _render_notice_card(f"模型加载或推理失败：{exc}", is_error=True)
@@ -338,10 +342,13 @@ def check_text_hf(sms_text: str, model_choice: str) -> str:
 def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[str, str]:
     if image is None:
         return _render_notice_card("请先上传一张短信或聊天截图，或点击下方样例图快速体验。"), ""
+    gt = _match_preset_image(image)
+    gt_flag = bool(gt["is_scam"]) if gt else None
+    banner = _render_gt_banner(gt)
     try:
         if model_choice == "OCR + DistilBERT (两阶段基线)":
             is_scam, prob, thr, ocr_text = _run_ocr_distilbert(image)
-            card = _render_result_card(
+            card = banner + _render_result_card(
                 is_scam,
                 "OCR + DistilBERT（两阶段基线）",
                 "先识别文字再分类，易受截屏字符畸变影响",
@@ -349,26 +356,29 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
                 prob=prob,
                 threshold=thr,
                 mode_badge="两阶段流水线",
+                gt_is_scam=gt_flag,
             )
             return card, f"[OCR 提取文本]\n{ocr_text}"
 
         mode = "lora" if "LoRA" in model_choice else "zeroshot"
         label, evidence, _is_valid, raw_reply = _infer_vlm_inner(image, mode)
         if mode == "lora":
-            card = _render_result_card(
+            card = banner + _render_result_card(
                 label == "scam",
                 "端到端 LoRA VLM v2（Qwen2.5-VL-3B）",
                 "测试集 F1 = 94.09% · 误报率 1.89%",
                 evidence=evidence,
                 mode_badge="端到端视觉直读",
+                gt_is_scam=gt_flag,
             )
         else:
-            card = _render_result_card(
+            card = banner + _render_result_card(
                 label == "scam",
                 "零样本 VLM（Qwen2.5-VL-3B）",
                 "未经领域微调，正常短信易偏严格预警",
                 evidence=evidence,
                 mode_badge="零样本基线",
+                gt_is_scam=gt_flag,
             )
         return card, raw_reply
     except Exception as exc:
@@ -379,6 +389,10 @@ def check_screenshot_hf(image: Image.Image | None, model_choice: str) -> Tuple[s
 def compare_three_models_hf(image: Image.Image | None) -> str:
     if image is None:
         return _render_notice_card("请先上传或点击下方样例截图开始三模型对比。")
+
+    gt = _match_preset_image(image)
+    gt_flag = bool(gt["is_scam"]) if gt else None
+    banner = _render_gt_banner(gt)
 
     cards = []
     try:
@@ -392,6 +406,7 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
                 prob=prob,
                 threshold=thr,
                 mode_badge="两阶段流水线",
+                gt_is_scam=gt_flag,
             )
         )
     except Exception as exc:
@@ -406,6 +421,7 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
                 "全量测试集正常误报率 25.63%（偏敏感）",
                 evidence=zs_ev,
                 mode_badge="零样本对照",
+                gt_is_scam=gt_flag,
             )
         )
     except Exception as exc:
@@ -420,12 +436,13 @@ def compare_three_models_hf(image: Image.Image | None) -> str:
                 "测试集 F1 = 94.09% · 误报率 1.89% · 挽救 95.45% OCR 漏报",
                 evidence=lora_ev,
                 mode_badge="端到端微调最优",
+                gt_is_scam=gt_flag,
             )
         )
     except Exception as exc:
         cards.append(_render_notice_card(f"③ LoRA VLM 提示：{exc}", is_error=True))
 
-    return '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
+    return banner + '<div style="display:flex;flex-direction:column;gap:14px;">' + "".join(cards) + "</div>"
 
 
 def build_space_demo() -> gr.Blocks:
@@ -453,6 +470,7 @@ def build_space_demo() -> gr.Blocks:
             with gr.Row(equal_height=False):
                 with gr.Column(scale=5, elem_classes=["cwu-panel"]):
                     img_input = gr.Image(type="pil", label="上传短信或聊天截图", height=320)
+                    img_gt_preview = gr.HTML(value="")
                     vlm_choice = gr.Radio(
                         choices=[
                             "LoRA 微调 VLM (Qwen2.5-VL-3B)",
@@ -465,33 +483,38 @@ def build_space_demo() -> gr.Blocks:
                     )
                     btn_img = gr.Button("开始识别截图", variant="primary", elem_classes=["cwu-primary-btn"])
                     if preset_imgs:
-                        gr.Examples(
+                        _make_examples(
                             examples=preset_imgs,
                             inputs=[img_input],
-                            label="测试集真实样例（银行诈骗 / 冒充政府 / OCR漏报挽回 / 正常聊天）",
+                            label="点击下方 4 张测试集样例图一键体验（对应标答见下方色标）",
                         )
+                        gr.HTML(_render_example_legend_html("screenshot"))
 
                 with gr.Column(scale=7):
                     img_result_html = gr.HTML(value=_render_empty_state("screenshot"))
                     with gr.Accordion("查看模型原始输出 / OCR 识别文字（供家属复核）", open=False, elem_classes=["cwu-accordion"]):
                         raw_out_box = gr.Textbox(show_label=False, lines=5, interactive=False)
 
+            img_input.change(fn=_preview_image_gt, inputs=[img_input], outputs=[img_gt_preview])
             btn_img.click(fn=check_screenshot_hf, inputs=[img_input, vlm_choice], outputs=[img_result_html, raw_out_box])
 
         with gr.Tab("三模型同图对比"):
             with gr.Row(equal_height=False):
                 with gr.Column(scale=5, elem_classes=["cwu-panel"]):
                     cmp_img = gr.Image(type="pil", label="上传或选择对比截图", height=320)
+                    cmp_gt_preview = gr.HTML(value="")
                     btn_cmp = gr.Button("一键对比三大截图方案", variant="primary", elem_classes=["cwu-primary-btn"])
                     if preset_imgs:
-                        gr.Examples(
+                        _make_examples(
                             examples=preset_imgs,
                             inputs=[cmp_img],
-                            label="推荐点击第 3 张，直观对比 OCR 漏报被端到端 LoRA VLM 挽回",
+                            label="推荐点击第 ③ 张（标答：诈骗），直观对比 OCR 漏报被 LoRA 挽回",
                         )
+                        gr.HTML(_render_example_legend_html("screenshot"))
                 with gr.Column(scale=7):
                     cmp_html = gr.HTML(value=_render_empty_state("compare"))
 
+            cmp_img.change(fn=_preview_image_gt, inputs=[cmp_img], outputs=[cmp_gt_preview])
             btn_cmp.click(fn=compare_three_models_hf, inputs=[cmp_img], outputs=[cmp_html])
 
         with gr.Tab("短信文本检测"):
@@ -502,6 +525,7 @@ def build_space_demo() -> gr.Blocks:
                         placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
                         lines=5,
                     )
+                    txt_gt_preview = gr.HTML(value="")
                     txt_choice = gr.Radio(
                         choices=["DistilBERT (专用深度学习)", "n-gram + 逻辑回归 (传统对照)"],
                         value="DistilBERT (专用深度学习)",
@@ -509,10 +533,16 @@ def build_space_demo() -> gr.Blocks:
                         elem_classes=["cwu-radio"],
                     )
                     btn_txt = gr.Button("开始检查短信", variant="primary", elem_classes=["cwu-primary-btn"])
-                    gr.Examples(examples=PRESET_TEXTS, inputs=[txt_input], label="点击一键体验真实测试短信")
+                    _make_examples(
+                        examples=PRESET_TEXTS,
+                        inputs=[txt_input],
+                        label="点击一键体验真实测试短信（已标注真实标答）",
+                        example_labels=PRESET_TEXT_LABELS,
+                    )
                 with gr.Column(scale=7):
                     txt_result_html = gr.HTML(value=_render_empty_state("text"))
 
+            txt_input.change(fn=_preview_text_gt, inputs=[txt_input], outputs=[txt_gt_preview])
             btn_txt.click(fn=check_text_hf, inputs=[txt_input, txt_choice], outputs=[txt_result_html])
 
         gr.HTML(_render_footer_html())
