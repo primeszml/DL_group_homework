@@ -177,7 +177,7 @@ def build_distilbert_diagram() -> Path:
     ortho_arrow(ax, [(0.857, 0.506), (0.857, 0.464)])
     label(ax, 0.916, 0.485, "Logits [B, 2]", size=8.1, color="#374151")
 
-    box(ax, 0.760, 0.398, 0.194, 0.066, "Temp Scaling (÷ T)\nT = 1.4072 (Val LBFGS)", fc="#FED7AA", ec="#C2410C", lw=1.25, size=8.6, weight="bold")
+    box(ax, 0.760, 0.398, 0.194, 0.066, "Temp Scaling (÷ T)\nT = 1.4072 (Val Set)", fc="#FED7AA", ec="#C2410C", lw=1.25, size=8.6, weight="bold")
     ortho_arrow(ax, [(0.857, 0.398), (0.857, 0.354)])
 
     box(ax, 0.760, 0.302, 0.194, 0.052, "Softmax", fc="#FFF3E0", size=9.0)
@@ -193,7 +193,7 @@ def build_distilbert_diagram() -> Path:
         ax, 0.750, 0.072,
         "• Loss: CrossEntropy(Logits, y)\n"
         "• Opt: AdamW (lr=5e-5, 2 ep)\n"
-        "• Val ECE: 0.0160 (T=1.4072)",
+        "• Test ECE: 0.0160 (T=1.4072)",
         size=8.0, ha="left", va="center", color="#334155",
     )
 
@@ -227,11 +227,11 @@ def build_qwen25vl_diagram() -> Path:
     box(ax, 0.034, 0.155, 0.136, 0.062, "Conv3D PatchEmbed\n(2×14×14)", fc="#DCEBFE", size=8.3)
     ortho_arrow(ax, [(0.102, 0.095), (0.102, 0.155)])
 
-    # 32x Dynamic ViT sub-container
+    # Dynamic ViT sub-container
     region(ax, 0.032, 0.252, 0.140, 0.278, fc="#F3F4F6", ec="#64748B", lw=1.0, radius=0.009, z=2)
-    label(ax, 0.102, 0.506, "32× Dynamic ViT\n(d=1280, H=16)", size=8.3, weight="bold")
-    box(ax, 0.042, 0.268, 0.120, 0.054, "28× Window Attn\n(112px, 2D-RoPE)", fc="#FEF3C7", size=7.8)
-    box(ax, 0.042, 0.338, 0.120, 0.054, "4× Full Attn\n[7, 15, 23, 31]", fc="#C8B6E2", size=7.8)
+    label(ax, 0.102, 0.506, "Dynamic ViT\n(d=1280, H=16)", size=8.3, weight="bold")
+    box(ax, 0.042, 0.268, 0.120, 0.054, "Window Attn\n(112px, 2D-RoPE)", fc="#FEF3C7", size=7.8)
+    box(ax, 0.042, 0.338, 0.120, 0.054, "Full Attn\n(Global Layout)", fc="#C8B6E2", size=7.8)
     box(ax, 0.042, 0.408, 0.120, 0.056, "RMSNorm +\nSwiGLU (3420)", fc="#EFF6FF", size=7.8)
     ortho_arrow(ax, [(0.102, 0.217), (0.102, 0.252)])
     ortho_arrow(ax, [(0.102, 0.322), (0.102, 0.338)])
@@ -253,9 +253,9 @@ def build_qwen25vl_diagram() -> Path:
     ortho_arrow(ax, [(0.256, 0.229), (0.256, 0.715)])
     label(ax, 0.248, 0.440, "[B, L_t, 2048]", size=7.9, color="#374151", ha="right")
 
-    # ---- Center Container: 36x Qwen2.5-3B Decoder Layers + LoRA ----
+    # ---- Center Container: Qwen2.5-3B Decoder Layers + LoRA ----
     region(ax, 0.352, 0.098, 0.398, 0.804, fc="#F3F4F6", ec="#94A3B8", lw=1.2, radius=0.014, z=1)
-    label(ax, 0.551, 0.874, "36× Qwen2.5-3B Decoder Layers + LoRA", size=10.8, weight="bold")
+    label(ax, 0.551, 0.874, "Qwen2.5-3B Decoder Layers + LoRA", size=10.8, weight="bold")
 
     region(ax, 0.368, 0.120, 0.234, 0.725, fc="#DBEAFE", ec="none", radius=0.011, z=2)
     region(ax, 0.612, 0.120, 0.124, 0.725, fc="#FDE2C4", ec="none", radius=0.011, z=2)
@@ -365,8 +365,85 @@ def build_qwen25vl_diagram() -> Path:
     return out
 
 
+# ==============================================================================
+# 3. Hashed n-gram + Logistic Regression Pipeline (Clean Matching Style)
+# ==============================================================================
+def build_ngram_diagram() -> Path:
+    fig, ax = plt.subplots(figsize=(13.0, 6.2), dpi=260)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    fig.patch.set_facecolor("#FFFFFF")
+
+    label(ax, 0.50, 0.935, "Hashed n-gram + Logistic Regression Architecture (src/baselines/train_ngram.py)", size=15.0, weight="bold")
+
+    # ---- Left Region: Text Normalization & Multi-Granularity n-grams ----
+    region(ax, 0.025, 0.145, 0.285, 0.700, fc="#CFE0FA", ec="none", radius=0.014, z=1)
+    label(ax, 0.1675, 0.800, "1. Text Normalization & n-grams", size=10.4, weight="bold")
+
+    label(ax, 0.1675, 0.065, "Raw SMS Text", size=9.4, weight="bold")
+    box(ax, 0.055, 0.190, 0.225, 0.105, "Normalize Text\nlowercase, [0-9] → 0\ncollapse whitespace", fc="#DCEBFE", size=8.8)
+    ortho_arrow(ax, [(0.1675, 0.105), (0.1675, 0.190)])
+
+    box(ax, 0.055, 0.380, 0.225, 0.090, "Char 3 / 4 / 5-grams\n(prefix: c:)", fc="#FFFFFF", size=8.8)
+    box(ax, 0.055, 0.505, 0.225, 0.088, "Word Unigrams\n(prefix: w:)", fc="#FFFFFF", size=8.8)
+    box(ax, 0.055, 0.628, 0.225, 0.088, "Word Bigrams\n(prefix: b:)", fc="#FFFFFF", size=8.8)
+
+    # Branch from Normalize into the 3 boxes
+    ortho_arrow(ax, [(0.1675, 0.295), (0.1675, 0.340), (0.042, 0.340), (0.042, 0.672), (0.055, 0.672)])
+    ortho_arrow(ax, [(0.042, 0.549), (0.055, 0.549)])
+    ortho_arrow(ax, [(0.042, 0.425), (0.055, 0.425)])
+
+    # ---- Center Region: Feature Hashing & Length Normalization ----
+    region(ax, 0.355, 0.145, 0.290, 0.700, fc="#F3F4F6", ec="#94A3B8", lw=1.15, radius=0.014, z=1)
+    label(ax, 0.500, 0.800, "2. Feature Hashing (No Vocab)", size=10.4, weight="bold")
+
+    box(ax, 0.382, 0.590, 0.236, 0.125, "32-bit FNV-1a Hash\nmod 2¹⁸ (262,144 dims)\nfixed bucket indices", fc="#DBEAFE", size=8.9)
+    box(ax, 0.382, 0.410, 0.236, 0.115, "Set Deduplication\nbinary presence per SMS\nF(x) = unique bucket IDs", fc="#FFFFFF", size=8.8)
+    box(ax, 0.382, 0.215, 0.236, 0.125, "L2 Length Normalization\nweight = 1 / √|F(x)|\nsparse vector x ∈ R²⁶²¹⁴⁴", fc="#EFF6FF", size=8.8)
+
+    # Merge 3 n-gram outputs into FNV-1a Hash
+    ortho_arrow(ax, [(0.280, 0.672), (0.332, 0.672), (0.332, 0.652), (0.382, 0.652)])
+    ortho_arrow(ax, [(0.280, 0.549), (0.332, 0.549), (0.332, 0.652)], head=False)
+    ortho_arrow(ax, [(0.280, 0.425), (0.332, 0.425), (0.332, 0.549)], head=False)
+
+    ortho_arrow(ax, [(0.500, 0.590), (0.500, 0.525)])
+    ortho_arrow(ax, [(0.500, 0.410), (0.500, 0.340)])
+
+    # ---- Right Region: Linear Layer + Sigmoid ----
+    region(ax, 0.690, 0.240, 0.285, 0.605, fc="#FDE2C4", ec="none", radius=0.014, z=1)
+    label(ax, 0.8325, 0.800, "3. Linear Classifier", size=10.4, weight="bold")
+
+    box(ax, 0.718, 0.590, 0.229, 0.145, "Linear Layer (wᵀx + b)\n262,144 → 1\n(implemented via sparse\nEmbeddingBag lookup)", fc="#FED7AA", ec="#C2410C", lw=1.2, size=8.6, weight="bold")
+    box(ax, 0.718, 0.435, 0.229, 0.088, "Sigmoid Activation\nP(scam) = σ(z)", fc="#FFF3E0", size=8.9)
+    box(ax, 0.718, 0.285, 0.229, 0.088, "Val Threshold (97% Recall)\nP(scam) ≥ 0.6497 → Scam", fc="#FFF3E0", size=8.6)
+
+    # Wire from L2 norm into Linear Layer
+    ortho_arrow(ax, [(0.618, 0.277), (0.668, 0.277), (0.668, 0.662), (0.718, 0.662)])
+    ortho_arrow(ax, [(0.8325, 0.590), (0.8325, 0.523)])
+    ortho_arrow(ax, [(0.8325, 0.435), (0.8325, 0.373)])
+
+    # Bottom-right training metadata card
+    region(ax, 0.690, 0.045, 0.285, 0.155, fc="#FFFFFF", ec="#475569", lw=1.0, radius=0.008, z=2)
+    label(ax, 0.8325, 0.175, "Training & Footprint", size=8.9, weight="bold")
+    label(
+        ax, 0.706, 0.102,
+        "• Loss: Binary Cross-Entropy (BCE)\n"
+        "• Opt: Adam (lr=0.05, wd=1e-6, 12 ep)\n"
+        "• Size: ~1.1 MB | CPU latency < 1 ms",
+        size=8.1, ha="left", va="center", color="#334155",
+    )
+
+    out = OUT_DIR / "arch_ngram_pipeline.png"
+    fig.savefig(out, dpi=260, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.18)
+    plt.close(fig)
+    print("Saved:", out)
+    return out
+
+
 def main() -> None:
     _setup_fonts()
+    build_ngram_diagram()
     build_distilbert_diagram()
     build_qwen25vl_diagram()
 
