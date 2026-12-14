@@ -141,16 +141,20 @@ def md_to_html_body(md_text: str, base_dir: Path, for_docx: bool = False) -> str
             while i < n and lines[i].strip().startswith("|"):
                 body_rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
+            nowrap_headers = {"成员编号", "姓名", "学号", "贡献占比", "样本数", "样本编号", "数据划分", "输入模态"}
+            nowrap_cols = {idx for idx, hc in enumerate(hdr_cells) if hc in nowrap_headers}
             tbl = ['<div class="tbl-wrap"><table><thead><tr>']
             for idx, hc in enumerate(hdr_cells):
                 al = aligns[idx] if idx < len(aligns) else "left"
-                tbl.append(f'<th style="text-align:{al};">{_inline_md(hc)}</th>')
+                nw = "white-space:nowrap;" if idx in nowrap_cols else ""
+                tbl.append(f'<th style="text-align:{al};{nw}">{_inline_md(hc)}</th>')
             tbl.append("</tr></thead><tbody>")
             for r in body_rows:
                 tbl.append("<tr>")
                 for idx, cell in enumerate(r):
                     al = aligns[idx] if idx < len(aligns) else "left"
-                    tbl.append(f'<td style="text-align:{al};">{_inline_md(cell)}</td>')
+                    nw = "white-space:nowrap;" if idx in nowrap_cols else ""
+                    tbl.append(f'<td style="text-align:{al};{nw}">{_inline_md(cell)}</td>')
                 tbl.append("</tr>")
             tbl.append("</tbody></table></div>")
             out.append("".join(tbl))
@@ -190,7 +194,11 @@ def md_to_html_body(md_text: str, base_dir: Path, for_docx: bool = False) -> str
         while i < n and lines[i].strip() and not re.match(r"^(#{1,4}\s|>|\||```|---|!\[|\d+\.\s|[-*]\s)", lines[i].strip()):
             para_lines.append(lines[i].strip())
             i += 1
-        out.append(f"<p>{_inline_md(' '.join(para_lines))}</p>")
+        joined = " ".join(para_lines)
+        if re.match(r"^\*\*（[一二三四五六七八九十]+）[^*]+\*\*$", joined):
+            out.append(f'<p class="sub-head">{_inline_md(joined)}</p>')
+        else:
+            out.append(f"<p>{_inline_md(joined)}</p>")
 
     return "\n".join(out)
 
@@ -241,6 +249,17 @@ def wrap_html(body: str) -> str:
     break-after: avoid;
   }}
   p {{ margin: 6px 0 8px 0; text-align: justify; }}
+  p.sub-head {{
+    margin: 12px 0 5px 0;
+    color: #1E3A8A;
+    font-size: 10.4pt;
+    page-break-after: avoid;
+    break-after: avoid;
+  }}
+  p:has(+ .tbl-wrap), p:has(+ ul), p:has(+ ol) {{
+    page-break-after: avoid;
+    break-after: avoid;
+  }}
   ul, ol {{ margin: 5px 0 9px 0; padding-left: 22px; }}
   li {{ margin: 3.5px 0; }}
   .sub-li {{ margin: 2px 0 2px 10px; color: #374151; }}
