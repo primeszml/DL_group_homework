@@ -18,7 +18,7 @@
 - **在线地址**：https://huggingface.co/spaces/brightml/check-with-us
 - **配套权重仓**：https://huggingface.co/brightml/checkwithus-checkpoints
 - **说明**：未登录匿名访客共享有限的每日 GPU 截图体验次数，登录免费 Hugging Face 账号即可获得 300 秒/天额度；纯文本检测页全程运行在 CPU 上，免登录即可无限次使用。
-- 同步更新 Space 代码命令：`hf upload brightml/check-with-us web/hf_space . --repo-type space`
+- 同步更新 Space 代码命令：`hf upload brightml/check-with-us web/hf_space . --type space`
 
 ### 方式二：Google Colab 一键启动（课堂演示备用）
 运行 [`notebooks/06_web_demo.ipynb`](../notebooks/06_web_demo.ipynb)（T4 GPU），自动拉取最优权重并生成 72 小时公网链接。
