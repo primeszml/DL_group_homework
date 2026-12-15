@@ -13,7 +13,7 @@
 | 🌐 **永久在线网页 Demo** | [huggingface.co/spaces/brightml/check-with-us](https://huggingface.co/spaces/brightml/check-with-us) | Hugging Face ZeroGPU 免费 GPU 加速，支持截图单测、四模型同图对比、纯文本双模型并行检测、样例标答核验与原始输出展示 |
 | 📦 **GitHub Release 资产包** | [releases/tag/v1.0-artifacts](https://github.com/primeszml/DL_group_homework/releases/tag/v1.0-artifacts) | 一键拉取最优 LoRA 权重、DistilBERT 权重与 884 张统一测试截图（免登录） |
 | 🤗 **HF 权重备份仓库** | [brightml/checkwithus-checkpoints](https://huggingface.co/brightml/checkwithus-checkpoints) | 托管 `ngram/`、`distilbert/` 与 `vlm_lora/`（v2 最优第 2 轮）完整权重 |
-| 📄 **最终技术报告** | [PDF](deliverables/CheckWithUs_技术报告.pdf) · [DOCX](deliverables/CheckWithUs_技术报告.docx) · [Markdown 源码](docs/CheckWithUs_技术报告.md) | 6 人均衡分工、6 大规范章节，含 n-gram / DistilBERT / VLM 三张网络结构图与 5 张实验图表（15 页精排版） |
+| 📄 **最终技术报告** | [Markdown](deliverables/CheckWithUs_技术报告.md) · [PDF](deliverables/CheckWithUs_技术报告.pdf) · [DOCX](deliverables/CheckWithUs_技术报告.docx) · [源码](docs/CheckWithUs_技术报告.md) | 6 人均衡分工、6 大规范章节，含 n-gram / DistilBERT / VLM 三张网络结构图与 5 张实验图表（15 页精排版） |
 | 🎞️ **课堂汇报幻灯片** | [PPTX（可编辑）](deliverables/CheckWithUs_课堂汇报.pptx) · [PDF 预览](deliverables/CheckWithUs_课堂汇报.pdf) | 13 页 16:9 经典学术蓝白风格宽屏演示文稿（6 人每人 2 页正文 + 封面） |
 | 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 严格对齐 13 页 PPT 与 6 人分工的 9 分 30 秒逐页讲稿 + 9 道高频答辩 Q&A |
 | ✅ **项目验收清单** | [task_checklist.md](docs/task_checklist.md) | 对齐课程题库要求的逐项完成度与最终交付件索引 |
@@ -135,6 +135,7 @@ DL_group_homework/
 ├── configs/
 │   └── project_config.yaml                # 全项目统一超参数、截图渲染参数与模型配置
 ├── deliverables/                          # 【最终提交物】可直接上传课程平台
+│   ├── CheckWithUs_技术报告.md            # Markdown 版技术报告（与 PDF/DOCX 完全同步，含全部 8 张插图链接）
 │   ├── CheckWithUs_技术报告.pdf           # 15 页精排版技术报告（6 章均衡排版，含 8 张图表）
 │   ├── CheckWithUs_技术报告.docx          # 自包含嵌入全部 8 张高清插图的 Word 版技术报告
 │   ├── CheckWithUs_课堂汇报.pptx          # 13 页 16:9 经典学术蓝白风可编辑汇报幻灯片

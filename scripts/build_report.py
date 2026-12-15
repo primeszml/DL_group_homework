@@ -17,6 +17,7 @@ from typing import List
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_MD = REPO_ROOT / "docs" / "CheckWithUs_技术报告.md"
 OUT_DIR = REPO_ROOT / "deliverables"
+OUT_MD = OUT_DIR / "CheckWithUs_技术报告.md"
 OUT_PDF = OUT_DIR / "CheckWithUs_技术报告.pdf"
 OUT_DOCX = OUT_DIR / "CheckWithUs_技术报告.docx"
 OUT_HTML = OUT_DIR / "CheckWithUs_技术报告.html"
@@ -342,9 +343,22 @@ def wrap_html(body: str) -> str:
 </html>"""
 
 
+def _rewrite_md_for_deliverables(md_text: str) -> str:
+    """Adjust relative image paths from `docs/` to `deliverables/` so all images render cleanly."""
+    return re.sub(
+        r"(!\[[^\]]*\]\()(figures/[^)]+\))",
+        r"\1../docs/\2",
+        md_text,
+    )
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     md_text = REPORT_MD.read_text(encoding="utf-8")
+
+    # 0. Sync Markdown deliverable alongside PDF & DOCX (with relative image paths adjusted for deliverables/)
+    OUT_MD.write_text(_rewrite_md_for_deliverables(md_text), encoding="utf-8")
+    print(f"[OK] Built MD   -> {OUT_MD} ({OUT_MD.stat().st_size / 1024:.1f} KB)")
 
     # 1. Build standalone HTML with base64 embedded PNGs -> Chrome headless PDF + LibreOffice DOCX
     pdf_html = wrap_html(md_to_html_body(md_text, REPORT_MD.parent, for_docx=False))
