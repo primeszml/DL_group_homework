@@ -21,15 +21,14 @@
 
 | 象限分类 | 判定条件 | 884 测试集样本数 | 工程含义 |
 | :--- | :--- | :---: | :--- |
-| `both_correct` | 原始文本对 ∧ OCR 截图对 | **833** | 两阶段方案正确保留了关键特征 |
-| `classifier_intrinsic_errors` | 原始文本错 ∧ OCR 截图错 | **20**（占 OCR 总错 **47.62%**） | 分类模型自身的固有语义错误 |
-| **`ocr_induced_errors`** | **原始文本对 ∧ OCR 截图错** | **22**（占 OCR 总错 **52.38%**） | **纯 OCR 字符畸变引入的错误（22/22 全部为高危诈骗漏报，0 误报）** |
-| `ocr_lucky_flips` | 原始文本错 ∧ OCR 截图偶发对 | **9** | 少数噪声导致的偶发翻转 |
+| `both_correct` | 原始文本对 ∧ OCR 截图对 | **840** | 两阶段方案正确保留了关键特征 |
+| `classifier_intrinsic_errors` | 原始文本错 ∧ OCR 截图错 | **17**（占 OCR 总错 **47.22%**） | 分类模型自身的固有语义错误（16 漏报 + 1 误报） |
+| **`ocr_induced_errors`** | **原始文本对 ∧ OCR 截图错** | **19**（占 OCR 总错 **52.78%**） | **纯 OCR 字符畸变引入的错误（19/19 全部为高危诈骗漏报，0 误报）** |
+| `ocr_lucky_flips` | 原始文本错 ∧ OCR 截图偶发对 | **8** | 7 条原误报翻回正常 + 1 条原漏报翻为命中（故漏报 17 − 1 + 19 = 35） |
 
 ### 端到端 VLM 挽回率统计（`vlm_rescue_on_ocr_errors`）
-在锁定上述 **22 条纯 OCR 引入漏报样本**后，自动关联 `pred_vlm_zeroshot_test.csv` 与 `pred_vlm_lora_test.csv` 统计直接读图的挽回比例：
-- **Zero-shot VLM**：挽回 **17 / 22（77.27%）**
-- **LoRA VLM v2（线上部署版）**：挽回 **21 / 22（95.45%）**
+在锁定上述 **19 条纯 OCR 引入漏报样本**后，关联 `pred_vlm_lora_test.csv` 统计端到端微调 VLM 的挽回比例：
+- **LoRA VLM**：挽回 **18 / 19（94.74%）**
 
 同时导出典型畸变案例（含原文、OCR 畸变文本与概率变化，如 `test_00105` 概率由 `95.38%` 降至 `12.38%`）至 [`results/metrics/ocr_error_examples.json`](../../results/metrics/ocr_error_examples.json)。
 

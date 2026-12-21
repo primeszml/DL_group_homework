@@ -20,5 +20,5 @@ data/raw/*.csv (7,608 / 854 / 884)
    └──▶ [src/data]       SHA-256 确定性三主题手机截图 (9,346 张) + V2 精简短语 JSONL
             ├──▶ [src/baselines]  EasyOCR + DistilBERT 两阶段方案
             ├──▶ [src/vlm]        Qwen2.5-VL-3B 零样本 vs 端到端 LoRA 微调 (回复区 -100 掩码, 第 2 轮最优)
-            └──▶ [src/eval]       四象限 OCR 误差拆分 (挽回 21/22) + 五组方案总表与高清图表
+            └──▶ [src/eval]       四象限 OCR 误差拆分 (36 = 17 + 19, 挽回 18/19) + 五组方案总表与高清图表
 ```

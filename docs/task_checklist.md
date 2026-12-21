@@ -19,7 +19,7 @@
 - [x] **复现 `n-gram + 逻辑回归`（原始文本）**：复现字符 3/4/5-gram 与词 1/2-gram FNV-1a 特征哈希 + 线性分类器（约 1.1 MB 权重已入库 [`checkpoints/ngram/`](../checkpoints/README.md)），测试集召回 **95.97% / 误报 2.36% / F1 95.01%**，并完成 `test_00105` OCR 失效实测与网络结构图绘制（[`results/metrics/ngram_text_eval.json`](../results/metrics/ngram_text_eval.json)）。
 - [x] **复现 `DistilBERT` 微调与温度缩放校准（原始文本）**：完成 2 轮全量微调与验证集温度缩放（`T = 1.4072`、期望校准误差 `0.0160`、阈值 `0.8436`），测试集召回 **93.15% / 误报 1.26% / 精确率 96.65% / F1 94.87%**（[`results/metrics/distilbert_text_eval.json`](../results/metrics/distilbert_text_eval.json)）。
 - [x] **搭建 `EasyOCR + DistilBERT` 两阶段截图方案**：使用 EasyOCR 提取 884 张测试截图文字并沿用完全相同的分类器与阈值，测试集召回 **85.89% / 误报 0.16% / F1 92.21%**（[`results/metrics/ocr_distilbert_eval.json`](../results/metrics/ocr_distilbert_eval.json)）。
-- [x] **原始文本 vs OCR 误差拆分**：逐条比对纯文本 29 错与 OCR 截图 42 错——**20 条（47.62%）为分类器自身固有错误，22 条（52.38%）为纯 OCR 字符畸变引入（全部为高危诈骗漏报，0 误报）**（[`results/metrics/error_attribution.json`](../results/metrics/error_attribution.json)、[`ocr_error_examples.json`](../results/metrics/ocr_error_examples.json)）。
+- [x] **原始文本 vs OCR 误差拆分**：逐条比对纯文本 25 错（17 漏报 + 8 误报）与 OCR 截图 36 错（35 漏报 + 1 误报）——**17 条（47.22%）为分类器自身固有错误，19 条（52.78%）为纯 OCR 字符畸变引入（全部为高危诈骗漏报，0 误报；另有 8 条偶发翻对含 1 条漏报，故 17 − 1 + 19 = 35）**（[`results/metrics/error_attribution.json`](../results/metrics/error_attribution.json)、[`ocr_error_examples.json`](../results/metrics/ocr_error_examples.json)）。
 
 ## 四、 VLM 零样本推理与 LoRA 微调实验（吴泽全）
 - [x] **选定开源视觉语言基座**：统一选用 `Qwen/Qwen2.5-VL-3B-Instruct`，零样本与微调严格控制同一底座与同一批 884 张测试截图。
@@ -27,7 +27,7 @@
 - [x] **LoRA 参数高效微调与消融**：
   - [x] 实现仅在目标 JSON 回复及结束符区间计算交叉熵损失（前缀与补齐位标签置 `-100`）的 LoRA 训练脚本（[`src/vlm/train_vlm_lora.py`](../src/vlm/train_vlm_lora.py)）。
   - [x] 完成 **V1 整句引用 5 轮消融**（第 2 轮最优，验证集 F1 96.00%，测试集 **F1 95.28% / 召回 97.58% / 误报 2.83%**，[`results/metrics/epoch_ablation.json`](../results/metrics/epoch_ablation.json)）与 **V2 精简短语 3 轮微调**（第 2 轮最优，验证集 F1 95.91%，[`results/metrics/vlm_lora_train_log.json`](../results/metrics/vlm_lora_train_log.json)）。
-  - [x] 完成 V2 最优第 2 轮 884 测试集盲测：召回 **93.15% / 误报 1.89% / 精确率 95.06% / F1 94.09%**，挽回 **21/22（95.45%）** OCR 漏报，验证耗时提速约 **3×**（[`results/metrics/vlm_lora_eval.json`](../results/metrics/vlm_lora_eval.json)、[`vlm_lora_examples.json`](../results/metrics/vlm_lora_examples.json)）。
+  - [x] 完成 V2 最优第 2 轮 884 测试集盲测：召回 **93.15% / 误报 1.89% / 精确率 95.06% / F1 94.09%**，微调 VLM 挽回 **18/19（94.74%）** OCR 漏报，验证耗时提速约 **3×**（[`results/metrics/vlm_lora_eval.json`](../results/metrics/vlm_lora_eval.json)、[`vlm_lora_examples.json`](../results/metrics/vlm_lora_examples.json)）。
 
 ## 五、 效果评测、在线网页系统与最终交付（朱明亮及全组）
 - [x] **汇总全组对比主表与高清图表**：输出五组方案主表（[`results/summary_table.md`](../results/summary_table.md)、[`results/summary_table.csv`](../results/summary_table.csv)）、3 张网络结构图（[`docs/figures/`](figures/)）与 6 张论文级分析图表（[`results/figures/`](../results/figures/)）。

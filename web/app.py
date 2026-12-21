@@ -1338,7 +1338,7 @@ def compare_four_models(image: Image.Image | None, storage_dir: str | None) -> s
             _render_result_card(
                 lbl == "scam",
                 "④ 端到端 LoRA VLM v2（推荐模型）",
-                "测试集 F1 = 94.09% · 误报率 1.89% · 挽救 95.45% OCR 漏报",
+                "测试集 F1 = 94.09% · 误报率 1.89% · 挽救 94.74% OCR 漏报",
                 evidence=ev,
                 mode_badge="端到端微调最优",
                 gt_is_scam=gt_flag,

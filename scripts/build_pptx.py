@@ -867,8 +867,8 @@ def build_slides() -> List[SlideBuilder]:
         [
             ("两阶段方案召回率由 ", False, WHITE),
             ("93.15% 跌至 85.89%", True, GOLD),
-            ("，全部 42 条错误中 ", False, WHITE),
-            ("22 条（52.38%）", True, GOLD),
+            ("，全部 36 条错误中 ", False, WHITE),
+            ("19 条（52.78%）", True, GOLD),
             (" 为纯 OCR 诱导高危漏报", False, WHITE),
         ],
         section_tag="04",
@@ -893,13 +893,13 @@ def build_slides() -> List[SlideBuilder]:
         mono_cols=(0,),
     )
 
-    s9.add_metric_row(lx, ly + 3.92, lw, 0.72, "截图接入后：漏报由 17 条增至 35 条（F1 降至 92.21%）", "召回 -7.26%", bg=CRIMSON_BG, left_color=INK, right_color=CRIMSON, size_pt=10.0, left_ratio=0.76)
+    s9.add_metric_row(lx, ly + 3.92, lw, 0.72, "漏报 17→35 条（+19 OCR 漏报，−1 偶发翻对；F1 92.21%）", "召回 -7.26%", bg=CRIMSON_BG, left_color=INK, right_color=CRIMSON, size_pt=9.6, left_ratio=0.79)
 
     # Right dashed panel: Error attribution bar chart + breakdown strips
-    rx, ry, rw, rh = s9.add_dashed_panel(7.14, 1.42, 5.74, 5.34, "884 条测试集 42 条错误归因拆分")
+    rx, ry, rw, rh = s9.add_dashed_panel(7.14, 1.42, 5.74, 5.34, "884 条测试集 36 条错误归因拆分")
     s9.add_image_fit(FIG_DIR / "error_attribution.png", rx, ry + 0.04, rw, 3.32, pad=0.04)
-    s9.add_metric_row(rx, ry + 3.46, rw, 0.50, "纯 OCR 识别引入错误（全部为诈骗漏报）", "22 条 · 52.38%", bg=CRIMSON_BG, left_color=PRIMARY, right_color=CRIMSON, size_pt=10.2)
-    s9.add_metric_row(rx, ry + 4.04, rw, 0.50, "分类器自身固有错误（原文已判错）", "20 条 · 47.62%", bg=STRIP_BG, left_color=INK, right_color=BODY, size_pt=10.2)
+    s9.add_metric_row(rx, ry + 3.46, rw, 0.50, "纯 OCR 识别引入错误（全部为诈骗漏报）", "19 条 · 52.78%", bg=CRIMSON_BG, left_color=PRIMARY, right_color=CRIMSON, size_pt=10.2)
+    s9.add_metric_row(rx, ry + 4.04, rw, 0.50, "分类器自身固有错误（16 漏报 + 1 误报）", "17 条 · 47.22%", bg=STRIP_BG, left_color=INK, right_color=BODY, size_pt=10.2)
     slides.append(s9)
 
     # =========================================================================
@@ -923,7 +923,7 @@ def build_slides() -> List[SlideBuilder]:
     s10.add_solid_header(8.62, 1.42, 4.26, 0.42, "选型依据与零样本评测")
     s10.add_left_bar_strip(8.62, 1.98, 4.26, 1.12, "① 模型选型依据", "选用 Qwen2.5-VL-3B-Instruct（约 3.79B 参数），原生动态分辨率保留细字与网址清晰度，适配单卡 16 GB 显存。", title_size=10.4, desc_size=9.5)
     s10.add_left_bar_strip(8.62, 3.22, 4.26, 1.12, "② 三段式多模态前向", "动态视觉编码器（64×28²～200×28² 像素）→ 2×2 空间合并层（压缩 4 倍）→ 语言解码器自回归输出 JSON。", title_size=10.4, desc_size=9.5)
-    s10.add_left_bar_strip(8.62, 4.46, 4.26, 1.06, "③ 零样本直接读图基线", "统一防诈系统提示词 + 贪心解码，可直接识别截图文字并挽回 17/22 条 OCR 漏报，但风控过严。", title_size=10.4, desc_size=9.5)
+    s10.add_left_bar_strip(8.62, 4.46, 4.26, 1.06, "③ 零样本直接读图基线", "统一防诈系统提示词 + 贪心解码，可直接识别截图细字，但未微调前风控过严、正常误报偏高。", title_size=10.4, desc_size=9.5)
 
     s10.add_metric_row(8.62, 5.66, 4.26, 0.50, "零样本正常误报率", "25.63%（163 条）", bg=CRIMSON_BG, left_color=INK, right_color=CRIMSON, size_pt=10.2)
     s10.add_metric_row(8.62, 6.24, 4.26, 0.50, "零样本测试 F1 / 精确率", "62.77% / 53.56%", bg=STRIP_BG, left_color=INK, right_color=BODY, size_pt=10.0)
@@ -990,14 +990,14 @@ def build_slides() -> List[SlideBuilder]:
     s12 = SlideBuilder(12, total)
     s12.add_beihang_chrome(
         "效果评测：五组方案全量测试对比",
-        "端到端 LoRA VLM v2 在 884 条盲测中全面领先两阶段 OCR，挽回 95.45% 的 OCR 漏报",
+        "端到端 LoRA VLM v2 在 884 条盲测中全面领先两阶段 OCR，微调模型挽回 94.74% 的 OCR 漏报",
         [
             ("LoRA VLM v2 正常误报降至 ", False, WHITE),
             ("1.89%", True, GOLD),
             ("，银行 / 中奖 / 投资 / 礼品卡 ", False, WHITE),
             ("100% 召回", True, GOLD),
-            ("，挽回 ", False, WHITE),
-            ("21 / 22（95.45%）", True, GOLD),
+            ("，微调 VLM 挽回 ", False, WHITE),
+            ("18 / 19（94.74%）", True, GOLD),
             (" OCR 漏报", False, WHITE),
         ],
         section_tag="06",
