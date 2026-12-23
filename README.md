@@ -10,12 +10,12 @@
 
 | 交付类别 | 链接 / 路径 | 说明 |
 | :--- | :--- | :--- |
-| 🌐 **永久在线网页 Demo** | [huggingface.co/spaces/brightml/check-with-us](https://huggingface.co/spaces/brightml/check-with-us) | Hugging Face ZeroGPU 免费 GPU 加速，支持截图单测、四模型同图对比、纯文本双模型并行检测、样例标答核验与原始输出展示 |
+| 🌐 **永久在线网页 Demo** | [huggingface.co/spaces/brightml/check-with-us](https://huggingface.co/spaces/brightml/check-with-us) | Hugging Face ZeroGPU 免费 GPU 加速，支持图片截图单测、四模型同图对比、纯文本短信文字判断，内置 9 组代表性样例标答核验与原始输出展示 |
 | 📦 **GitHub Release 资产包** | [releases/tag/v1.0-artifacts](https://github.com/primeszml/DL_group_homework/releases/tag/v1.0-artifacts) | 一键拉取最优 LoRA 权重、DistilBERT 权重与 884 张统一测试截图（免登录） |
 | 🤗 **HF 权重备份仓库** | [brightml/checkwithus-checkpoints](https://huggingface.co/brightml/checkwithus-checkpoints) | 托管 `ngram/`、`distilbert/` 与 `vlm_lora/`（v2 最优第 2 轮）完整权重 |
 | 📄 **最终技术报告** | [Markdown](deliverables/CheckWithUs_技术报告.md) · [PDF](deliverables/CheckWithUs_技术报告.pdf) · [DOCX](deliverables/CheckWithUs_技术报告.docx) · [源码](docs/CheckWithUs_技术报告.md) | 6 人均衡分工、6 大规范章节，含 n-gram / DistilBERT / VLM 三张网络结构图与 5 张实验图表（15 页精排版） |
-| 🎞️ **课堂汇报幻灯片** | [PPTX（可编辑）](deliverables/CheckWithUs_课堂汇报.pptx) · [PDF 预览](deliverables/CheckWithUs_课堂汇报.pdf) | 13 页 16:9 经典学术蓝白风格宽屏演示文稿（6 人每人 2 页正文 + 封面） |
-| 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 严格对齐 13 页 PPT 与 6 人分工的 9 分 30 秒逐页讲稿 + 9 道高频答辩 Q&A |
+| 🎞️ **课堂汇报幻灯片** | [PPTX（可编辑）](deliverables/CheckWithUs_课堂汇报.pptx) · [PDF 预览](deliverables/CheckWithUs_课堂汇报.pdf) | 14 页 16:9 经典学术蓝白风格宽屏演示文稿（含 Qwen2.5-VL-3B 选型依据专页与图片+短信文字双模态网页展示） |
+| 🎤 **汇报讲稿与问答库** | [CheckWithUs_10分钟汇报讲稿与QA.md](docs/CheckWithUs_10分钟汇报讲稿与QA.md) | 严格对齐 14 页 PPT 与 6 人分工的 9 分 30 秒逐页讲稿 + 9 道高频答辩 Q&A |
 | ✅ **项目验收清单** | [task_checklist.md](docs/task_checklist.md) | 对齐课程题库要求的逐项完成度与最终交付件索引 |
 | 🧩 **源码原理与微调文档** | [src/](src/README.md) · [数据构造](src/data/README.md) · [基线模型](src/baselines/README.md) · [VLM 微调](src/vlm/README.md) · [误差归因](src/eval/README.md) | 详述各方法原理、模型结构、LoRA 微调策略、训练配置与损失掩码设计 |
 | 🏗️ **模型结构与微调详解** | [模型网络结构与微调详解.md](docs/模型网络结构与微调详解.md) | 收录 Qwen2.5-VL 论文官方原图 + n-gram / DistilBERT / Qwen2.5-VL+LoRA 三张网络结构图与参数对照表 |
@@ -67,8 +67,8 @@
 | **刘沛岩** | 第 2 章 现有产品调研 | P04–P05 | 国内外主流防诈工具横评、原开源项目 Check With Us 技术剖析与四维度改进设计 | 1/6 |
 | **李欣怡** | 第 3 章 n-gram 方法 | P06–P07 | FNV-1a 特征哈希与线性逻辑回归复现、阈值标定、网络结构图绘制与截图局限实测 | 1/6 |
 | **鞠牧言** | 第 4 章 DistilBERT 方法 | P08–P09 | DistilBERT 蒸馏微调与温度缩放校准、EasyOCR 两阶段流水线与四象限误差拆分 | 1/6 |
-| **吴泽全** | 第 5 章 VLM 方法 | P10–P11 | Qwen2.5-VL-3B 零样本基线、V1/V2 监督数据构造、LoRA 参数高效微调与多轮消融 | 1/6 |
-| **朱明亮** | 第 6 章 效果评测 | P01、P12–P13 | 五组方案全量测试汇总与可视化、适老化多模态防诈网页开发上线、报告与 PPT 统稿 | 1/6 |
+| **吴泽全** | 第 5 章 VLM 方法 | P10–P12 | Qwen2.5-VL-3B 选型对比与零样本基线、V1/V2 监督数据构造、LoRA 参数高效微调与多轮消融 | 1/6 |
+| **朱明亮** | 第 6 章 效果评测 | P01、P13–P14 | 五组方案全量测试汇总与可视化、图片与短信文字双模态防诈网页上线、报告与 PPT 统稿 | 1/6 |
 
 ---
 
@@ -76,10 +76,10 @@
 
 ### 方式一：直接体验永久在线网页（无需部署）
 
-点击打开 **[Check With Us — Hugging Face Space](https://huggingface.co/spaces/brightml/check-with-us)**，内置 4 张带真实标答的测试集截图（含 `test_00105` 深色截图 OCR 漏报被 LoRA VLM 挽回案例）与 5 条带真实标答的一键体验短信：
-- **截图防诈检测**：支持切换 `LoRA VLM v2`、`Zero-shot VLM`、`EasyOCR + DistilBERT` 与 `EasyOCR + n-gram`，自动与标答核验并展示原图高亮依据与模型原始输出。
-- **四模型同图对比**：一次上传，以 2×2 布局同屏对比两套 OCR 传统/深度基线与两套端到端 VLM 的判决差异及原始输出。
-- **纯文本检测**：默认提供「双模型并行对比（n-gram + DistilBERT）」，同时支持单模型运行与原始 logit/特征权重查看。
+点击打开 **[Check With Us — Hugging Face Space](https://huggingface.co/spaces/brightml/check-with-us)**，内置 **9 张代表性截图** 与 **9 条代表性短信文字**（均覆盖仿冒银行、冒充快递 OCR 漏报、冒充政府、深色 OCR 漏报挽回、虚假中奖、仿冒投资提现 6 类诈骗 + 银行防诈提醒、深色账单、日常聊天/验证码 3 类正常样本，全部附带真实标答）：
+- **截图防诈检测（图片）**：支持切换 `LoRA VLM v2`、`Zero-shot VLM`、`EasyOCR + DistilBERT` 与 `EasyOCR + n-gram`，自动与标答核验并展示原图高亮依据与模型原始输出。
+- **四模型同图对比（图片）**：一次上传，以 2×2 布局同屏对比两套 OCR 基线与两套端到端 VLM 的判决差异及原始输出。
+- **短信文字判断（纯文本）**：默认提供「双模型并行对比（n-gram + DistilBERT）」，同时支持单模型运行、原始 logit/特征权重查看与标答自动核验。
 
 > **💡 Hugging Face ZeroGPU 免费额度提示**：
 > 未登录匿名 IP 共享每日免费 ZeroGPU 配额；如需多次体验截图检测，**点击页面右上角登录免费 Hugging Face 账号即可获得 300 秒/天 ZeroGPU 额度**。第 3 个标签页「纯文本检测」全程运行于 CPU，**无需登录即可无限次免费使用**。
@@ -138,7 +138,7 @@ DL_group_homework/
 │   ├── CheckWithUs_技术报告.md            # Markdown 版技术报告（与 PDF/DOCX 完全同步，含全部 8 张插图链接）
 │   ├── CheckWithUs_技术报告.pdf           # 15 页精排版技术报告（6 章均衡排版，含 8 张图表）
 │   ├── CheckWithUs_技术报告.docx          # 自包含嵌入全部 8 张高清插图的 Word 版技术报告
-│   ├── CheckWithUs_课堂汇报.pptx          # 13 页 16:9 经典学术蓝白风可编辑汇报幻灯片
+│   ├── CheckWithUs_课堂汇报.pptx          # 14 页 16:9 经典学术蓝白风可编辑汇报幻灯片
 │   └── CheckWithUs_课堂汇报.pdf           # 汇报幻灯片 PDF 预览版
 ├── docs/                                  # 报告源码、汇报讲稿、模型结构详解与项目管理文档
 │   ├── CheckWithUs_技术报告.md            # 技术报告完整 Markdown 源码（6 章 + 成员分工）
@@ -191,7 +191,7 @@ DL_group_homework/
 ├── web/                                   # 适老化多模态防诈 Web 应用
 │   ├── app.py                             # 本地 / Colab Gradio 主程序
 │   ├── README.md                          # 网页端功能、标答核验、原始输出与运行说明
-│   ├── examples/                          # 4 张来自测试集的真实一键体验截图
+│   ├── examples/                          # 9 张来自测试集的代表性截图样例（6 诈骗 + 3 正常）
 │   └── hf_space/                          # Hugging Face Space 线上代码目录
 ├── results/                               # 全部轻量化实验数据与高清图表（已入 Git）
 │   ├── summary_table.md / .csv            # 五组方案总对比表

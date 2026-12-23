@@ -1,4 +1,4 @@
-"""Build a 13-slide 16:9 widescreen OpenXML `.pptx` presentation in clean Beihang academic blue style.
+"""Build a 14-slide 16:9 widescreen OpenXML `.pptx` presentation in clean Beihang academic blue style.
 
 Design language matched to the user's reference template:
   - Pure white canvas (#FFFFFF), classic academic blue (#154E91), ice-blue headers (#E8F0FA),
@@ -8,14 +8,14 @@ Design language matched to the user's reference template:
   - Signature two-step stepped blue underline bar from left edge + top-right muted page number +
     dashed blue module containers + left-bar content strips + full-width bottom takeaway banner.
 
-Balanced 1-to-1 with the 6-chapter technical report & 6 members (2 content slides per person):
+Aligned 1-to-1 with the 6-chapter technical report & 6 members:
   P01     封面 (朱明亮)
   P02-P03 01 选题背景与意义（需求调研 + 数据集与截图基准） (章力文)
   P04-P05 02 现有产品调研（主流产品对比 + Check With Us 剖析与改进） (刘沛岩)
   P06-P07 03 n-gram 方法（网络架构与原理 + 纯文本效果与 OCR 局限） (李欣怡)
   P08-P09 04 DistilBERT 方法（蒸馏架构与温度校准 + EasyOCR 两阶段与误差归因） (鞠牧言)
-  P10-P11 05 VLM 方法（模型架构与零样本 + 监督数据与 LoRA 消融） (吴泽全)
-  P12-P13 06 效果评测（五组全量对比与分类别召回 + 在线交互演示展示） (朱明亮)
+  P10-P12 05 VLM 方法（为什么选择 Qwen2.5-VL-3B + 模型架构与零样本 + 监督数据与 LoRA 消融） (吴泽全)
+  P13-P14 06 效果评测（五组全量对比与分类别召回 + 图片与短信文字双模态网页展示） (朱明亮)
 """
 
 from __future__ import annotations
@@ -511,7 +511,7 @@ class SlideBuilder:
 
 
 def build_slides() -> List[SlideBuilder]:
-    total = 13
+    total = 14
     slides: List[SlideBuilder] = []
 
     # =========================================================================
@@ -540,7 +540,7 @@ def build_slides() -> List[SlideBuilder]:
     s1.add_arrow_right(4.42, 4.24, 0.38, 0.22, fill=PRIMARY)
     s1.add_flow_box(4.92, 3.84, 3.55, 1.02, "DistilBERT 与 EasyOCR 两阶段", "温度缩放校准 · 截图误差归因")
     s1.add_arrow_right(8.59, 4.24, 0.38, 0.22, fill=PRIMARY)
-    s1.add_flow_box(9.09, 3.84, 3.40, 1.02, "Qwen2.5-VL-3B + LoRA", "端到端截图直读 · 原图短语依据", fill=ICE_BG, border=PRIMARY)
+    s1.add_flow_box(9.09, 3.84, 3.40, 1.02, "Qwen2.5-VL-3B 零样本与 LoRA", "端到端截图直读 · 原图短语依据", fill=ICE_BG, border=PRIMARY)
 
     # Clean member & repo strip
     meta_xml = (
@@ -568,7 +568,7 @@ def build_slides() -> List[SlideBuilder]:
             (" → ", False, WHITE),
             ("DistilBERT 与 EasyOCR 两阶段", True, GOLD),
             (" → ", False, WHITE),
-            ("Qwen2.5-VL-3B LoRA 端到端微调", True, GOLD),
+            ("Qwen2.5-VL-3B 零样本与 LoRA 微调", True, GOLD),
         ],
         section_tag="01",
     )
@@ -903,9 +903,72 @@ def build_slides() -> List[SlideBuilder]:
     slides.append(s9)
 
     # =========================================================================
-    # [成员 5（吴泽全）· 第五章 1/2] P10: Qwen2.5-VL-3B 架构与零样本基线
+    # [成员 5（吴泽全）· 第五章 1/3] P10: 为什么选择 Qwen2.5-VL-3B
     # =========================================================================
-    s10 = SlideBuilder(10, total)
+    s10_sel = SlideBuilder(10, total)
+    s10_sel.add_beihang_chrome(
+        "VLM 选型：为什么选择 Qwen2.5-VL-3B",
+        "在细字截屏辨识力、单卡 16 GB 训练部署显存与结构化 JSON 输出三者间取得最佳平衡",
+        [
+            ("选型结论：Qwen2.5-VL-3B 兼顾 ", False, WHITE),
+            ("动态分辨率细字读图", True, GOLD),
+            ("、", False, WHITE),
+            ("单卡 LoRA 高效微调", True, GOLD),
+            (" 与 ", False, WHITE),
+            ("稳定结构化 JSON 输出", True, GOLD),
+        ],
+        section_tag="05",
+    )
+
+    tx, ty, tw, th = s10_sel.add_dashed_panel(0.45, 1.40, 12.43, 2.74, "主流开源视觉语言模型横向选型对比")
+    s10_sel.add_table(
+        tx, ty + 0.02, tw, th - 0.06,
+        col_widths=[2.35, 1.72, 3.22, 2.86, 2.04],
+        headers=["候选开源模型", "参数与显存占用", "分辨率机制与细字截屏阅读", "单卡 16 GB 微调与线上部署", "本课题综合适配度"],
+        rows=[
+            ["LLaVA-1.5 / 1.6 (7B)", "约 7B（~14 GB）", "固定方图 / 切块编码，细小网址与货币符号易模糊", "单卡微调显存紧张，推理吞吐偏低", "细字读图弱、显存高"],
+            ["InternVL2.5-4B / 8B", "4B～8B（8～16 GB）", "多图块切分支持高分读字，但视觉 token 数量偏多", "预处理切块复杂，8B 难以单卡双模式部署", "适配复杂度与开销略高"],
+            ["Qwen2.5-VL-7B-Instruct", "约 8.3B（~16.6 GB）", "原生动态分辨率，文档与细字理解能力强", "接近单卡 T4 / ZeroGPU 上限，耗时翻倍", "强但超出单卡高效预算"],
+            ["Qwen2.5-VL-3B-Instruct\n（本项目选用）", "约 3.79B（~7.6 GB）", "原生动态分辨率 + 窗口注意力，细字 1:1 清晰", "单卡 T4/L4 流畅微调，单底座双模式复用", "精度、显存与速度最优"],
+        ],
+        font_size=9.2, header_size=9.5,
+        aligns=["l", "ctr", "l", "l", "ctr"],
+        highlight_row=3,
+        highlight_bg=ICE_BG,
+        highlight_color=CRIMSON,
+        row_weights=[0.90, 1.05, 1.05, 1.05, 1.25],
+    )
+
+    s10_sel.add_left_bar_strip(
+        0.45, 4.30, 6.08, 1.14,
+        "① 原生动态分辨率，不拉伸手机截屏细字",
+        "直接按 440 × H 手机截屏原始宽高比编码并配合 2D 位置编码，无需强制裁成正方形，完整保留 $、£、/ 与折行短链细节。",
+        title_size=10.6, desc_size=9.6,
+    )
+    s10_sel.add_left_bar_strip(
+        6.80, 4.30, 6.08, 1.14,
+        "② 窗口注意力 + 2×2 合并，兼顾清晰度与速度",
+        "视觉编码器以局部窗口注意力为主、辅以 4 层全局注意力，再经 2×2 空间合并压缩 4 倍序列，单张截图仅占约 160～180 个视觉位置。",
+        title_size=10.6, desc_size=9.6,
+    )
+    s10_sel.add_left_bar_strip(
+        0.45, 5.58, 6.08, 1.16,
+        "③ 3.79B 体量适配单卡训练与线上并发复用",
+        "在单张 Colab T4（15 GB）/ L4（24 GB）上可稳定完成 7,608 张全量 LoRA 微调；线上以单底座共享 PeftModel 支撑四模型同图对比。",
+        bg=ICE_BG, title_size=10.6, desc_size=9.6,
+    )
+    s10_sel.add_left_bar_strip(
+        6.80, 5.58, 6.08, 1.16,
+        "④ 强化界面文字解析与原生 JSON 输出生态",
+        "官方指令版重点增强了票据/界面文字识别与稳定 JSON 结构化输出，原生兼容 transformers 与 peft，方便复现与云端部署。",
+        bg=ICE_BG, title_size=10.6, desc_size=9.6,
+    )
+    slides.append(s10_sel)
+
+    # =========================================================================
+    # [成员 5（吴泽全）· 第五章 2/3] P11: Qwen2.5-VL-3B 架构与零样本基线
+    # =========================================================================
+    s10 = SlideBuilder(11, total)
     s10.add_beihang_chrome(
         "VLM 方法：模型架构与零样本基线",
         "采用动态分辨率视觉语言模型直接读图，零样本基线过度预警严重需通过领域微调校准",
@@ -920,9 +983,9 @@ def build_slides() -> List[SlideBuilder]:
     ix, iy, iw, ih = s10.add_dashed_panel(0.45, 1.42, 7.92, 5.34, "Qwen2.5-VL-3B + LoRA 多模态网络架构")
     s10.add_image_fit(DOCS_FIG_DIR / "arch_qwen25vl_lora.png", ix, iy + 0.04, iw, ih - 0.08, pad=0.04)
 
-    s10.add_solid_header(8.62, 1.42, 4.26, 0.42, "选型依据与零样本评测")
-    s10.add_left_bar_strip(8.62, 1.98, 4.26, 1.12, "① 模型选型依据", "选用 Qwen2.5-VL-3B-Instruct（约 3.79B 参数），原生动态分辨率保留细字与网址清晰度，适配单卡 16 GB 显存。", title_size=10.4, desc_size=9.5)
-    s10.add_left_bar_strip(8.62, 3.22, 4.26, 1.12, "② 三段式多模态前向", "动态视觉编码器（64×28²～200×28² 像素）→ 2×2 空间合并层（压缩 4 倍）→ 语言解码器自回归输出 JSON。", title_size=10.4, desc_size=9.5)
+    s10.add_solid_header(8.62, 1.42, 4.26, 0.42, "多模态架构要点与零样本评测")
+    s10.add_left_bar_strip(8.62, 1.98, 4.26, 1.12, "① 动态视觉编码与像素预算", "约束像素 64×28²～200×28²，按 14×14 切块并融合窗口与全局注意力，无拉伸保留细字。", title_size=10.4, desc_size=9.5)
+    s10.add_left_bar_strip(8.62, 3.22, 4.26, 1.12, "② 2×2 合并与语言解码器", "相邻 4 个视觉块合并为 1 个特征向量（约 160～180 位置），与提示词拼接自回归输出 JSON。", title_size=10.4, desc_size=9.5)
     s10.add_left_bar_strip(8.62, 4.46, 4.26, 1.06, "③ 零样本直接读图基线", "统一防诈系统提示词 + 贪心解码，可直接识别截图细字，但未微调前风控过严、正常误报偏高。", title_size=10.4, desc_size=9.5)
 
     s10.add_metric_row(8.62, 5.66, 4.26, 0.50, "零样本正常误报率", "25.63%（163 条）", bg=CRIMSON_BG, left_color=INK, right_color=CRIMSON, size_pt=10.2)
@@ -930,9 +993,9 @@ def build_slides() -> List[SlideBuilder]:
     slides.append(s10)
 
     # =========================================================================
-    # [成员 5（吴泽全）· 第五章 2/2] P11: 监督数据、LoRA 微调与消融曲线
+    # [成员 5（吴泽全）· 第五章 3/3] P12: 监督数据、LoRA 微调与消融曲线
     # =========================================================================
-    s11 = SlideBuilder(11, total)
+    s11 = SlideBuilder(12, total)
     s11.add_beihang_chrome(
         "VLM 方法：监督数据、LoRA 与消融",
         "V2 精简短语监督推理提速近 3 倍，仅微调 0.98% 参数在第 2 轮即达到验证集最优",
@@ -985,9 +1048,9 @@ def build_slides() -> List[SlideBuilder]:
     slides.append(s11)
 
     # =========================================================================
-    # [成员 6（朱明亮）· 第六章 1/2] P12: 五组方案全量测试对比与分类别召回
+    # [成员 6（朱明亮）· 第六章 1/2] P13: 五组方案全量测试对比与分类别召回
     # =========================================================================
-    s12 = SlideBuilder(12, total)
+    s12 = SlideBuilder(13, total)
     s12.add_beihang_chrome(
         "效果评测：五组方案全量测试对比",
         "端到端 LoRA VLM v2 在 884 条盲测中全面领先两阶段 OCR，微调模型挽回 94.74% 的 OCR 漏报",
@@ -1032,12 +1095,12 @@ def build_slides() -> List[SlideBuilder]:
     slides.append(s12)
 
     # =========================================================================
-    # [成员 6（朱明亮）· 第六章 2/2] P13: 在线交互系统展示与项目资源
+    # [成员 6（朱明亮）· 第六章 2/2] P14: 在线交互系统展示（图片 + 短信文字双模态）
     # =========================================================================
-    s13 = SlideBuilder(13, total)
+    s13 = SlideBuilder(14, total)
     s13.add_beihang_chrome(
-        "在线交互防诈系统展示",
-        "已上线适老化多模态防诈网页，支持四模型同图对比、样例标答核验与原始输出透明展示",
+        "在线交互防诈系统展示（截图 + 短信文字双模态）",
+        "支持图片截图识别与纯文本短信判断双模式，内置 9 组代表性样例标答核验与原始输出透明展示",
         [
             ("在线体验：", False, WHITE),
             ("huggingface.co/spaces/brightml/check-with-us", True, GOLD),
@@ -1047,23 +1110,26 @@ def build_slides() -> List[SlideBuilder]:
         section_tag="06",
     )
 
-    ix, iy, iw, ih = s13.add_dashed_panel(0.45, 1.42, 8.05, 5.34, "Check With Us 交互网页实机界面（四模型同图对比 · test_00105）")
-    s13.add_image_fit(FIG_DIR / "web_demo_compare.png", ix, iy + 0.04, iw, ih - 0.08, pad=0.04)
+    ix1, iy1, iw1, ih1 = s13.add_dashed_panel(0.45, 1.42, 4.46, 5.34, "图片模式：四模型同图对比（9 张样例图）")
+    s13.add_image_fit(FIG_DIR / "web_demo_compare.png", ix1, iy1 + 0.04, iw1, ih1 - 0.08, pad=0.03)
 
-    s13.add_solid_header(8.74, 1.42, 4.14, 0.42, "核心交互功能与团队分工")
-    s13.add_left_bar_strip(8.74, 1.98, 4.14, 0.98, "① 三大交互页面", "截图单测、四模型同图对比（OCR+n-gram / OCR+DistilBERT / 零样本 / LoRA v2）、纯文本双模型并行检测。", title_size=10.3, desc_size=9.4)
-    s13.add_left_bar_strip(8.74, 3.06, 4.14, 0.96, "② 样例标答自动核验", "内置测试集样例附带真实标答，推理后自动标注与标答一致、漏报或误报状态。", title_size=10.3, desc_size=9.4)
-    s13.add_left_bar_strip(8.74, 4.12, 4.14, 0.96, "③ 原始输出透明展示", "每张卡片直接呈现未经修饰的线性得分、logits 或模型原始 JSON 回复，便于复核。", title_size=10.3, desc_size=9.4)
+    ix2, iy2, iw2, ih2 = s13.add_dashed_panel(5.05, 1.42, 3.68, 5.34, "文字模式：短信文字判断（9 条样例）")
+    s13.add_image_fit(FIG_DIR / "web_demo_text.png", ix2, iy2 + 0.04, iw2, ih2 - 0.08, pad=0.03)
+
+    s13.add_solid_header(8.92, 1.42, 3.96, 0.42, "核心交互功能与团队分工")
+    s13.add_left_bar_strip(8.92, 1.98, 3.96, 0.98, "① 图片 + 短信文字双模态", "图片页支持单测与四模型同图对比；文字页默认 n-gram + DistilBERT 双模型并行判断。", title_size=10.2, desc_size=9.3)
+    s13.add_left_bar_strip(8.92, 3.06, 3.96, 0.98, "② 9 组代表性样例与标答核验", "涵盖银行、快递 OCR 漏报、政府、中奖、投资及银行防诈提醒等 6 诈 3 正常样例，自动核验标答。", title_size=10.2, desc_size=9.2)
+    s13.add_left_bar_strip(8.92, 4.14, 3.96, 0.94, "③ 原始输出透明展示", "直接呈现未经修饰的线性得分、logits 或模型原始 JSON 回复，便于人工复核。", title_size=10.2, desc_size=9.3)
 
     div_xml = (
-        _para([("6 人小组均衡分工（每人 1 章报告 + 2 页 PPT）", 9.6, True, PRIMARY, FONT_SERIF)], space_after_pt=2.5, line_pct=112000)
-        + _para([("章力文（背景数据） · 刘沛岩（产品调研）", 8.9, False, INK, FONT_SANS)], space_after_pt=1.8, line_pct=114000)
-        + _para([("李欣怡（n-gram） · 鞠牧言（DistilBERT）", 8.9, False, INK, FONT_SANS)], space_after_pt=1.8, line_pct=114000)
-        + _para([("吴泽全（VLM） · 朱明亮（评测统稿）", 8.9, False, INK, FONT_SANS)], space_after_pt=3.0, line_pct=114000)
-        + _para([("huggingface.co/spaces/brightml/check-with-us", 8.6, True, PRIMARY, FONT_MONO)], space_after_pt=0, line_pct=110000)
+        _para([("6 人小组分工（每人 1 章报告 · 共 14 页 PPT）", 9.4, True, PRIMARY, FONT_SERIF)], space_after_pt=2.5, line_pct=112000)
+        + _para([("章力文（背景数据） · 刘沛岩（产品调研）", 8.8, False, INK, FONT_SANS)], space_after_pt=1.8, line_pct=114000)
+        + _para([("李欣怡（n-gram） · 鞠牧言（DistilBERT）", 8.8, False, INK, FONT_SANS)], space_after_pt=1.8, line_pct=114000)
+        + _para([("吴泽全（VLM） · 朱明亮（评测统稿）", 8.8, False, INK, FONT_SANS)], space_after_pt=3.0, line_pct=114000)
+        + _para([("huggingface.co/spaces/brightml/check-with-us", 8.4, True, PRIMARY, FONT_MONO)], space_after_pt=0, line_pct=110000)
     )
-    s13.add_rect(8.74, 5.22, 4.14, 1.54, fill=ICE_BG, line_color=BORDER_BLUE, line_pt=0.8, body_xml=div_xml, pad_lr=0.14, pad_tb=0.08, valign="ctr")
-    s13.add_rect(8.74, 5.22, 0.065, 1.54, fill=PRIMARY)
+    s13.add_rect(8.92, 5.22, 3.96, 1.54, fill=ICE_BG, line_color=BORDER_BLUE, line_pt=0.8, body_xml=div_xml, pad_lr=0.12, pad_tb=0.08, valign="ctr")
+    s13.add_rect(8.92, 5.22, 0.065, 1.54, fill=PRIMARY)
     slides.append(s13)
 
     return slides

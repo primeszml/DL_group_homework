@@ -549,7 +549,7 @@ def build_space_demo() -> gr.Blocks:
     with gr.Blocks(**blocks_kwargs) as demo:
         gr.HTML(_render_hero_html(status_pills=status_pills))
 
-        with gr.Tab("截图防诈检测"):
+        with gr.Tab("截图防诈检测（图片）"):
             with gr.Row(equal_height=False):
                 with gr.Column(scale=5, elem_classes=["cwu-panel"]):
                     img_input = gr.Image(type="pil", label="上传短信或聊天截图", height=320)
@@ -570,7 +570,7 @@ def build_space_demo() -> gr.Blocks:
                         _make_examples(
                             examples=preset_imgs,
                             inputs=[img_input],
-                            label="点击下方 4 张测试集样例图一键体验（对应标答见下方色标）",
+                            label=f"点击下方 {len(preset_imgs)} 张代表性测试截图一键体验（6 类诈骗 + 3 类正常）",
                         )
                         gr.HTML(_render_example_legend_html("screenshot"))
 
@@ -582,7 +582,7 @@ def build_space_demo() -> gr.Blocks:
             img_input.change(fn=_preview_image_gt, inputs=[img_input], outputs=[img_gt_preview])
             btn_img.click(fn=check_screenshot_hf, inputs=[img_input, vlm_choice], outputs=[img_result_html, raw_out_box])
 
-        with gr.Tab("四模型同图对比"):
+        with gr.Tab("四模型同图对比（图片）"):
             with gr.Row(equal_height=False):
                 with gr.Column(scale=4, elem_classes=["cwu-panel"]):
                     cmp_img = gr.Image(type="pil", label="上传或选择对比截图", height=320)
@@ -592,7 +592,7 @@ def build_space_demo() -> gr.Blocks:
                         _make_examples(
                             examples=preset_imgs,
                             inputs=[cmp_img],
-                            label="推荐点击第 ③ 张（标答：诈骗），直观对比 OCR 漏报被 LoRA 挽回",
+                            label="推荐点击 ②/④（OCR 漏报被 LoRA 挽回）或 ⑦（银行防诈提醒检验低误报）",
                         )
                         gr.HTML(_render_example_legend_html("screenshot"))
                 with gr.Column(scale=8):
@@ -601,11 +601,11 @@ def build_space_demo() -> gr.Blocks:
             cmp_img.change(fn=_preview_image_gt, inputs=[cmp_img], outputs=[cmp_gt_preview])
             btn_cmp.click(fn=compare_four_models_hf, inputs=[cmp_img], outputs=[cmp_html])
 
-        with gr.Tab("短信文本检测"):
+        with gr.Tab("短信文字判断（纯文本）"):
             with gr.Row(equal_height=False):
                 with gr.Column(scale=4, elem_classes=["cwu-panel"]):
                     txt_input = gr.Textbox(
-                        label="粘贴收到的短信内容",
+                        label="粘贴收到的短信文字内容",
                         placeholder="例如：ANZ: A transaction of 6234$ has been attempted on your account...",
                         lines=5,
                     )
@@ -617,16 +617,17 @@ def build_space_demo() -> gr.Blocks:
                             "仅 n-gram + 逻辑回归（轻量传统基线）",
                         ],
                         value="双模型并行对比（n-gram + DistilBERT）",
-                        label="选择文本检测模型",
+                        label="选择文本判断模型",
                         elem_classes=["cwu-radio"],
                     )
-                    btn_txt = gr.Button("开始检查短信", variant="primary", elem_classes=["cwu-primary-btn"])
+                    btn_txt = gr.Button("开始判断短信文字", variant="primary", elem_classes=["cwu-primary-btn"])
                     _make_examples(
                         examples=PRESET_TEXTS,
                         inputs=[txt_input],
-                        label="点击一键体验真实测试短信（已标注真实标答）",
+                        label=f"点击一键体验 {len(PRESET_TEXTS)} 条代表性短信（6 类诈骗 + 3 类正常，已标标答）",
                         example_labels=PRESET_TEXT_LABELS,
                     )
+                    gr.HTML(_render_example_legend_html("text"))
                 with gr.Column(scale=8):
                     txt_result_html = gr.HTML(value=_render_empty_state("text"))
 
